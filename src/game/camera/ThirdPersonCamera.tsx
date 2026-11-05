@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { cameraLookDelta } from '../controls/useInputControls';
-import { clampCameraDistance } from '../physics/CollisionSystem';
+import { livePlayerPosition } from '../characters/PlayerCharacter';
 
 // Expose active camera state for camera-relative character navigation
 export const activeCameraState = {
@@ -10,33 +10,35 @@ export const activeCameraState = {
 };
 
 interface ThirdPersonCameraProps {
-  targetPosition: [number, number, number];
+  targetPosition?: [number, number, number];
   cinematicMode?: boolean;
 }
 
+/**
+ * Pure 100% Player-Controlled Orbit Camera
+ * Zero automated movement or distance jumping.
+ * Controlled exclusively by mouse drag (desktop) or touch drag pad (mobile).
+ * Frame-synced 1:1 with player position for zero stutter and zero glitch.
+ */
 export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
-  targetPosition,
   cinematicMode = false,
 }) => {
   const { camera, gl } = useThree();
 
-  // Spherical orbit parameters
-  // Azimuth = 0 places camera behind player (looking North towards the gate)
+  // Spherical orbit parameters (controlled entirely by player drag)
+  // Azimuth = 0 places camera behind player looking North towards the gate
   const azimuth = useRef(0);
-  const elevation = useRef(0.35); // Elevated ~20° look-down angle to clearly view paths over cars
-  const baseDistance = useRef(5.2);
-  const currentDampedDist = useRef(5.2);
+  const elevation = useRef(0.35); // Stable ~20° look-down angle
+  const distance = useRef(5.5); // Comfortable, fixed framing distance
 
   const isPointerDown = useRef(false);
   const lastPointerPos = useRef({ x: 0, y: 0 });
-
-  const currentCamPos = useRef(new THREE.Vector3(0, 3.5, 6));
-  const currentLookAt = useRef(new THREE.Vector3(0, 1.4, 0));
 
   useEffect(() => {
     const domElement = gl.domElement;
 
     const handlePointerDown = (e: PointerEvent) => {
+      // Don't intercept clicks on HUD buttons or modals
       if ((e.target as HTMLElement).closest('.hud-overlay')) return;
       isPointerDown.current = true;
       lastPointerPos.current = { x: e.clientX, y: e.clientY };
@@ -52,7 +54,8 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
       azimuth.current -= dx * sensitivity;
       elevation.current += dy * sensitivity;
 
-      elevation.current = THREE.MathUtils.clamp(elevation.current, 0.1, 0.72);
+      // Clamp vertical pitch to prevent flipping
+      elevation.current = THREE.MathUtils.clamp(elevation.current, 0.08, 0.75);
     };
 
     const handlePointerUp = () => {
@@ -60,8 +63,8 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
     };
 
     const handleWheel = (e: WheelEvent) => {
-      baseDistance.current += e.deltaY * 0.003;
-      baseDistance.current = THREE.MathUtils.clamp(baseDistance.current, 3.2, 8.0);
+      distance.current += e.deltaY * 0.003;
+      distance.current = THREE.MathUtils.clamp(distance.current, 3.2, 9.0);
     };
 
     domElement.addEventListener('pointerdown', handlePointerDown);
@@ -77,76 +80,43 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
     };
   }, [gl]);
 
-  useFrame((state, delta) => {
-    const now = state.clock.getElapsedTime();
-
-    // Process touch look delta from mobile right-hand pad
+  useFrame((state) => {
+    // Process mobile touch look delta
     if (cameraLookDelta.dx !== 0 || cameraLookDelta.dy !== 0) {
-      const mobileSens = 0.008;
+      const mobileSens = 0.007;
       azimuth.current -= cameraLookDelta.dx * mobileSens;
       elevation.current += cameraLookDelta.dy * mobileSens;
-      elevation.current = THREE.MathUtils.clamp(elevation.current, 0.1, 0.72);
+      elevation.current = THREE.MathUtils.clamp(elevation.current, 0.08, 0.75);
       cameraLookDelta.dx = 0;
       cameraLookDelta.dy = 0;
     }
 
     if (cinematicMode) {
-      azimuth.current = Math.sin(now * 0.15) * 0.4;
+      const now = state.clock.getElapsedTime();
+      azimuth.current = Math.sin(now * 0.15) * 0.35;
       elevation.current = 0.35 + Math.cos(now * 0.2) * 0.05;
-      baseDistance.current = 7.5;
+      distance.current = 7.5;
     }
 
+    // Expose azimuth for camera-relative player movement
     activeCameraState.azimuth = azimuth.current;
 
     const phi = Math.PI / 2 - elevation.current;
     const theta = azimuth.current;
+    const currentDist = distance.current;
 
-    // Desired camera target position (character shoulder / upper chest level)
-    const targetX = targetPosition[0];
-    const targetY = targetPosition[1] + 1.4;
-    const targetZ = targetPosition[2];
+    // Use live 60 FPS frame-synced coordinates (zero React state lag)
+    const targetX = livePlayerPosition.x;
+    const targetY = livePlayerPosition.y + 1.4;
+    const targetZ = livePlayerPosition.z;
 
-    const rawOffsetX = baseDistance.current * Math.sin(phi) * Math.sin(theta);
-    const rawOffsetZ = baseDistance.current * Math.sin(phi) * Math.cos(theta);
+    const offsetX = currentDist * Math.sin(phi) * Math.sin(theta);
+    const offsetY = currentDist * Math.cos(phi);
+    const offsetZ = currentDist * Math.sin(phi) * Math.cos(theta);
 
-    // =========================================================================
-    // LINE-OF-SIGHT RAYCAST CAMERA COLLISION (Smooth, Glitch-Free Occlusion)
-    // =========================================================================
-    const safeDist = clampCameraDistance(
-      targetX,
-      targetZ,
-      targetX + rawOffsetX,
-      targetZ + rawOffsetZ,
-      baseDistance.current
-    );
-
-    // Smoothly damp distance changes (rapid pull-in when occluded, graceful glide out)
-    if (safeDist < currentDampedDist.current) {
-      currentDampedDist.current = THREE.MathUtils.lerp(currentDampedDist.current, safeDist, delta * 14);
-    } else {
-      currentDampedDist.current = THREE.MathUtils.lerp(currentDampedDist.current, safeDist, delta * 4);
-    }
-
-    const finalOffsetX = currentDampedDist.current * Math.sin(phi) * Math.sin(theta);
-    const finalOffsetY = currentDampedDist.current * Math.cos(phi);
-    const finalOffsetZ = currentDampedDist.current * Math.sin(phi) * Math.cos(theta);
-
-    const desiredCamX = targetX + finalOffsetX;
-    const desiredCamY = Math.max(0.85, targetY + finalOffsetY);
-    const desiredCamZ = targetZ + finalOffsetZ;
-
-    // Smooth camera position tracking
-    const followLerp = cinematicMode ? 3.0 : 9.0;
-    currentCamPos.current.x = THREE.MathUtils.lerp(currentCamPos.current.x, desiredCamX, delta * followLerp);
-    currentCamPos.current.y = THREE.MathUtils.lerp(currentCamPos.current.y, desiredCamY, delta * followLerp);
-    currentCamPos.current.z = THREE.MathUtils.lerp(currentCamPos.current.z, desiredCamZ, delta * followLerp);
-
-    currentLookAt.current.x = THREE.MathUtils.lerp(currentLookAt.current.x, targetX, delta * followLerp);
-    currentLookAt.current.y = THREE.MathUtils.lerp(currentLookAt.current.y, targetY, delta * followLerp);
-    currentLookAt.current.z = THREE.MathUtils.lerp(currentLookAt.current.z, targetZ, delta * followLerp);
-
-    camera.position.copy(currentCamPos.current);
-    camera.lookAt(currentLookAt.current);
+    // Frame-synced 1:1 camera positioning
+    camera.position.set(targetX + offsetX, targetY + offsetY, targetZ + offsetZ);
+    camera.lookAt(targetX, targetY, targetZ);
   });
 
   return null;

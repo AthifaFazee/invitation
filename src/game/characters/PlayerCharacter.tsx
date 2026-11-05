@@ -7,6 +7,9 @@ import { activeCameraState } from '../camera/ThirdPersonCamera';
 import { resolvePlayerCollisions } from '../physics/CollisionSystem';
 import { palaceAudio } from '../audio/PalaceAudio';
 
+// Live 60 FPS frame-synced player position exposed directly for the camera
+export const livePlayerPosition = new THREE.Vector3(0, 0, 42.5);
+
 interface PlayerCharacterProps {
   gender: CharacterGender;
   position: [number, number, number];
@@ -45,6 +48,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
     const target = new THREE.Vector3(...initialPosition);
     if (playerPos.current.distanceTo(target) > 1.5) {
       playerPos.current.copy(target);
+      livePlayerPosition.copy(target);
       velocity.current.set(0, 0, 0);
       if (groupRef.current) {
         groupRef.current.position.copy(target);
@@ -218,6 +222,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
     playerPos.current.y = THREE.MathUtils.lerp(playerPos.current.y, targetY, delta * 16);
 
     groupRef.current.position.copy(playerPos.current);
+    livePlayerPosition.copy(playerPos.current);
 
     // Smooth character rotation
     let diff = targetRotation.current - currentRotation.current;
