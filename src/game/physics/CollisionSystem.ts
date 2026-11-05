@@ -43,28 +43,66 @@ export const PALACE_COLLIDERS: Collider[] = [
   { type: 'box', minX: -37.0, maxX: 37.0, minZ: 52.5, maxZ: 54.5, name: 'Outer Driveway Back Wall', blocksCamera: true },
 
   // Grand Entrance Red Carpet Promenade Flanking Pedestals
-  { type: 'box', minX: -4.4, maxX: -3.8, minZ: 33.0, maxZ: 36.5, name: 'Entrance Left Balustrade' },
-  { type: 'box', minX: 3.8, maxX: 4.4, minZ: 33.0, maxZ: 36.5, name: 'Entrance Right Balustrade' },
+  { type: 'box', minX: -4.4, maxX: -3.6, minZ: 32.5, maxZ: 36.8, name: 'Entrance Left Balustrade' },
+  { type: 'box', minX: 3.6, maxX: 4.4, minZ: 32.5, maxZ: 36.8, name: 'Entrance Right Balustrade' },
+
+  // Open Carved Gold Gate Doors
+  { type: 'box', minX: -4.6, maxX: -2.8, minZ: 31.6, maxZ: 32.8, name: 'Left Gold Gate Door' },
+  { type: 'box', minX: 2.8, maxX: 4.6, minZ: 31.6, maxZ: 32.8, name: 'Right Gold Gate Door' },
 
   // =========================================================================
   // LUXURY WEDDING VEHICLES & BIKES (Parked in Arrival Forecourt)
   // =========================================================================
   // 1. Royal Wedding Limousine (Rolls-Royce / Maybach with Floral Garlands)
-  { type: 'box', minX: -8.5, maxX: -5.9, minZ: 38.4, maxZ: 43.6, name: 'Royal Wedding Car', blocksCamera: true },
+  { type: 'box', minX: -8.6, maxX: -5.8, minZ: 38.2, maxZ: 43.8, name: 'Royal Wedding Car', blocksCamera: true },
   // 2. VIP Escort Luxury SUV
-  { type: 'box', minX: 6.2, maxX: 8.8, minZ: 39.0, maxZ: 44.0, name: 'VIP Escort SUV', blocksCamera: true },
+  { type: 'box', minX: 6.0, maxX: 9.0, minZ: 38.8, maxZ: 44.2, name: 'VIP Escort SUV', blocksCamera: true },
   // 3. Royal Cruiser Motorbike (Groom's Classic Cruiser)
-  { type: 'box', minX: -5.2, maxX: -3.8, minZ: 37.4, maxZ: 39.6, name: 'Royal Cruiser Motorbike' },
+  { type: 'box', minX: -5.4, maxX: -3.6, minZ: 37.2, maxZ: 39.8, name: 'Royal Cruiser Motorbike' },
   // 4. Modern Sport Cafe-Racer Motorbike
-  { type: 'box', minX: 3.8, maxX: 5.2, minZ: 37.4, maxZ: 39.6, name: 'Modern Sport Motorbike' },
+  { type: 'box', minX: 3.6, maxX: 5.4, minZ: 37.2, maxZ: 39.8, name: 'Modern Sport Motorbike' },
   // 5. Bride & Groom Wedding Welcome Poster on Easel Stand (Arrival Forecourt)
-  { type: 'circle', x: -3.6, z: 40.0, radius: 0.75, name: 'Welcome Poster Easel Forecourt' },
+  { type: 'circle', x: -3.6, z: 40.0, radius: 0.85, name: 'Welcome Poster Easel Forecourt' },
+
+  // Forecourt Royal Palm Trees & Flower Urns
+  { type: 'circle', x: -14.0, z: 43.5, radius: 0.8, name: 'West Forecourt Palm' },
+  { type: 'circle', x: 14.0, z: 43.5, radius: 0.8, name: 'East Forecourt Palm' },
+  { type: 'circle', x: -4.5, z: 37.8, radius: 0.65, name: 'Forecourt Flower Urn NW' },
+  { type: 'circle', x: 4.5, z: 37.8, radius: 0.65, name: 'Forecourt Flower Urn NE' },
+  { type: 'circle', x: -4.5, z: 34.5, radius: 0.65, name: 'Forecourt Flower Urn SW' },
+  { type: 'circle', x: 4.5, z: 34.5, radius: 0.65, name: 'Forecourt Flower Urn SE' },
+
+  // Brass Stanchion Barrier Posts Along Red Carpet
+  { type: 'circle', x: -3.1, z: 45.0, radius: 0.3, name: 'Stanchion L1' },
+  { type: 'circle', x: -3.1, z: 40.5, radius: 0.3, name: 'Stanchion L2' },
+  { type: 'circle', x: -3.1, z: 36.5, radius: 0.3, name: 'Stanchion L3' },
+  { type: 'circle', x: -3.1, z: 32.5, radius: 0.3, name: 'Stanchion L4' },
+  { type: 'circle', x: -3.1, z: 28.5, radius: 0.3, name: 'Stanchion L5' },
+  { type: 'circle', x: -3.1, z: 24.5, radius: 0.3, name: 'Stanchion L6' },
+  { type: 'circle', x: 3.1, z: 45.0, radius: 0.3, name: 'Stanchion R1' },
+  { type: 'circle', x: 3.1, z: 40.5, radius: 0.3, name: 'Stanchion R2' },
+  { type: 'circle', x: 3.1, z: 36.5, radius: 0.3, name: 'Stanchion R3' },
+  { type: 'circle', x: 3.1, z: 32.5, radius: 0.3, name: 'Stanchion R4' },
+  { type: 'circle', x: 3.1, z: 28.5, radius: 0.3, name: 'Stanchion R5' },
+  { type: 'circle', x: 3.1, z: 24.5, radius: 0.3, name: 'Stanchion R6' },
 
   // =========================================================================
-  // ENTRANCE FRIENDS (Bride & Groom Friends standing on Red Carpet Flanks)
+  // BRIDE'S FRIENDS GANG (BRIDE SQUAD - 5 Friends on Left Flank)
   // =========================================================================
-  { type: 'circle', x: -3.2, z: 32.5, radius: 0.5, name: "Bride's Friend (Zainab)" },
-  { type: 'circle', x: 3.2, z: 32.5, radius: 0.5, name: "Groom's Friend (Farhan)" },
+  { type: 'circle', x: -3.4, z: 32.5, radius: 0.52, name: "Zainab (Maid of Honor)" },
+  { type: 'circle', x: -4.3, z: 33.3, radius: 0.52, name: "Aisha (Henna Artist)" },
+  { type: 'circle', x: -3.6, z: 34.3, radius: 0.52, name: "Fatima (Banter Queen)" },
+  { type: 'circle', x: -4.9, z: 32.2, radius: 0.52, name: "Maryam (Poet Cousin)" },
+  { type: 'circle', x: -5.1, z: 34.1, radius: 0.52, name: "Sana (Photographer)" },
+
+  // =========================================================================
+  // GROOM'S FRIENDS GANG (GROOM SQUAD - 5 Friends on Right Flank)
+  // =========================================================================
+  { type: 'circle', x: 3.4, z: 32.5, radius: 0.52, name: "Farhan (Best Man)" },
+  { type: 'circle', x: 4.2, z: 33.3, radius: 0.52, name: "Tariq (Hype Man)" },
+  { type: 'circle', x: 3.6, z: 34.3, radius: 0.52, name: "Bilal (Attar Specialist)" },
+  { type: 'circle', x: 4.9, z: 32.2, radius: 0.52, name: "Omar (Cruiser Enthusiast)" },
+  { type: 'circle', x: 5.1, z: 34.1, radius: 0.52, name: "Zayd (Feast Mastermind)" },
 
   // =========================================================================
   // CENTRAL COURTYARD PROPS
@@ -169,14 +207,16 @@ export const PALACE_COLLIDERS: Collider[] = [
 export function resolvePlayerCollisions(
   px: number,
   pz: number,
-  playerRadius: number = 0.42
-): { x: number; z: number; collided: boolean } {
+  playerRadius: number = 0.44
+): { x: number; z: number; collided: boolean; normalX: number; normalZ: number } {
   let currentX = px;
   let currentZ = pz;
   let hasCollided = false;
+  let accumulatedNormalX = 0;
+  let accumulatedNormalZ = 0;
 
-  // Run 2 passes to resolve dual-wall corner pinching cleanly
-  for (let pass = 0; pass < 2; pass++) {
+  // Run 3 iterations for robust multi-collider convergence
+  for (let pass = 0; pass < 3; pass++) {
     for (const col of PALACE_COLLIDERS) {
       if (col.type === 'circle') {
         const dx = currentX - col.x;
@@ -189,10 +229,15 @@ export function resolvePlayerCollisions(
           const dist = Math.sqrt(distSq);
           if (dist > 0.0001) {
             const overlap = minDist - dist;
-            currentX += (dx / dist) * overlap;
-            currentZ += (dz / dist) * overlap;
+            const nx = dx / dist;
+            const nz = dz / dist;
+            currentX += nx * overlap;
+            currentZ += nz * overlap;
+            accumulatedNormalX += nx;
+            accumulatedNormalZ += nz;
           } else {
             currentZ += minDist;
+            accumulatedNormalZ += 1;
           }
         }
       } else if (col.type === 'box') {
@@ -209,9 +254,14 @@ export function resolvePlayerCollisions(
 
           if (dist > 0.0001) {
             const overlap = playerRadius - dist;
-            currentX += (dx / dist) * overlap;
-            currentZ += (dz / dist) * overlap;
+            const nx = dx / dist;
+            const nz = dz / dist;
+            currentX += nx * overlap;
+            currentZ += nz * overlap;
+            accumulatedNormalX += nx;
+            accumulatedNormalZ += nz;
           } else {
+            // Center is inside box - push to closest edge
             const distLeft = currentX - col.minX;
             const distRight = col.maxX - currentX;
             const distTop = currentZ - col.minZ;
@@ -219,10 +269,19 @@ export function resolvePlayerCollisions(
 
             const minOverlap = Math.min(distLeft, distRight, distTop, distBottom);
 
-            if (minOverlap === distLeft) currentX = col.minX - playerRadius;
-            else if (minOverlap === distRight) currentX = col.maxX + playerRadius;
-            else if (minOverlap === distTop) currentZ = col.minZ - playerRadius;
-            else currentZ = col.maxZ + playerRadius;
+            if (minOverlap === distLeft) {
+              currentX = col.minX - playerRadius;
+              accumulatedNormalX -= 1;
+            } else if (minOverlap === distRight) {
+              currentX = col.maxX + playerRadius;
+              accumulatedNormalX += 1;
+            } else if (minOverlap === distTop) {
+              currentZ = col.minZ - playerRadius;
+              accumulatedNormalZ -= 1;
+            } else {
+              currentZ = col.maxZ + playerRadius;
+              accumulatedNormalZ += 1;
+            }
           }
         }
       }
@@ -233,7 +292,12 @@ export function resolvePlayerCollisions(
   currentX = Math.max(-35.5, Math.min(35.5, currentX));
   currentZ = Math.max(-35.5, Math.min(52.0, currentZ));
 
-  return { x: currentX, z: currentZ, collided: hasCollided };
+  // Normalize accumulated normal
+  const nLen = Math.sqrt(accumulatedNormalX * accumulatedNormalX + accumulatedNormalZ * accumulatedNormalZ);
+  const finalNx = nLen > 0.001 ? accumulatedNormalX / nLen : 0;
+  const finalNz = nLen > 0.001 ? accumulatedNormalZ / nLen : 0;
+
+  return { x: currentX, z: currentZ, collided: hasCollided, normalX: finalNx, normalZ: finalNz };
 }
 
 /**

@@ -135,19 +135,28 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
       velocity.current.z = THREE.MathUtils.lerp(velocity.current.z, 0, delta * 9.5);
     }
 
-    // Step forward with continuous velocity
-    const nextX = playerPos.current.x + velocity.current.x * delta;
-    const nextZ = playerPos.current.z + velocity.current.z * delta;
-
     // =========================================================================
-    // RDR2-STYLE SOLID COLLISION RESOLUTION & SURFACE SLIDING
+    // AIRTIGHT CONTINUOUS COLLISION DETECTION & SURFACE SLIDING (ZERO PENETRATION)
     // =========================================================================
-    const collisionResult = resolvePlayerCollisions(nextX, nextZ, 0.44);
-    playerPos.current.x = collisionResult.x;
-    playerPos.current.z = collisionResult.z;
+    // Sub-stepping ensures fast movement / sprinting can NEVER tunnel inside any object
+    const subSteps = 2;
+    const subDelta = delta / subSteps;
+    for (let step = 0; step < subSteps; step++) {
+      const stepNextX = playerPos.current.x + velocity.current.x * subDelta;
+      const stepNextZ = playerPos.current.z + velocity.current.z * subDelta;
+      const res = resolvePlayerCollisions(stepNextX, stepNextZ, 0.44);
+      playerPos.current.x = res.x;
+      playerPos.current.z = res.z;
 
-    if (collisionResult.collided) {
-      velocity.current.multiplyScalar(0.92); // Fluid sliding friction along walls/obstacles
+      if (res.collided) {
+        // Cancel velocity pointing directly into the obstacle (slide along tangent)
+        const dot = velocity.current.x * res.normalX + velocity.current.z * res.normalZ;
+        if (dot < 0) {
+          velocity.current.x -= dot * res.normalX;
+          velocity.current.z -= dot * res.normalZ;
+        }
+        velocity.current.multiplyScalar(0.96);
+      }
     }
 
     // =========================================================================

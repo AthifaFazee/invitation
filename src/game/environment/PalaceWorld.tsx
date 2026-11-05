@@ -16,7 +16,7 @@ import {
   RoundBanquetTable,
   RoyalKahwahStation,
 } from './MarriageHallDecor';
-import { BridesFriendNPC, GroomsFriendNPC } from './WeddingFriends';
+import { BrideSquad, GroomSquad } from './WeddingFriends';
 import { RoyalWeddingCar, LuxuryEscortSUV, RoyalCruiserBike, ModernSportBike } from './Vehicles';
 import { GrandEntranceStairs } from './GrandEntranceStairs';
 import { WeddingPosterEasel } from './WeddingPosterEasel';
@@ -127,22 +127,22 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       position: [-4.5, 1.0, 38.5],
     });
 
-    // Bride's Friend on Left of Gate (Level on Grand Red Carpet)
+    // Bride's Squad Gang on Left Flank of Entrance Gate
     list.push({
       id: 'target-bride-friend',
       type: 'friend_bride',
-      title: "Bride's Best Friend (Zainab)",
-      actionText: "Greet Bride's Friend (Zainab)",
-      position: [-3.2, 1.2, 32.5],
+      title: "Bride's Squad Gang (Zainab, Aisha, Fatima, Maryam, Sana)",
+      actionText: "Chat with Bride's Squad (The Girl Gang)",
+      position: [-4.0, 1.2, 33.2],
     });
 
-    // Groom's Friend on Right of Gate (Level on Grand Red Carpet)
+    // Groom's Squad Gang on Right Flank of Entrance Gate
     list.push({
       id: 'target-groom-friend',
       type: 'friend_groom',
-      title: "Groom's Best Friend (Farhan)",
-      actionText: "Greet Groom's Friend (Farhan)",
-      position: [3.2, 1.2, 32.5],
+      title: "Groom's Squad Gang (Farhan, Tariq, Bilal, Omar, Zayd)",
+      actionText: "Join Groom's Squad (The Boys Gang)",
+      position: [4.0, 1.2, 33.2],
     });
 
     // =========================================================================
@@ -439,19 +439,15 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       </group>
 
       {/* =========================================================================
-          BRIDE & GROOM FRIENDS (Standing Level on Red Carpet Flanks at y=0)
+          BRIDE & GROOM FRIENDS GANG (Lively Squads Welcoming on Gate Flanks)
       ========================================================================== */}
-      {/* Left of Door: Bride's Friend (Zainab) */}
-      <BridesFriendNPC
-        position={[-3.2, 0, 32.5]}
-        rotation={[0, 0.15, 0]}
+      {/* Left Flank: Bride's Squad Gang (Zainab, Aisha, Fatima, Maryam, Sana) */}
+      <BrideSquad
         isNearby={nearestTargetRef.current?.id === 'target-bride-friend'}
       />
 
-      {/* Right of Door: Groom's Friend (Farhan) */}
-      <GroomsFriendNPC
-        position={[3.2, 0, 32.5]}
-        rotation={[0, -0.15, 0]}
+      {/* Right Flank: Groom's Squad Gang (Farhan, Tariq, Bilal, Omar, Zayd) */}
+      <GroomSquad
         isNearby={nearestTargetRef.current?.id === 'target-groom-friend'}
       />
 
