@@ -29,16 +29,16 @@ export const PALACE_COLLIDERS: Collider[] = [
   // North Perimeter Wall
   { type: 'box', minX: -37.0, maxX: 37.0, minZ: -37.0, maxZ: -35.2, name: 'North Perimeter Wall' },
   // West Perimeter Wall (Courtyard + Outer Driveway)
-  { type: 'box', minX: -37.0, maxX: -35.2, minZ: -37.0, maxZ: 47.0, name: 'West Perimeter Wall' },
+  { type: 'box', minX: -37.0, maxX: -35.2, minZ: -37.0, maxZ: 54.0, name: 'West Perimeter Wall' },
   // East Perimeter Wall (Courtyard + Outer Driveway)
-  { type: 'box', minX: 35.2, maxX: 37.0, minZ: -37.0, maxZ: 47.0, name: 'East Perimeter Wall' },
+  { type: 'box', minX: 35.2, maxX: 37.0, minZ: -37.0, maxZ: 54.0, name: 'East Perimeter Wall' },
 
   // South Entrance Facade Wall with Grand Gate Portal (Opening at x: [-3.8, 3.8])
   { type: 'box', minX: -37.0, maxX: -3.8, minZ: 31.2, maxZ: 32.8, name: 'South Gate Wall Left' },
   { type: 'box', minX: 3.8, maxX: 37.0, minZ: 31.2, maxZ: 32.8, name: 'South Gate Wall Right' },
 
   // Outer Arrival Driveway Perimeter Wall (Behind player when starting outside)
-  { type: 'box', minX: -37.0, maxX: 37.0, minZ: 46.5, maxZ: 48.0, name: 'Outer Driveway Back Wall' },
+  { type: 'box', minX: -37.0, maxX: 37.0, minZ: 52.5, maxZ: 54.5, name: 'Outer Driveway Back Wall' },
 
   // Grand Entrance Staircase Balustrades (Keeps player on the red carpet stairs)
   { type: 'box', minX: -4.3, maxX: -3.6, minZ: 33.0, maxZ: 37.2, name: 'Stair Left Balustrade' },
@@ -225,15 +225,18 @@ export function resolvePlayerCollisions(
     }
   }
 
-  // World boundary limits (including extended arrival forecourt z: -35.5 to 46.0)
+  // World boundary limits (including extended arrival forecourt z: -35.5 to 52.0)
   currentX = Math.max(-35.5, Math.min(35.5, currentX));
-  currentZ = Math.max(-35.5, Math.min(46.0, currentZ));
+  currentZ = Math.max(-35.5, Math.min(52.0, currentZ));
 
   return { x: currentX, z: currentZ, collided: hasCollided };
 }
 
 /**
- * Camera Collision Prevention (Occlusion raycast)
+ * RDR2-Style Line-of-Sight Camera Collision Prevention
+ * Casts a physical ray from the player's chest (targetX, targetZ) to the desired camera position.
+ * If ANY obstacle, wall, vehicle, tree, or pillar is between the player and the camera,
+ * the camera is immediately clamped IN FRONT of the obstacle so the player is never hidden.
  */
 export function clampCameraDistance(
   targetX: number,
@@ -242,25 +245,82 @@ export function clampCameraDistance(
   desiredCamZ: number,
   desiredDist: number
 ): number {
+  const dx = desiredCamX - targetX;
+  const dz = desiredCamZ - targetZ;
+  const totalDist = Math.sqrt(dx * dx + dz * dz);
+  if (totalDist < 0.001) return desiredDist;
+
+  const dirX = dx / totalDist;
+  const dirZ = dz / totalDist;
+
   let safeDistance = desiredDist;
+  const cameraBuffer = 0.45; // Safety margin to keep camera off surfaces
 
   for (const col of PALACE_COLLIDERS) {
     if (col.type === 'box') {
-      const minX = col.minX - 0.4;
-      const maxX = col.maxX + 0.4;
-      const minZ = col.minZ - 0.4;
-      const maxZ = col.maxZ + 0.4;
+      const bMinX = col.minX - cameraBuffer;
+      const bMaxX = col.maxX + cameraBuffer;
+      const bMinZ = col.minZ - cameraBuffer;
+      const bMaxZ = col.maxZ + cameraBuffer;
 
+      // Check if target is already inside (skip self)
       if (
-        desiredCamX >= minX &&
-        desiredCamX <= maxX &&
-        desiredCamZ >= minZ &&
-        desiredCamZ <= maxZ
+        targetX >= bMinX &&
+        targetX <= bMaxX &&
+        targetZ >= bMinZ &&
+        targetZ <= bMaxZ
       ) {
-        safeDistance = Math.min(safeDistance, desiredDist * 0.55);
+        continue;
+      }
+
+      // 2D Slab method ray-box intersection
+      let tmin = 0;
+      let tmax = safeDistance;
+
+      if (Math.abs(dirX) > 1e-6) {
+        let t1 = (bMinX - targetX) / dirX;
+        let t2 = (bMaxX - targetX) / dirX;
+        if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+        tmin = Math.max(tmin, t1);
+        tmax = Math.min(tmax, t2);
+        if (tmin > tmax) continue;
+      } else {
+        if (targetX < bMinX || targetX > bMaxX) continue;
+      }
+
+      if (Math.abs(dirZ) > 1e-6) {
+        let t1 = (bMinZ - targetZ) / dirZ;
+        let t2 = (bMaxZ - targetZ) / dirZ;
+        if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+        tmin = Math.max(tmin, t1);
+        tmax = Math.min(tmax, t2);
+        if (tmin > tmax) continue;
+      } else {
+        if (targetZ < bMinZ || targetZ > bMaxZ) continue;
+      }
+
+      // Intersection occurs along ray before safeDistance
+      if (tmin > 0.05 && tmin < safeDistance) {
+        safeDistance = Math.min(safeDistance, Math.max(1.8, tmin - 0.2));
+      }
+    } else if (col.type === 'circle') {
+      const radiusWithBuffer = col.radius + cameraBuffer;
+      const cx = col.x - targetX;
+      const cz = col.z - targetZ;
+      const proj = cx * dirX + cz * dirZ;
+
+      if (proj > 0 && proj < safeDistance + radiusWithBuffer) {
+        const dSq = (cx * cx + cz * cz) - proj * proj;
+        if (dSq < radiusWithBuffer * radiusWithBuffer) {
+          const halfChord = Math.sqrt(radiusWithBuffer * radiusWithBuffer - dSq);
+          const tHit = proj - halfChord;
+          if (tHit > 0.05 && tHit < safeDistance) {
+            safeDistance = Math.min(safeDistance, Math.max(1.8, tHit - 0.2));
+          }
+        }
       }
     }
   }
 
-  return Math.max(3.2, safeDistance);
+  return safeDistance;
 }

@@ -280,13 +280,13 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
         <meshStandardMaterial map={marbleTexture} roughness={0.3} />
       </mesh>
       {/* West Perimeter Wall (Enclosing palace courtyard + outer arrival forecourt) */}
-      <mesh position={[-36.2, 4.5, 5]} castShadow receiveShadow>
-        <boxGeometry args={[1.4, 9, 84]} />
+      <mesh position={[-36.2, 4.5, 8.5]} castShadow receiveShadow>
+        <boxGeometry args={[1.4, 9, 90]} />
         <meshStandardMaterial map={marbleTexture} roughness={0.3} />
       </mesh>
       {/* East Perimeter Wall (Enclosing palace courtyard + outer arrival forecourt) */}
-      <mesh position={[36.2, 4.5, 5]} castShadow receiveShadow>
-        <boxGeometry args={[1.4, 9, 84]} />
+      <mesh position={[36.2, 4.5, 8.5]} castShadow receiveShadow>
+        <boxGeometry args={[1.4, 9, 90]} />
         <meshStandardMaterial map={marbleTexture} roughness={0.3} />
       </mesh>
 
@@ -300,12 +300,12 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
         <meshStandardMaterial map={marbleTexture} roughness={0.3} />
       </mesh>
 
-      {/* Outer Arrival Forecourt Back Wall (South Boundary at z=47) */}
-      <mesh position={[0, 4.5, 47.0]} castShadow receiveShadow>
+      {/* Outer Arrival Forecourt Back Wall (South Boundary at z=53.5) */}
+      <mesh position={[0, 4.5, 53.5]} castShadow receiveShadow>
         <boxGeometry args={[74, 9, 1.4]} />
         <meshStandardMaterial map={marbleTexture} roughness={0.3} />
       </mesh>
-      <mesh position={[0, 9.1, 47.0]}>
+      <mesh position={[0, 9.1, 53.5]}>
         <boxGeometry args={[74.4, 0.4, 1.8]} />
         <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
       </mesh>
@@ -315,31 +315,31 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
         <boxGeometry args={[74.4, 0.4, 1.8]} />
         <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
       </mesh>
-      <mesh position={[-36.2, 9.1, 5]}>
-        <boxGeometry args={[1.8, 0.4, 84.4]} />
+      <mesh position={[-36.2, 9.1, 8.5]}>
+        <boxGeometry args={[1.8, 0.4, 90.4]} />
         <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
       </mesh>
-      <mesh position={[36.2, 9.1, 5]}>
-        <boxGeometry args={[1.8, 0.4, 84.4]} />
+      <mesh position={[36.2, 9.1, 8.5]}>
+        <boxGeometry args={[1.8, 0.4, 90.4]} />
         <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
       </mesh>
 
       {/* =========================================================================
-          OUTER ARRIVAL FORECOURT & DRIVEWAY (z: 32.0 to 47.0)
+          OUTER ARRIVAL FORECOURT & DRIVEWAY (z: 32.0 to 53.0)
       ========================================================================== */}
       {/* Paved Luxury Driveway Ground (Granite / Dark Paver Road) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 39.5]} receiveShadow>
-        <planeGeometry args={[74, 15]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 42.5]} receiveShadow>
+        <planeGeometry args={[74, 21]} />
         <meshStandardMaterial color="#222529" roughness={0.88} metalness={0.12} />
       </mesh>
 
       {/* Driveway Curbs & Gold Trim */}
-      <mesh position={[-18, 0.05, 39.5]}>
-        <boxGeometry args={[0.3, 0.1, 15]} />
+      <mesh position={[-18, 0.05, 42.5]}>
+        <boxGeometry args={[0.3, 0.1, 21]} />
         <meshStandardMaterial color="#ffd055" metalness={0.9} roughness={0.2} />
       </mesh>
-      <mesh position={[18, 0.05, 39.5]}>
-        <boxGeometry args={[0.3, 0.1, 15]} />
+      <mesh position={[18, 0.05, 42.5]}>
+        <boxGeometry args={[0.3, 0.1, 21]} />
         <meshStandardMaterial color="#ffd055" metalness={0.9} roughness={0.2} />
       </mesh>
 
