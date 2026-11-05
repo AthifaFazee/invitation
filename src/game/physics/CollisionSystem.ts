@@ -42,9 +42,9 @@ export const PALACE_COLLIDERS: Collider[] = [
   // Outer Arrival Driveway Perimeter Wall (Behind player when starting outside)
   { type: 'box', minX: -37.0, maxX: 37.0, minZ: 52.5, maxZ: 54.5, name: 'Outer Driveway Back Wall', blocksCamera: true },
 
-  // Grand Entrance Staircase Balustrades (Keeps player on the red carpet stairs)
-  { type: 'box', minX: -4.3, maxX: -3.6, minZ: 33.0, maxZ: 37.2, name: 'Stair Left Balustrade' },
-  { type: 'box', minX: 3.6, maxX: 4.3, minZ: 33.0, maxZ: 37.2, name: 'Stair Right Balustrade' },
+  // Grand Entrance Red Carpet Promenade Flanking Pedestals
+  { type: 'box', minX: -4.4, maxX: -3.8, minZ: 33.0, maxZ: 36.5, name: 'Entrance Left Balustrade' },
+  { type: 'box', minX: 3.8, maxX: 4.4, minZ: 33.0, maxZ: 36.5, name: 'Entrance Right Balustrade' },
 
   // =========================================================================
   // LUXURY WEDDING VEHICLES & BIKES (Parked in Arrival Forecourt)
@@ -61,10 +61,10 @@ export const PALACE_COLLIDERS: Collider[] = [
   { type: 'circle', x: -3.6, z: 40.0, radius: 0.75, name: 'Welcome Poster Easel Forecourt' },
 
   // =========================================================================
-  // ENTRANCE FRIENDS (Bride & Groom Friends standing on Gate Terrace)
+  // ENTRANCE FRIENDS (Bride & Groom Friends standing on Red Carpet Flanks)
   // =========================================================================
-  { type: 'circle', x: -2.8, z: 32.5, radius: 0.55, name: "Bride's Friend (Zainab)" },
-  { type: 'circle', x: 2.8, z: 32.5, radius: 0.55, name: "Groom's Friend (Farhan)" },
+  { type: 'circle', x: -3.2, z: 32.5, radius: 0.5, name: "Bride's Friend (Zainab)" },
+  { type: 'circle', x: 3.2, z: 32.5, radius: 0.5, name: "Groom's Friend (Farhan)" },
 
   // =========================================================================
   // CENTRAL COURTYARD PROPS

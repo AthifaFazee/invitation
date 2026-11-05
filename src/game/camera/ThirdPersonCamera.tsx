@@ -106,11 +106,11 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
     const theta = azimuth.current;
     const currentDist = distance.current;
 
-    // Ultra-smooth stable vertical camera level (never bobs or glitches up and down)
+    // Responsive frame-synced vertical camera target (never lags or floats)
     smoothTargetY.current = THREE.MathUtils.lerp(
       smoothTargetY.current,
       livePlayerPosition.y + 1.45,
-      delta * 2.0
+      delta * 10.0
     );
 
     // Use live 60 FPS frame-synced coordinates (zero React state lag)

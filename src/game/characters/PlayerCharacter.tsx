@@ -105,7 +105,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
 
     // Adaptive speed: comfortable walking pace (5.8) or brisk sprint (8.2 with Shift)
     const baseSpeed = globalInputs.sprint ? 8.2 : 5.8;
-    const speed = baseSpeed * (isOnStairs.current ? 0.88 : 1.0);
+    const speed = baseSpeed;
 
     if (isMoving.current) {
       const normFactor = inputMagnitude > 1 ? 1 / inputMagnitude : 1;
@@ -151,66 +151,25 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
     }
 
     // =========================================================================
-    // SMOOTH STAIR & PLATFORM ELEVATION (Zero Jitter, Zero Step-Jump Glitch)
+    // SEAMLESS FLAT GROUND & STAGE DAIS ELEVATION
     // =========================================================================
     let targetY = 0.0;
     const px = playerPos.current.x;
     const pz = playerPos.current.z;
 
-    // 1. Outside Grand Entrance Red Carpet Stairs (z: 37.0 to 33.5, |x| <= 3.8)
-    if (Math.abs(px) <= 3.8 && pz >= 33.5 && pz <= 37.0) {
-      isOnStairs.current = true;
-      const progress = (37.0 - pz) / 3.5; // 0.0 at z=37.0, 1.0 at z=33.5
-      targetY = THREE.MathUtils.clamp(progress * 0.8, 0, 0.8);
-
-      const stepIdx = Math.min(4, Math.max(0, Math.floor(progress * 5)));
-      if (currentStepLevel.current !== stepIdx) {
-        palaceAudio.playFootstep(stepIdx > currentStepLevel.current);
-        currentStepLevel.current = stepIdx;
-      }
-    }
-    // 2. Elevated Grand Gate Terrace (z: 31.5 to 33.5, |x| <= 4.2)
-    else if (Math.abs(px) <= 4.2 && pz > 31.5 && pz < 33.5) {
-      targetY = 0.8;
-      isOnStairs.current = false;
-      currentStepLevel.current = 5;
-    }
-    // 3. Inside Courtyard Descent Stairs (z: 28.0 to 31.5, |x| <= 3.8)
-    else if (Math.abs(px) <= 3.8 && pz >= 28.0 && pz <= 31.5) {
-      isOnStairs.current = true;
-      const progress = (pz - 28.0) / 3.5; // 0.0 at z=28.0 (bottom), 1.0 at z=31.5 (top)
-      targetY = THREE.MathUtils.clamp(progress * 0.8, 0, 0.8);
-
-      const stepIdx = Math.min(4, Math.max(0, Math.floor(progress * 5)));
-      if (currentStepLevel.current !== stepIdx) {
-        palaceAudio.playFootstep(stepIdx > currentStepLevel.current);
-        currentStepLevel.current = stepIdx;
-      }
-    }
-    // 4. Grand Marriage Hall Stage Dais Stairs (z: -25.5 to -34.0, |x| <= 3.3)
-    else if (Math.abs(px) <= 3.3 && pz <= -25.5 && pz >= -34.0) {
+    // Grand Marriage Hall Royal Stage Dais (z: -25.5 to -34.0, |x| <= 3.3)
+    if (Math.abs(px) <= 3.3 && pz <= -25.5 && pz >= -34.0) {
       if (pz > -26.8) {
         isOnStairs.current = true;
         const progress = (-pz - 25.5) / 1.3;
         targetY = THREE.MathUtils.clamp(progress * 0.8, 0, 0.8);
-
-        const stepIdx = Math.min(3, Math.max(0, Math.floor(progress * 4)));
-        if (currentStepLevel.current !== stepIdx) {
-          palaceAudio.playFootstep(true);
-          currentStepLevel.current = stepIdx;
-        }
       } else {
-        // Standing elevated on top of the royal stage platform
         targetY = 0.8;
         isOnStairs.current = false;
-        currentStepLevel.current = 4;
       }
-    }
-    // Ground level everywhere else
-    else {
+    } else {
       targetY = 0.0;
       isOnStairs.current = false;
-      currentStepLevel.current = 0;
     }
 
     // Smooth physics vertical interpolation
@@ -238,27 +197,16 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
 
       if (bodyRef.current) {
         // Subtle vertical step impact bobbing
-        const bobAmp = isOnStairs.current ? 0.08 : 0.05;
-        bodyRef.current.position.y = 1.05 + Math.abs(Math.sin(walkCycle.current * 2)) * bobAmp;
+        bodyRef.current.position.y = 1.05 + Math.abs(Math.sin(walkCycle.current * 2)) * 0.04;
         bodyRef.current.rotation.z = Math.sin(walkCycle.current) * 0.03 * strideFactor;
       }
 
       if (leftLegRef.current && rightLegRef.current) {
-        if (isOnStairs.current) {
-          // Distinct stair-climbing step knee and foot lift
-          const swing = Math.sin(walkCycle.current);
-          leftLegRef.current.rotation.x = swing * 0.65;
-          rightLegRef.current.rotation.x = -swing * 0.65;
-          leftLegRef.current.position.y = Math.max(0, swing) * 0.10;
-          rightLegRef.current.position.y = Math.max(0, -swing) * 0.10;
-        } else {
-          // Standard ground walking swing dynamically scaled by movement velocity
-          leftLegRef.current.position.y = 0;
-          rightLegRef.current.position.y = 0;
-          const legSwing = 0.50 * strideFactor;
-          leftLegRef.current.rotation.x = Math.sin(walkCycle.current) * legSwing;
-          rightLegRef.current.rotation.x = -Math.sin(walkCycle.current) * legSwing;
-        }
+        leftLegRef.current.position.y = 0;
+        rightLegRef.current.position.y = 0;
+        const legSwing = 0.50 * strideFactor;
+        leftLegRef.current.rotation.x = Math.sin(walkCycle.current) * legSwing;
+        rightLegRef.current.rotation.x = -Math.sin(walkCycle.current) * legSwing;
       }
 
       if (leftArmRef.current && rightArmRef.current) {

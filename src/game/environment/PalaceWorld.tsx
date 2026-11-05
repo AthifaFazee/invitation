@@ -127,22 +127,22 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       position: [-4.5, 1.0, 38.5],
     });
 
-    // Bride's Friend on Left of Gate (Elevated on terrace)
+    // Bride's Friend on Left of Gate (Level on Grand Red Carpet)
     list.push({
       id: 'target-bride-friend',
       type: 'friend_bride',
       title: "Bride's Best Friend (Zainab)",
       actionText: "Greet Bride's Friend (Zainab)",
-      position: [-2.8, 2.0, 32.5],
+      position: [-3.2, 1.2, 32.5],
     });
 
-    // Groom's Friend on Right of Gate (Elevated on terrace)
+    // Groom's Friend on Right of Gate (Level on Grand Red Carpet)
     list.push({
       id: 'target-groom-friend',
       type: 'friend_groom',
       title: "Groom's Best Friend (Farhan)",
       actionText: "Greet Groom's Friend (Farhan)",
-      position: [2.8, 2.0, 32.5],
+      position: [3.2, 1.2, 32.5],
     });
 
     // =========================================================================
@@ -419,19 +419,19 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       <RoyalFlowerUrn position={[4.5, 0, 37.8]} />
 
       {/* =========================================================================
-          GRAND ROYAL ENTRANCE GATE (Elevated at Terrace Level y=0.8)
+          GRAND ROYAL ENTRANCE GATE (Level Ground y=0)
       ========================================================================== */}
-      {/* Grand Entrance Arch Portal at Gate (z = 32, elevated y = 0.8) */}
-      <GrandIslamicArch position={[0, 0.8, 32]} width={7.6} height={8.2} />
+      {/* Grand Entrance Arch Portal at Gate (z = 32, level at y = 0) */}
+      <GrandIslamicArch position={[0, 0, 32]} width={7.6} height={8.2} />
 
-      {/* Open Carved Gold Gate Doors (Elevated at y = 0.8) */}
-      <group position={[-3.6, 0.8, 32]} rotation={[0, -0.9, 0]}>
+      {/* Open Carved Gold Gate Doors (Level at y = 0) */}
+      <group position={[-3.6, 0, 32]} rotation={[0, -0.9, 0]}>
         <mesh position={[1.6, 3.5, 0]} castShadow>
           <boxGeometry args={[3.2, 7.0, 0.12]} />
           <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
         </mesh>
       </group>
-      <group position={[3.6, 0.8, 32]} rotation={[0, 0.9, 0]}>
+      <group position={[3.6, 0, 32]} rotation={[0, 0.9, 0]}>
         <mesh position={[-1.6, 3.5, 0]} castShadow>
           <boxGeometry args={[3.2, 7.0, 0.12]} />
           <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
@@ -439,18 +439,18 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       </group>
 
       {/* =========================================================================
-          BRIDE & GROOM FRIENDS (Standing on Elevated Gate Terrace at y=0.8)
+          BRIDE & GROOM FRIENDS (Standing Level on Red Carpet Flanks at y=0)
       ========================================================================== */}
       {/* Left of Door: Bride's Friend (Zainab) */}
       <BridesFriendNPC
-        position={[-2.8, 0.8, 32.5]}
+        position={[-3.2, 0, 32.5]}
         rotation={[0, 0.15, 0]}
         isNearby={nearestTargetRef.current?.id === 'target-bride-friend'}
       />
 
       {/* Right of Door: Groom's Friend (Farhan) */}
       <GroomsFriendNPC
-        position={[2.8, 0.8, 32.5]}
+        position={[3.2, 0, 32.5]}
         rotation={[0, -0.15, 0]}
         isNearby={nearestTargetRef.current?.id === 'target-groom-friend'}
       />

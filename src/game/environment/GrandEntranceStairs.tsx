@@ -6,253 +6,122 @@ interface GrandEntranceStairsProps {
 }
 
 /**
- * GrandEntranceStairs
- * A majestic flight of marble stairs covered with an authentic stepped royal red carpet,
- * gold step nosing, polished brass stanchion posts, and scarlet velvet ropes.
- * Connects the arrival driveway (y=0) to the elevated grand gate terrace (y=0.8)
- * and descends gracefully into the central courtyard.
+ * GrandEntranceStairs (Grand Royal Red Carpet Promenade)
+ * A seamless, flat, level royal red carpet promenade connecting the arrival forecourt
+ * directly through the Grand Islamic Gate into the palace courtyard (all at ground y=0).
+ * Features rich crimson velvet carpet, gold bullion fringe, polished brass stanchion posts,
+ * scarlet velvet ropes, and warm glowing Moroccan lanterns with zero vertical step jitter.
  */
 export const GrandEntranceStairs: React.FC<GrandEntranceStairsProps> = ({ marbleTexture }) => {
-  // Steps configuration: 5 steps ascending from z=37.0 to z=33.5, each 0.16m high
-  const stepCount = 5;
-  const stepRise = 0.16; // 5 * 0.16 = 0.80m total elevation
-  const stepTread = 0.70; // 5 * 0.70 = 3.5m total run
-  const stairWidth = 7.6;
-  const carpetWidth = 5.2;
+  const carpetWidth = 5.6;
+  const runnerLength = 25.0; // from z=47.0 down to z=22.0
+  const runnerCenterZ = 34.5; // (47 + 22) / 2
 
-  // Stanchion posts positions along outer staircase
-  const stanchionZPositions = [36.9, 35.5, 34.1, 32.7];
+  // Stanchion posts along both flanks of the red carpet
+  const stanchionZPositions = [45.0, 40.5, 36.5, 32.5, 28.5, 24.5];
+  const stanchionX = 3.1; // wide 6.2m open corridor
 
   return (
     <group>
       {/* =========================================================================
-          1. OUTSIDE GRAND STAIRS (Ascending from Driveway y=0 to Gate Terrace y=0.8)
+          1. SEAMLESS ROYAL RED CARPET PROMENADE (Level at y=0.015)
       ========================================================================== */}
-      {/* 5 Stepped Marble Platforms */}
-      {Array.from({ length: stepCount }).map((_, idx) => {
-        const stepNum = idx + 1;
-        const currentY = (stepNum * stepRise) / 2;
-        const height = stepNum * stepRise;
-        // z position runs from 36.65 down to 33.85
-        const zPos = 37.0 - idx * stepTread - stepTread / 2;
-
-        return (
-          <group key={`entrance-step-${idx}`}>
-            {/* Marble Step Base */}
-            <mesh position={[0, currentY, zPos]} castShadow receiveShadow>
-              <boxGeometry args={[stairWidth, height, stepTread]} />
-              <meshStandardMaterial
-                map={marbleTexture || undefined}
-                color={marbleTexture ? '#ffffff' : '#f5f3ee'}
-                roughness={0.25}
-              />
-            </mesh>
-
-            {/* Step Gold Nosing / Bullnose Trim on Edge */}
-            <mesh position={[0, height, zPos + stepTread / 2]}>
-              <boxGeometry args={[stairWidth + 0.04, 0.03, 0.04]} />
-              <meshStandardMaterial color="#ffd055" metalness={0.94} roughness={0.15} />
-            </mesh>
-
-            {/* Stepped Red Carpet Section (Tread) */}
-            <mesh
-              position={[0, height + 0.005, zPos]}
-              rotation={[-Math.PI / 2, 0, 0]}
-              receiveShadow
-            >
-              <planeGeometry args={[carpetWidth, stepTread]} />
-              <meshStandardMaterial color="#8b1420" roughness={0.7} />
-            </mesh>
-
-            {/* Stepped Red Carpet Section (Riser face) */}
-            <mesh position={[0, height - stepRise / 2, zPos + stepTread / 2 + 0.002]}>
-              <planeGeometry args={[carpetWidth, stepRise]} />
-              <meshStandardMaterial color="#7a101b" roughness={0.75} />
-            </mesh>
-
-            {/* Red Carpet Gold Bullion Fringe on Left and Right Edges */}
-            <mesh position={[-carpetWidth / 2, height + 0.01, zPos]}>
-              <boxGeometry args={[0.08, 0.01, stepTread]} />
-              <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.2} />
-            </mesh>
-            <mesh position={[carpetWidth / 2, height + 0.01, zPos]}>
-              <boxGeometry args={[0.08, 0.01, stepTread]} />
-              <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.2} />
-            </mesh>
-          </group>
-        );
-      })}
-
-      {/* Extended Arrival Driveway Red Carpet Runner (from z=45.0 to z=37.0) */}
+      {/* Main Crimson Velvet Red Carpet Runner */}
       <mesh
-        position={[0, 0.015, 41.0]}
+        position={[0, 0.015, runnerCenterZ]}
         rotation={[-Math.PI / 2, 0, 0]}
         receiveShadow
       >
-        <planeGeometry args={[carpetWidth, 8.0]} />
+        <planeGeometry args={[carpetWidth, runnerLength]} />
         <meshStandardMaterial color="#8b1420" roughness={0.7} />
       </mesh>
-      {/* Gold Border Piping on Driveway Carpet */}
-      <mesh position={[-carpetWidth / 2, 0.02, 41.0]}>
-        <boxGeometry args={[0.08, 0.01, 8.0]} />
-        <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.2} />
+
+      {/* Gold Bullion Piping / Border Fringe on Left and Right Edges */}
+      <mesh position={[-carpetWidth / 2, 0.02, runnerCenterZ]}>
+        <boxGeometry args={[0.08, 0.012, runnerLength]} />
+        <meshStandardMaterial color="#ffd055" metalness={0.94} roughness={0.16} />
       </mesh>
-      <mesh position={[carpetWidth / 2, 0.02, 41.0]}>
-        <boxGeometry args={[0.08, 0.01, 8.0]} />
-        <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.2} />
+      <mesh position={[carpetWidth / 2, 0.02, runnerCenterZ]}>
+        <boxGeometry args={[0.08, 0.012, runnerLength]} />
+        <meshStandardMaterial color="#ffd055" metalness={0.94} roughness={0.16} />
       </mesh>
 
-      {/* =========================================================================
-          2. ELEVATED GRAND GATE TERRACE (Platform at y=0.8, z=31.5 to 33.5)
-      ========================================================================== */}
-      {/* Terrace Base Substructure */}
-      <mesh position={[0, 0.4, 32.5]} castShadow receiveShadow>
-        <boxGeometry args={[14.0, 0.8, 2.0]} />
+      {/* Subtle Inlaid Gold Decorative Threshold Lines every 4 meters */}
+      {[44.0, 40.0, 36.0, 32.0, 28.0, 24.0].map((lineZ) => (
+        <mesh key={`gold-inlay-${lineZ}`} position={[0, 0.022, lineZ]}>
+          <boxGeometry args={[carpetWidth - 0.16, 0.005, 0.06]} />
+          <meshStandardMaterial color="#ffd055" metalness={0.9} roughness={0.2} />
+        </mesh>
+      ))}
+
+      {/* Marble Border Plinth Along Outer Edges */}
+      <mesh position={[-carpetWidth / 2 - 0.2, 0.01, runnerCenterZ]} receiveShadow>
+        <boxGeometry args={[0.32, 0.02, runnerLength]} />
         <meshStandardMaterial
           map={marbleTexture || undefined}
           color={marbleTexture ? '#ffffff' : '#f5f3ee'}
-          roughness={0.25}
+          roughness={0.28}
+        />
+      </mesh>
+      <mesh position={[carpetWidth / 2 + 0.2, 0.01, runnerCenterZ]} receiveShadow>
+        <boxGeometry args={[0.32, 0.02, runnerLength]} />
+        <meshStandardMaterial
+          map={marbleTexture || undefined}
+          color={marbleTexture ? '#ffffff' : '#f5f3ee'}
+          roughness={0.28}
         />
       </mesh>
 
-      {/* Terrace Top Red Carpet Floor */}
-      <mesh
-        position={[0, 0.805, 32.5]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        receiveShadow
-      >
-        <planeGeometry args={[carpetWidth, 2.0]} />
-        <meshStandardMaterial color="#8b1420" roughness={0.7} />
-      </mesh>
-      <mesh position={[-carpetWidth / 2, 0.81, 32.5]}>
-        <boxGeometry args={[0.08, 0.01, 2.0]} />
-        <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.2} />
-      </mesh>
-      <mesh position={[carpetWidth / 2, 0.81, 32.5]}>
-        <boxGeometry args={[0.08, 0.01, 2.0]} />
-        <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.2} />
-      </mesh>
-
       {/* =========================================================================
-          3. INSIDE COURTYARD DESCENT STAIRS (Descending from y=0.8 to y=0.0)
+          2. POLISHED BRASS STANCHION POSTS & SCARLET VELVET ROPES (All Level y=0)
       ========================================================================== */}
-      {Array.from({ length: stepCount }).map((_, idx) => {
-        const stepNum = stepCount - idx;
-        const currentY = (stepNum * stepRise) / 2;
-        const height = stepNum * stepRise;
-        // z position runs from 31.15 down to 28.35
-        const zPos = 31.5 - idx * stepTread - stepTread / 2;
-
-        return (
-          <group key={`courtyard-descent-step-${idx}`}>
-            <mesh position={[0, currentY, zPos]} castShadow receiveShadow>
-              <boxGeometry args={[stairWidth, height, stepTread]} />
-              <meshStandardMaterial
-                map={marbleTexture || undefined}
-                color={marbleTexture ? '#ffffff' : '#f5f3ee'}
-                roughness={0.25}
-              />
+      {stanchionZPositions.map((z, sIdx) => (
+        <React.Fragment key={`stanchion-pair-${sIdx}`}>
+          {/* Left Stanchion Post */}
+          <group position={[-stanchionX, 0, z]}>
+            <mesh position={[0, 0.03, 0]}>
+              <cylinderGeometry args={[0.18, 0.22, 0.06, 20]} />
+              <meshStandardMaterial color="#ffd055" metalness={0.96} roughness={0.12} />
             </mesh>
-
-            <mesh position={[0, height, zPos - stepTread / 2]}>
-              <boxGeometry args={[stairWidth + 0.04, 0.03, 0.04]} />
-              <meshStandardMaterial color="#ffd055" metalness={0.94} roughness={0.15} />
+            <mesh position={[0, 0.48, 0]}>
+              <cylinderGeometry args={[0.032, 0.032, 0.9, 16]} />
+              <meshStandardMaterial color="#ffd055" metalness={0.96} roughness={0.12} />
             </mesh>
-
-            {/* Stepped Red Carpet Section */}
-            <mesh
-              position={[0, height + 0.005, zPos]}
-              rotation={[-Math.PI / 2, 0, 0]}
-              receiveShadow
-            >
-              <planeGeometry args={[carpetWidth, stepTread]} />
-              <meshStandardMaterial color="#8b1420" roughness={0.7} />
-            </mesh>
-            <mesh position={[0, height - stepRise / 2, zPos - stepTread / 2 - 0.002]}>
-              <planeGeometry args={[carpetWidth, stepRise]} />
-              <meshStandardMaterial color="#7a101b" roughness={0.75} />
-            </mesh>
-
-            {/* Carpet Gold Edging */}
-            <mesh position={[-carpetWidth / 2, height + 0.01, zPos]}>
-              <boxGeometry args={[0.08, 0.01, stepTread]} />
-              <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.2} />
-            </mesh>
-            <mesh position={[carpetWidth / 2, height + 0.01, zPos]}>
-              <boxGeometry args={[0.08, 0.01, stepTread]} />
-              <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.2} />
+            <mesh position={[0, 0.96, 0]}>
+              <sphereGeometry args={[0.06, 16, 16]} />
+              <meshStandardMaterial color="#ffd055" metalness={0.98} roughness={0.1} />
             </mesh>
           </group>
-        );
-      })}
 
-      {/* =========================================================================
-          4. POLISHED GOLD BRASS STANCHION POSTS & RED VELVET SWAG ROPES
-      ========================================================================== */}
-      {stanchionZPositions.map((z, sIdx) => {
-        // Calculate appropriate height for stanchion based on stair incline
-        const progress = Math.max(0, Math.min(1, (37.0 - z) / 3.5));
-        const baseY = progress * 0.8;
+          {/* Right Stanchion Post */}
+          <group position={[stanchionX, 0, z]}>
+            <mesh position={[0, 0.03, 0]}>
+              <cylinderGeometry args={[0.18, 0.22, 0.06, 20]} />
+              <meshStandardMaterial color="#ffd055" metalness={0.96} roughness={0.12} />
+            </mesh>
+            <mesh position={[0, 0.48, 0]}>
+              <cylinderGeometry args={[0.032, 0.032, 0.9, 16]} />
+              <meshStandardMaterial color="#ffd055" metalness={0.96} roughness={0.12} />
+            </mesh>
+            <mesh position={[0, 0.96, 0]}>
+              <sphereGeometry args={[0.06, 16, 16]} />
+              <meshStandardMaterial color="#ffd055" metalness={0.98} roughness={0.1} />
+            </mesh>
+          </group>
+        </React.Fragment>
+      ))}
 
-        return (
-          <React.Fragment key={`stanchion-pair-${sIdx}`}>
-            {/* Left Stanchion Post */}
-            <group position={[-2.8, baseY, z]}>
-              {/* Heavy Tiered Round Brass Base */}
-              <mesh position={[0, 0.03, 0]}>
-                <cylinderGeometry args={[0.18, 0.22, 0.06, 20]} />
-                <meshStandardMaterial color="#ffd055" metalness={0.96} roughness={0.12} />
-              </mesh>
-              {/* Vertical Polished Brass Pole */}
-              <mesh position={[0, 0.48, 0]}>
-                <cylinderGeometry args={[0.032, 0.032, 0.9, 16]} />
-                <meshStandardMaterial color="#ffd055" metalness={0.96} roughness={0.12} />
-              </mesh>
-              {/* Spherical Crown Finial */}
-              <mesh position={[0, 0.96, 0]}>
-                <sphereGeometry args={[0.06, 16, 16]} />
-                <meshStandardMaterial color="#ffd055" metalness={0.98} roughness={0.1} />
-              </mesh>
-            </group>
-
-            {/* Right Stanchion Post */}
-            <group position={[2.8, baseY, z]}>
-              <mesh position={[0, 0.03, 0]}>
-                <cylinderGeometry args={[0.18, 0.22, 0.06, 20]} />
-                <meshStandardMaterial color="#ffd055" metalness={0.96} roughness={0.12} />
-              </mesh>
-              <mesh position={[0, 0.48, 0]}>
-                <cylinderGeometry args={[0.032, 0.032, 0.9, 16]} />
-                <meshStandardMaterial color="#ffd055" metalness={0.96} roughness={0.12} />
-              </mesh>
-              <mesh position={[0, 0.96, 0]}>
-                <sphereGeometry args={[0.06, 16, 16]} />
-                <meshStandardMaterial color="#ffd055" metalness={0.98} roughness={0.1} />
-              </mesh>
-            </group>
-          </React.Fragment>
-        );
-      })}
-
-      {/* Swagged Red Velvet Ropes connecting stanchions */}
+      {/* Swagged Scarlet Velvet Ropes Connecting Stanchions */}
       {stanchionZPositions.slice(0, -1).map((zStart, rIdx) => {
         const zEnd = stanchionZPositions[rIdx + 1];
-        const progStart = (37.0 - zStart) / 3.5;
-        const progEnd = (37.0 - zEnd) / 3.5;
-        const yStart = progStart * 0.8 + 0.82;
-        const yEnd = progEnd * 0.8 + 0.82;
-
         const midZ = (zStart + zEnd) / 2;
-        const midY = (yStart + yEnd) / 2 - 0.12; // Catenary sag
-        const deltaZ = zEnd - zStart;
-        const deltaY = yEnd - yStart;
-        const length = Math.sqrt(deltaZ * deltaZ + deltaY * deltaY);
-        const angleX = Math.atan2(deltaY, deltaZ);
+        const length = Math.abs(zStart - zEnd);
+        const ropeY = 0.72; // slight natural catenary droop below stanchion ball
 
         return (
           <React.Fragment key={`rope-segment-${rIdx}`}>
             {/* Left Velvet Rope */}
-            <group position={[-2.8, midY, midZ]} rotation={[angleX, 0, 0]}>
+            <group position={[-stanchionX, ropeY, midZ]} rotation={[Math.PI / 2, 0, 0]}>
               <mesh>
                 <cylinderGeometry args={[0.024, 0.024, length, 12]} />
                 <meshStandardMaterial color="#9e1122" roughness={0.8} />
@@ -260,7 +129,7 @@ export const GrandEntranceStairs: React.FC<GrandEntranceStairsProps> = ({ marble
             </group>
 
             {/* Right Velvet Rope */}
-            <group position={[2.8, midY, midZ]} rotation={[angleX, 0, 0]}>
+            <group position={[stanchionX, ropeY, midZ]} rotation={[Math.PI / 2, 0, 0]}>
               <mesh>
                 <cylinderGeometry args={[0.024, 0.024, length, 12]} />
                 <meshStandardMaterial color="#9e1122" roughness={0.8} />
@@ -271,20 +140,24 @@ export const GrandEntranceStairs: React.FC<GrandEntranceStairsProps> = ({ marble
       })}
 
       {/* =========================================================================
-          5. STAIRCASE SIDE MARBLE BALUSTRADES & ORNATE BRASS LANTERNS
+          3. GATE ENTRANCE BALUSTRADE PEDESTALS & MOROCCAN LANTERNS
       ========================================================================== */}
-      {/* Left Stepped Balustrade */}
-      <group position={[-4.05, 0, 35.0]}>
-        <mesh position={[0, 0.65, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.42, 1.3, 4.4]} />
-          <meshStandardMaterial color="#f0ede6" roughness={0.3} />
+      {/* Left Entrance Pedestal */}
+      <group position={[-3.95, 0, 34.5]}>
+        <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.42, 0.9, 4.0]} />
+          <meshStandardMaterial
+            map={marbleTexture || undefined}
+            color={marbleTexture ? '#ffffff' : '#f0ede6'}
+            roughness={0.3}
+          />
         </mesh>
-        <mesh position={[0, 1.32, 0]}>
-          <boxGeometry args={[0.48, 0.08, 4.45]} />
+        <mesh position={[0, 0.92, 0]}>
+          <boxGeometry args={[0.48, 0.06, 4.05]} />
           <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
         </mesh>
-        {/* Moroccan Brass Lantern on lower pedestal */}
-        <group position={[0, 1.45, 1.9]}>
+        {/* Moroccan Brass Lantern */}
+        <group position={[0, 1.05, 1.6]}>
           <mesh>
             <cylinderGeometry args={[0.12, 0.16, 0.35, 8]} />
             <meshStandardMaterial color="#d49b29" metalness={0.9} roughness={0.2} />
@@ -297,18 +170,22 @@ export const GrandEntranceStairs: React.FC<GrandEntranceStairsProps> = ({ marble
         </group>
       </group>
 
-      {/* Right Stepped Balustrade */}
-      <group position={[4.05, 0, 35.0]}>
-        <mesh position={[0, 0.65, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.42, 1.3, 4.4]} />
-          <meshStandardMaterial color="#f0ede6" roughness={0.3} />
+      {/* Right Entrance Pedestal */}
+      <group position={[3.95, 0, 34.5]}>
+        <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.42, 0.9, 4.0]} />
+          <meshStandardMaterial
+            map={marbleTexture || undefined}
+            color={marbleTexture ? '#ffffff' : '#f0ede6'}
+            roughness={0.3}
+          />
         </mesh>
-        <mesh position={[0, 1.32, 0]}>
-          <boxGeometry args={[0.48, 0.08, 4.45]} />
+        <mesh position={[0, 0.92, 0]}>
+          <boxGeometry args={[0.48, 0.06, 4.05]} />
           <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
         </mesh>
-        {/* Moroccan Brass Lantern on lower pedestal */}
-        <group position={[0, 1.45, 1.9]}>
+        {/* Moroccan Brass Lantern */}
+        <group position={[0, 1.05, 1.6]}>
           <mesh>
             <cylinderGeometry args={[0.12, 0.16, 0.35, 8]} />
             <meshStandardMaterial color="#d49b29" metalness={0.9} roughness={0.2} />
