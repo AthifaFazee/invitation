@@ -28,20 +28,36 @@ export const PALACE_COLLIDERS: Collider[] = [
   // =========================================================================
   // North Perimeter Wall
   { type: 'box', minX: -37.0, maxX: 37.0, minZ: -37.0, maxZ: -35.2, name: 'North Perimeter Wall' },
-  // West Perimeter Wall
-  { type: 'box', minX: -37.0, maxX: -35.2, minZ: -37.0, maxZ: 37.0, name: 'West Perimeter Wall' },
-  // East Perimeter Wall
-  { type: 'box', minX: 35.2, maxX: 37.0, minZ: -37.0, maxZ: 37.0, name: 'East Perimeter Wall' },
+  // West Perimeter Wall (Courtyard + Outer Driveway)
+  { type: 'box', minX: -37.0, maxX: -35.2, minZ: -37.0, maxZ: 47.0, name: 'West Perimeter Wall' },
+  // East Perimeter Wall (Courtyard + Outer Driveway)
+  { type: 'box', minX: 35.2, maxX: 37.0, minZ: -37.0, maxZ: 47.0, name: 'East Perimeter Wall' },
 
   // South Entrance Facade Wall with Grand Gate Portal (Opening at x: [-3.8, 3.8])
   { type: 'box', minX: -37.0, maxX: -3.8, minZ: 31.2, maxZ: 32.8, name: 'South Gate Wall Left' },
   { type: 'box', minX: 3.8, maxX: 37.0, minZ: 31.2, maxZ: 32.8, name: 'South Gate Wall Right' },
 
-  // Outer Arrival Boundary (Behind player when starting outside the gate)
-  { type: 'box', minX: -37.0, maxX: 37.0, minZ: 36.0, maxZ: 37.5, name: 'Outer Arrival Back Wall' },
+  // Outer Arrival Driveway Perimeter Wall (Behind player when starting outside)
+  { type: 'box', minX: -37.0, maxX: 37.0, minZ: 46.5, maxZ: 48.0, name: 'Outer Driveway Back Wall' },
+
+  // Grand Entrance Staircase Balustrades (Keeps player on the red carpet stairs)
+  { type: 'box', minX: -4.3, maxX: -3.6, minZ: 33.0, maxZ: 37.2, name: 'Stair Left Balustrade' },
+  { type: 'box', minX: 3.6, maxX: 4.3, minZ: 33.0, maxZ: 37.2, name: 'Stair Right Balustrade' },
 
   // =========================================================================
-  // ENTRANCE FRIENDS (Bride & Groom Friends standing at gate)
+  // LUXURY WEDDING VEHICLES & BIKES (Parked in Arrival Forecourt)
+  // =========================================================================
+  // 1. Royal Wedding Limousine (Rolls-Royce / Maybach with Floral Garlands)
+  { type: 'box', minX: -8.5, maxX: -5.9, minZ: 38.4, maxZ: 43.6, name: 'Royal Wedding Car' },
+  // 2. VIP Escort Luxury SUV
+  { type: 'box', minX: 6.2, maxX: 8.8, minZ: 39.0, maxZ: 44.0, name: 'VIP Escort SUV' },
+  // 3. Royal Cruiser Motorbike (Groom's Classic Cruiser)
+  { type: 'box', minX: -5.2, maxX: -3.8, minZ: 37.4, maxZ: 39.6, name: 'Royal Cruiser Motorbike' },
+  // 4. Modern Sport Cafe-Racer Motorbike
+  { type: 'box', minX: 3.8, maxX: 5.2, minZ: 37.4, maxZ: 39.6, name: 'Modern Sport Motorbike' },
+
+  // =========================================================================
+  // ENTRANCE FRIENDS (Bride & Groom Friends standing on Gate Terrace)
   // =========================================================================
   { type: 'circle', x: -2.8, z: 32.5, radius: 0.55, name: "Bride's Friend (Zainab)" },
   { type: 'circle', x: 2.8, z: 32.5, radius: 0.55, name: "Groom's Friend (Farhan)" },
@@ -209,9 +225,9 @@ export function resolvePlayerCollisions(
     }
   }
 
-  // World boundary limits
+  // World boundary limits (including extended arrival forecourt z: -35.5 to 46.0)
   currentX = Math.max(-35.5, Math.min(35.5, currentX));
-  currentZ = Math.max(-35.5, Math.min(35.5, currentZ));
+  currentZ = Math.max(-35.5, Math.min(46.0, currentZ));
 
   return { x: currentX, z: currentZ, collided: hasCollided };
 }

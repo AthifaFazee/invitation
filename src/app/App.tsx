@@ -16,6 +16,7 @@ import { StagePhotoModal } from '../components/MarriageHall/StagePhotoModal';
 import { DuaBlessingModal } from '../components/MarriageHall/DuaBlessingModal';
 import { BanquetMenuModal } from '../components/MarriageHall/BanquetMenuModal';
 import { FriendInteractionModal, FriendType } from '../components/MarriageHall/FriendInteractionModal';
+import { VehicleInspectionModal } from '../components/MarriageHall/VehicleInspectionModal';
 import {
   CharacterGender,
   GameSettings,
@@ -36,8 +37,8 @@ export const App: React.FC = () => {
   const [gamePhase, setGamePhase] = useState<'welcome' | 'character_select' | 'exploring'>('welcome');
   const [selectedCharacter, setSelectedCharacter] = useState<CharacterGender>('male');
 
-  // Player 3D Position — Starts OUTSIDE the Grand Entrance Gate at z = 34.5
-  const [playerPosition, setPlayerPosition] = useState<[number, number, number]>([0, 0, 34.5]);
+  // Player 3D Position — Starts in the Arrival Forecourt in front of the Cars, Bikes & Grand Red Carpet at z = 42.5
+  const [playerPosition, setPlayerPosition] = useState<[number, number, number]>([0, 0, 42.5]);
 
   // Quests & Discoveries State
   const [quests, setQuests] = useState<Quest[]>(INITIAL_QUESTS);
@@ -60,11 +61,13 @@ export const App: React.FC = () => {
     | 'dua_blessing'
     | 'banquet_menu'
     | 'friend_interaction'
+    | 'vehicle_inspection'
     | null
   >(null);
   const [selectedStory, setSelectedStory] = useState<StoryCard | null>(null);
   const [selectedPhoto, setSelectedPhoto] = useState<GalleryPhoto | null>(null);
   const [activeFriend, setActiveFriend] = useState<FriendType>('bride_friend');
+  const [activeVehicle, setActiveVehicle] = useState<'car' | 'bike'>('car');
 
   // Audio & Settings State
   const [isMuted, setIsMuted] = useState(false);
@@ -145,6 +148,18 @@ export const App: React.FC = () => {
       case 'friend_groom': {
         setActiveFriend('groom_friend');
         setActiveModal('friend_interaction');
+        break;
+      }
+
+      case 'car_wedding': {
+        setActiveVehicle('car');
+        setActiveModal('vehicle_inspection');
+        break;
+      }
+
+      case 'bike_groom': {
+        setActiveVehicle('bike');
+        setActiveModal('vehicle_inspection');
         break;
       }
 
@@ -246,7 +261,7 @@ export const App: React.FC = () => {
   // Fast Travel / Teleport Handler
   const handleFastTravel = (location: SceneLocation | 'gate') => {
     const coords: Record<SceneLocation | 'gate', [number, number, number]> = {
-      gate: [0, 0, 34.5],
+      gate: [0, 0, 42.5],
       courtyard: [0, 0, 5],
       garden: [-22, 0, 0],
       gallery: [22, 0, 0],
@@ -353,6 +368,14 @@ export const App: React.FC = () => {
       {activeModal === 'friend_interaction' && (
         <FriendInteractionModal
           friendType={activeFriend}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {/* Luxury Wedding Vehicle Inspection (Rolls-Royce & Groom's Cruiser Bike) */}
+      {activeModal === 'vehicle_inspection' && (
+        <VehicleInspectionModal
+          vehicleType={activeVehicle}
           onClose={() => setActiveModal(null)}
         />
       )}

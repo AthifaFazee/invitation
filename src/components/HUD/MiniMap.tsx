@@ -17,10 +17,10 @@ const DESTINATIONS: {
 }[] = [
   {
     id: 'gate',
-    name: 'Outer Palace Gate',
-    subtitle: 'Arrival & Welcome Friends',
+    name: 'Arrival Forecourt & Gate',
+    subtitle: 'Cars, Bikes & Red Carpet Steps',
     mapX: 50,
-    mapY: 92,
+    mapY: 94,
   },
   {
     id: 'celebration',

@@ -18,6 +18,8 @@ import {
   WelcomeEaselBoard,
 } from './MarriageHallDecor';
 import { BridesFriendNPC, GroomsFriendNPC } from './WeddingFriends';
+import { RoyalWeddingCar, LuxuryEscortSUV, RoyalCruiserBike, ModernSportBike } from './Vehicles';
+import { GrandEntranceStairs } from './GrandEntranceStairs';
 import { STORY_CARDS } from '../../config/story';
 import { GALLERY_PHOTOS, MEMORY_TOKENS } from '../../config/gallery';
 import { getMarbleTexture, getEmeraldZellijTexture, getWaterNormalTexture } from './ProceduralTextures';
@@ -37,7 +39,9 @@ export interface InteractiveTarget {
     | 'petal_shower'
     | 'kahwah'
     | 'friend_bride'
-    | 'friend_groom';
+    | 'friend_groom'
+    | 'car_wedding'
+    | 'bike_groom';
   title: string;
   actionText: string;
   position: [number, number, number];
@@ -93,24 +97,42 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
     const list: InteractiveTarget[] = [];
 
     // =========================================================================
-    // ENTRANCE GATE & WELCOME FRIENDS (Start Outside Gate)
+    // ARRIVAL FORECOURT VEHICLES & WELCOMING FRIENDS (Outside Gate)
     // =========================================================================
-    // Bride's Friend on Left of Gate
+    // Royal Wedding Limousine (Rolls-Royce / Maybach)
+    list.push({
+      id: 'target-wedding-car',
+      type: 'car_wedding',
+      title: 'Royal Wedding Limousine (Rolls-Royce)',
+      actionText: 'Examine Royal Wedding Car (Decorated with Roses)',
+      position: [-7.2, 1.2, 41.0],
+    });
+
+    // Groom's Royal Cruiser Motorbike
+    list.push({
+      id: 'target-cruiser-bike',
+      type: 'bike_groom',
+      title: "Groom's Royal Cruiser Motorbike",
+      actionText: "Inspect Groom's Royal Cruiser (650cc)",
+      position: [-4.5, 1.0, 38.5],
+    });
+
+    // Bride's Friend on Left of Gate (Elevated on terrace)
     list.push({
       id: 'target-bride-friend',
       type: 'friend_bride',
       title: "Bride's Best Friend (Zainab)",
       actionText: "Greet Bride's Friend (Zainab)",
-      position: [-2.8, 1.2, 32.5],
+      position: [-2.8, 2.0, 32.5],
     });
 
-    // Groom's Friend on Right of Gate
+    // Groom's Friend on Right of Gate (Elevated on terrace)
     list.push({
       id: 'target-groom-friend',
       type: 'friend_groom',
       title: "Groom's Best Friend (Farhan)",
       actionText: "Greet Groom's Friend (Farhan)",
-      position: [2.8, 1.2, 32.5],
+      position: [2.8, 2.0, 32.5],
     });
 
     // =========================================================================
@@ -257,14 +279,14 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
         <boxGeometry args={[74, 9, 1.4]} />
         <meshStandardMaterial map={marbleTexture} roughness={0.3} />
       </mesh>
-      {/* West Perimeter Wall */}
-      <mesh position={[-36.2, 4.5, 0]} castShadow receiveShadow>
-        <boxGeometry args={[1.4, 9, 74]} />
+      {/* West Perimeter Wall (Enclosing palace courtyard + outer arrival forecourt) */}
+      <mesh position={[-36.2, 4.5, 5]} castShadow receiveShadow>
+        <boxGeometry args={[1.4, 9, 84]} />
         <meshStandardMaterial map={marbleTexture} roughness={0.3} />
       </mesh>
-      {/* East Perimeter Wall */}
-      <mesh position={[36.2, 4.5, 0]} castShadow receiveShadow>
-        <boxGeometry args={[1.4, 9, 74]} />
+      {/* East Perimeter Wall (Enclosing palace courtyard + outer arrival forecourt) */}
+      <mesh position={[36.2, 4.5, 5]} castShadow receiveShadow>
+        <boxGeometry args={[1.4, 9, 84]} />
         <meshStandardMaterial map={marbleTexture} roughness={0.3} />
       </mesh>
 
@@ -277,68 +299,133 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
         <boxGeometry args={[33, 9, 1.4]} />
         <meshStandardMaterial map={marbleTexture} roughness={0.3} />
       </mesh>
+
+      {/* Outer Arrival Forecourt Back Wall (South Boundary at z=47) */}
+      <mesh position={[0, 4.5, 47.0]} castShadow receiveShadow>
+        <boxGeometry args={[74, 9, 1.4]} />
+        <meshStandardMaterial map={marbleTexture} roughness={0.3} />
+      </mesh>
+      <mesh position={[0, 9.1, 47.0]}>
+        <boxGeometry args={[74.4, 0.4, 1.8]} />
+        <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
+      </mesh>
+
       {/* Wall Gold Cornice Trims */}
       <mesh position={[0, 9.1, -36.2]}>
         <boxGeometry args={[74.4, 0.4, 1.8]} />
         <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
       </mesh>
-      <mesh position={[-36.2, 9.1, 0]}>
-        <boxGeometry args={[1.8, 0.4, 74.4]} />
+      <mesh position={[-36.2, 9.1, 5]}>
+        <boxGeometry args={[1.8, 0.4, 84.4]} />
         <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
       </mesh>
-      <mesh position={[36.2, 9.1, 0]}>
-        <boxGeometry args={[1.8, 0.4, 74.4]} />
+      <mesh position={[36.2, 9.1, 5]}>
+        <boxGeometry args={[1.8, 0.4, 84.4]} />
         <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
       </mesh>
 
       {/* =========================================================================
-          GRAND ROYAL ENTRANCE GATE (Arrival Area - Game Spawns Outside at z=34.5)
+          OUTER ARRIVAL FORECOURT & DRIVEWAY (z: 32.0 to 47.0)
       ========================================================================== */}
-      {/* Grand Entrance Arch Portal at Gate (z = 32) */}
-      <GrandIslamicArch position={[0, 0, 32]} width={7.6} height={8.2} />
+      {/* Paved Luxury Driveway Ground (Granite / Dark Paver Road) */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 39.5]} receiveShadow>
+        <planeGeometry args={[74, 15]} />
+        <meshStandardMaterial color="#222529" roughness={0.88} metalness={0.12} />
+      </mesh>
 
-      {/* Open Carved Gold Gate Doors */}
-      <group position={[-3.6, 0, 32]} rotation={[0, -0.9, 0]}>
+      {/* Driveway Curbs & Gold Trim */}
+      <mesh position={[-18, 0.05, 39.5]}>
+        <boxGeometry args={[0.3, 0.1, 15]} />
+        <meshStandardMaterial color="#ffd055" metalness={0.9} roughness={0.2} />
+      </mesh>
+      <mesh position={[18, 0.05, 39.5]}>
+        <boxGeometry args={[0.3, 0.1, 15]} />
+        <meshStandardMaterial color="#ffd055" metalness={0.9} roughness={0.2} />
+      </mesh>
+
+      {/* VIP Vehicle Parking Bay Lines (Crisp Gold / White Inlay) */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-7.2, 0.005, 41.0]}>
+        <planeGeometry args={[3.2, 5.8]} />
+        <meshStandardMaterial color="#2d3238" roughness={0.8} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[7.5, 0.005, 41.5]}>
+        <planeGeometry args={[3.2, 5.8]} />
+        <meshStandardMaterial color="#2d3238" roughness={0.8} />
+      </mesh>
+
+      {/* =========================================================================
+          GRAND RED CARPET WITH STEPS (Ascending & Stepping Mechanics)
+      ========================================================================== */}
+      <GrandEntranceStairs marbleTexture={marbleTexture} />
+
+      {/* =========================================================================
+          LUXURY WEDDING CARS & BIKES (Parked in Forecourt)
+      ========================================================================== */}
+      {/* 1. Royal Wedding Limousine (Rolls-Royce / Maybach with Fresh Roses & Ribbons) */}
+      <RoyalWeddingCar
+        position={[-7.2, 0, 41.0]}
+        rotation={[0, 0.28, 0]}
+        isNearby={nearestTargetRef.current?.id === 'target-wedding-car'}
+      />
+
+      {/* 2. Modern VIP Escort SUV */}
+      <LuxuryEscortSUV
+        position={[7.5, 0, 41.5]}
+        rotation={[0, -0.25, 0]}
+      />
+
+      {/* 3. Groom's Royal Cruiser Motorbike (Classic 650cc) */}
+      <RoyalCruiserBike
+        position={[-4.5, 0, 38.5]}
+        rotation={[0, 0.18, 0]}
+        isNearby={nearestTargetRef.current?.id === 'target-cruiser-bike'}
+      />
+
+      {/* 4. Modern Sport Cafe-Racer Motorbike */}
+      <ModernSportBike
+        position={[4.5, 0, 38.5]}
+        rotation={[0, -0.18, 0]}
+      />
+
+      {/* Driveway Palm Trees & Entrance Flower Urns */}
+      <PalmTree position={[-14, 0, 43.5]} />
+      <PalmTree position={[14, 0, 43.5]} />
+      <RoyalFlowerUrn position={[-4.5, 0, 37.8]} />
+      <RoyalFlowerUrn position={[4.5, 0, 37.8]} />
+
+      {/* =========================================================================
+          GRAND ROYAL ENTRANCE GATE (Elevated at Terrace Level y=0.8)
+      ========================================================================== */}
+      {/* Grand Entrance Arch Portal at Gate (z = 32, elevated y = 0.8) */}
+      <GrandIslamicArch position={[0, 0.8, 32]} width={7.6} height={8.2} />
+
+      {/* Open Carved Gold Gate Doors (Elevated at y = 0.8) */}
+      <group position={[-3.6, 0.8, 32]} rotation={[0, -0.9, 0]}>
         <mesh position={[1.6, 3.5, 0]} castShadow>
           <boxGeometry args={[3.2, 7.0, 0.12]} />
           <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
         </mesh>
       </group>
-      <group position={[3.6, 0, 32]} rotation={[0, 0.9, 0]}>
+      <group position={[3.6, 0.8, 32]} rotation={[0, 0.9, 0]}>
         <mesh position={[-1.6, 3.5, 0]} castShadow>
           <boxGeometry args={[3.2, 7.0, 0.12]} />
           <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
         </mesh>
       </group>
 
-      {/* Outside Red Arrival Carpet leading into Gate */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 34.5]} receiveShadow>
-        <planeGeometry args={[5.2, 6.0]} />
-        <meshStandardMaterial color="#8b1e28" roughness={0.7} />
-      </mesh>
-      {/* Gold Carpet Edging Outside Gate */}
-      <mesh position={[-2.65, 0.04, 34.5]}>
-        <boxGeometry args={[0.1, 0.02, 6.0]} />
-        <meshStandardMaterial color="#ffd055" metalness={0.92} />
-      </mesh>
-      <mesh position={[2.65, 0.04, 34.5]}>
-        <boxGeometry args={[0.1, 0.02, 6.0]} />
-        <meshStandardMaterial color="#ffd055" metalness={0.92} />
-      </mesh>
-
       {/* =========================================================================
-          BRIDE & GROOM FRIENDS (Standing Left & Right of Entrance Gate)
+          BRIDE & GROOM FRIENDS (Standing on Elevated Gate Terrace at y=0.8)
       ========================================================================== */}
       {/* Left of Door: Bride's Friend (Zainab) */}
       <BridesFriendNPC
-        position={[-2.8, 0, 32.5]}
+        position={[-2.8, 0.8, 32.5]}
         rotation={[0, 0.15, 0]}
         isNearby={nearestTargetRef.current?.id === 'target-bride-friend'}
       />
 
       {/* Right of Door: Groom's Friend (Farhan) */}
       <GroomsFriendNPC
-        position={[2.8, 0, 32.5]}
+        position={[2.8, 0.8, 32.5]}
         rotation={[0, -0.15, 0]}
         isNearby={nearestTargetRef.current?.id === 'target-groom-friend'}
       />
@@ -558,17 +645,52 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
 
       <WelcomeEaselBoard position={[-4.5, 0, -17]} />
 
+      {/* Royal Stage Raised Dais Platform (Elevated at y=0.8) */}
       <mesh position={[0, 0.4, -30]} castShadow receiveShadow>
         <boxGeometry args={[14, 0.8, 8]} />
         <meshStandardMaterial map={zellijTexture} roughness={0.25} />
       </mesh>
-      <mesh position={[0, 0.2, -25.5]} castShadow receiveShadow>
-        <boxGeometry args={[6.5, 0.4, 1.4]} />
-        <meshStandardMaterial color="#ffd055" metalness={0.88} roughness={0.18} />
-      </mesh>
 
-      {[-2.8, -1.2, 1.2, 2.8].map((lx, li) => (
-        <group key={`step-lantern-${li}`} position={[lx, 0.45, -25.5]}>
+      {/* 4-Step Grand Stepped Red Carpet onto the Royal Throne Dais */}
+      {[0, 1, 2, 3].map((stepIdx) => {
+        const stepNum = stepIdx + 1;
+        const stepH = stepNum * 0.2;
+        const stepY = stepH / 2;
+        const stepZ = -25.3 - stepIdx * 0.38;
+
+        return (
+          <group key={`stage-step-${stepIdx}`}>
+            {/* Marble Base */}
+            <mesh position={[0, stepY, stepZ]} castShadow receiveShadow>
+              <boxGeometry args={[6.6, stepH, 0.38]} />
+              <meshStandardMaterial color="#faf8f5" roughness={0.25} />
+            </mesh>
+            {/* Gold Step Nosing */}
+            <mesh position={[0, stepH, stepZ + 0.19]}>
+              <boxGeometry args={[6.64, 0.03, 0.03]} />
+              <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
+            </mesh>
+            {/* Red Carpet Tread */}
+            <mesh position={[0, stepH + 0.005, stepZ]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+              <planeGeometry args={[4.4, 0.38]} />
+              <meshStandardMaterial color="#8b1420" roughness={0.7} />
+            </mesh>
+            {/* Red Carpet Gold Bullion Edging */}
+            <mesh position={[-2.2, stepH + 0.01, stepZ]}>
+              <boxGeometry args={[0.06, 0.01, 0.38]} />
+              <meshStandardMaterial color="#ffd055" metalness={0.92} />
+            </mesh>
+            <mesh position={[2.2, stepH + 0.01, stepZ]}>
+              <boxGeometry args={[0.06, 0.01, 0.38]} />
+              <meshStandardMaterial color="#ffd055" metalness={0.92} />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* Decorative Stage Step Moroccan Lanterns */}
+      {[-3.0, -1.8, 1.8, 3.0].map((lx, li) => (
+        <group key={`step-lantern-${li}`} position={[lx, 0.85, -26.5]}>
           <ArabianLantern position={[0, 0, 0]} scale={0.6} lightIntensity={0.6} />
         </group>
       ))}

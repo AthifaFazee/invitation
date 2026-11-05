@@ -5,6 +5,7 @@ import { CharacterGender } from '../../types';
 import { globalInputs } from '../controls/useInputControls';
 import { activeCameraState } from '../camera/ThirdPersonCamera';
 import { resolvePlayerCollisions } from '../physics/CollisionSystem';
+import { palaceAudio } from '../audio/PalaceAudio';
 
 interface PlayerCharacterProps {
   gender: CharacterGender;
@@ -36,6 +37,8 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
   const isMoving = useRef(false);
   const lastReportedPos = useRef(new THREE.Vector3(...initialPosition));
   const lastUpdateTime = useRef(0);
+  const currentStepLevel = useRef(0);
+  const isOnStairs = useRef(false);
 
   // Handle fast-travel teleport when parent position changes significantly
   useEffect(() => {
@@ -138,25 +141,81 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
     }
 
     // =========================================================================
-    // RDR2-STYLE STAIRS & STAGE ELEVATION
+    // RDR2-STYLE MULTI-TIER STAIR STEPPING & ELEVATION PHYSICS
     // =========================================================================
-    // Ascending the stage stairs at x: [-3.3, 3.3] into stage z: [-34, -25.5]
     let targetY = 0.0;
-    if (
-      Math.abs(playerPos.current.x) <= 3.3 &&
-      playerPos.current.z <= -25.5 &&
-      playerPos.current.z >= -34.0
-    ) {
-      if (playerPos.current.z > -26.8) {
-        // Walking up the stairs: smoothly ramp up height from 0 to 0.8m
-        const stepT = (-playerPos.current.z - 25.5) / 1.3;
-        targetY = THREE.MathUtils.clamp(stepT * 0.8, 0, 0.8);
-      } else {
-        // Standing elevated on top of the stage platform
-        targetY = 0.8;
+    const px = playerPos.current.x;
+    const pz = playerPos.current.z;
+
+    // 1. Outside Grand Entrance Red Carpet Stairs (z: 37.0 to 33.5, |x| <= 3.8)
+    if (Math.abs(px) <= 3.8 && pz >= 33.5 && pz <= 37.0) {
+      isOnStairs.current = true;
+      const progress = (37.0 - pz) / 3.5; // 0.0 at z=37.0, 1.0 at z=33.5
+      const stepIdx = Math.min(4, Math.max(0, Math.floor(progress * 5)));
+      const inStep = (progress * 5) - stepIdx;
+      // Step elevation (5 steps, 0.16m each)
+      const baseStepY = (stepIdx + 1) * 0.16;
+      // Natural foot stepping arc as player traverses the step edge
+      const footStepArc = Math.sin(inStep * Math.PI) * 0.032;
+      targetY = baseStepY + footStepArc;
+
+      if (currentStepLevel.current !== stepIdx) {
+        palaceAudio.playFootstep(stepIdx > currentStepLevel.current);
+        currentStepLevel.current = stepIdx;
       }
     }
-    playerPos.current.y = THREE.MathUtils.lerp(playerPos.current.y, targetY, delta * 14);
+    // 2. Elevated Grand Gate Terrace (z: 31.5 to 33.5, |x| <= 4.2)
+    else if (Math.abs(px) <= 4.2 && pz > 31.5 && pz < 33.5) {
+      targetY = 0.8;
+      isOnStairs.current = false;
+      currentStepLevel.current = 5;
+    }
+    // 3. Inside Courtyard Descent Stairs (z: 28.0 to 31.5, |x| <= 3.8)
+    else if (Math.abs(px) <= 3.8 && pz >= 28.0 && pz <= 31.5) {
+      isOnStairs.current = true;
+      const progress = (pz - 28.0) / 3.5; // 0.0 at z=28.0 (bottom), 1.0 at z=31.5 (top)
+      const stepIdx = Math.min(4, Math.max(0, Math.floor(progress * 5)));
+      const inStep = (progress * 5) - stepIdx;
+      const baseStepY = (stepIdx + 1) * 0.16;
+      const footStepArc = Math.sin(inStep * Math.PI) * 0.032;
+      targetY = baseStepY + footStepArc;
+
+      if (currentStepLevel.current !== stepIdx) {
+        palaceAudio.playFootstep(stepIdx > currentStepLevel.current);
+        currentStepLevel.current = stepIdx;
+      }
+    }
+    // 4. Grand Marriage Hall Stage Dais Stairs (z: -25.5 to -34.0, |x| <= 3.3)
+    else if (Math.abs(px) <= 3.3 && pz <= -25.5 && pz >= -34.0) {
+      if (pz > -26.8) {
+        isOnStairs.current = true;
+        const progress = (-pz - 25.5) / 1.3;
+        const stepIdx = Math.min(3, Math.max(0, Math.floor(progress * 4)));
+        const inStep = (progress * 4) - stepIdx;
+        const baseStepY = (stepIdx + 1) * 0.20;
+        const footStepArc = Math.sin(inStep * Math.PI) * 0.035;
+        targetY = THREE.MathUtils.clamp(baseStepY + footStepArc, 0, 0.8);
+
+        if (currentStepLevel.current !== stepIdx) {
+          palaceAudio.playFootstep(true);
+          currentStepLevel.current = stepIdx;
+        }
+      } else {
+        // Standing elevated on top of the royal stage platform
+        targetY = 0.8;
+        isOnStairs.current = false;
+        currentStepLevel.current = 4;
+      }
+    }
+    // Ground level everywhere else
+    else {
+      targetY = 0.0;
+      isOnStairs.current = false;
+      currentStepLevel.current = 0;
+    }
+
+    // Smooth physics vertical interpolation
+    playerPos.current.y = THREE.MathUtils.lerp(playerPos.current.y, targetY, delta * 16);
 
     groupRef.current.position.copy(playerPos.current);
 
@@ -176,13 +235,27 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
       walkCycle.current += delta * movingSpeed * 1.6;
 
       if (bodyRef.current) {
-        bodyRef.current.position.y = 1.05 + Math.abs(Math.sin(walkCycle.current * 2)) * 0.08;
+        // Vertical step impact bobbing (enhanced during stair stepping)
+        const bobAmp = isOnStairs.current ? 0.12 : 0.08;
+        bodyRef.current.position.y = 1.05 + Math.abs(Math.sin(walkCycle.current * 2)) * bobAmp;
         bodyRef.current.rotation.z = Math.sin(walkCycle.current) * 0.04;
       }
 
       if (leftLegRef.current && rightLegRef.current) {
-        leftLegRef.current.rotation.x = Math.sin(walkCycle.current) * 0.52;
-        rightLegRef.current.rotation.x = -Math.sin(walkCycle.current) * 0.52;
+        if (isOnStairs.current) {
+          // Distinct stair-climbing step knee and foot lift
+          const swing = Math.sin(walkCycle.current);
+          leftLegRef.current.rotation.x = swing * 0.72;
+          rightLegRef.current.rotation.x = -swing * 0.72;
+          leftLegRef.current.position.y = Math.max(0, swing) * 0.12;
+          rightLegRef.current.position.y = Math.max(0, -swing) * 0.12;
+        } else {
+          // Standard ground walking swing
+          leftLegRef.current.position.y = 0;
+          rightLegRef.current.position.y = 0;
+          leftLegRef.current.rotation.x = Math.sin(walkCycle.current) * 0.52;
+          rightLegRef.current.rotation.x = -Math.sin(walkCycle.current) * 0.52;
+        }
       }
 
       if (leftArmRef.current && rightArmRef.current) {
@@ -201,6 +274,8 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
         bodyRef.current.rotation.z = THREE.MathUtils.lerp(bodyRef.current.rotation.z, 0, delta * 6);
       }
       if (leftLegRef.current && rightLegRef.current) {
+        leftLegRef.current.position.y = THREE.MathUtils.lerp(leftLegRef.current.position.y, 0, delta * 8);
+        rightLegRef.current.position.y = THREE.MathUtils.lerp(rightLegRef.current.position.y, 0, delta * 8);
         leftLegRef.current.rotation.x = THREE.MathUtils.lerp(leftLegRef.current.rotation.x, 0, delta * 8);
         rightLegRef.current.rotation.x = THREE.MathUtils.lerp(rightLegRef.current.rotation.x, 0, delta * 8);
       }

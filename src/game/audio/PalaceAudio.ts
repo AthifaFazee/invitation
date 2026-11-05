@@ -142,6 +142,65 @@ class PalaceAudioEngine {
     osc.stop(now + 0.26);
   }
 
+  /**
+   * Realistic tactile footstep audio when stepping on marble, velvet carpet, or climbing stairs
+   */
+  public playFootstep(isStepUp: boolean = false) {
+    if (!this.ctx || !this.masterGain || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+
+    // Muffled carpet footstep / marble tap
+    const baseFreq = isStepUp ? 135 : 105;
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(50, now + 0.08);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(isStepUp ? 380 : 260, now);
+
+    gain.gain.setValueAtTime(0.035, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+
+    osc.start(now);
+    osc.stop(now + 0.1);
+  }
+
+  /**
+   * Stately dual-tone luxury wedding car chime horn
+   */
+  public playCarHorn() {
+    if (!this.ctx || !this.masterGain || this.isMuted) return;
+    const now = this.ctx.currentTime;
+    
+    // Dual tone European luxury limousine horn (F4: 349Hz, A4: 440Hz)
+    const tones = [349.23, 440.0];
+    tones.forEach((tone) => {
+      if (!this.ctx || !this.masterGain) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(tone, now);
+
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.04, now + 0.4);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+
+      osc.start(now);
+      osc.stop(now + 0.72);
+    });
+  }
+
   public setMuted(muted: boolean) {
     this.isMuted = muted;
     if (this.masterGain && this.ctx) {
