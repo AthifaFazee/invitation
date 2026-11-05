@@ -1,5 +1,6 @@
 import React, { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
+import * as THREE from 'three';
 import { PlayerCharacter } from './characters/PlayerCharacter';
 import { ThirdPersonCamera } from './camera/ThirdPersonCamera';
 import { LightingAndAtmosphere } from './environment/LightingAndAtmosphere';
@@ -33,16 +34,22 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     <div className="absolute inset-0 w-full h-full pointer-events-auto">
       <Canvas
         shadows={!lowGraphics}
-        camera={{ position: [0, 5, 10], fov: 50, near: 0.1, far: 200 }}
+        camera={{ position: [0, 5, 10], fov: 46, near: 0.1, far: 250 }}
         gl={{
           antialias: !lowGraphics,
           powerPreference: 'high-performance',
           alpha: false,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.15,
         }}
         dpr={lowGraphics ? 1 : Math.min(window.devicePixelRatio || 1, 2)}
+        onCreated={({ gl }) => {
+          gl.shadowMap.enabled = true;
+          gl.shadowMap.type = THREE.PCFSoftShadowMap;
+        }}
       >
         <Suspense fallback={null}>
-          {/* Night Lighting, Stars & Crescent Moon */}
+          {/* Radiant Morning Sun, Atmosphere & Sun Rays */}
           <LightingAndAtmosphere lowGraphics={lowGraphics} />
 
           {/* Third Person Camera with Orbit and Collision Easing */}
@@ -51,7 +58,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
             cinematicMode={cinematicWelcome}
           />
 
-          {/* The Connected Palace Environment */}
+          {/* Realistic Connected Palace Architecture & Grounds */}
           <PalaceWorld
             playerPosition={playerPosition}
             onNearbyTargetChange={onNearbyTargetChange}
