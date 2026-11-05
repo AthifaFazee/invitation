@@ -12,11 +12,23 @@ import { StoryModal } from '../components/StoryModal/StoryModal';
 import { GalleryLightbox } from '../components/GalleryLightbox/GalleryLightbox';
 import { SettingsModal } from '../components/PauseSettings/SettingsModal';
 import { JourneyCompleteModal } from '../components/Celebration/JourneyCompleteModal';
-import { CharacterGender, GameSettings, Quest, SceneLocation, StoryCard, GalleryPhoto, RSVPFormData } from '../types';
+import { StagePhotoModal } from '../components/MarriageHall/StagePhotoModal';
+import { DuaBlessingModal } from '../components/MarriageHall/DuaBlessingModal';
+import { BanquetMenuModal } from '../components/MarriageHall/BanquetMenuModal';
+import {
+  CharacterGender,
+  GameSettings,
+  Quest,
+  SceneLocation,
+  StoryCard,
+  GalleryPhoto,
+  RSVPFormData,
+} from '../types';
 import { INITIAL_QUESTS } from '../config/quests';
 import { STORY_CARDS } from '../config/story';
 import { GALLERY_PHOTOS } from '../config/gallery';
 import { palaceAudio } from '../game/audio/PalaceAudio';
+import confetti from 'canvas-confetti';
 
 export const App: React.FC = () => {
   // Game Flow State
@@ -37,7 +49,16 @@ export const App: React.FC = () => {
 
   // Active Modals State
   const [activeModal, setActiveModal] = useState<
-    'wedding_info' | 'rsvp' | 'story' | 'gallery' | 'settings' | 'journey_complete' | null
+    | 'wedding_info'
+    | 'rsvp'
+    | 'story'
+    | 'gallery'
+    | 'settings'
+    | 'journey_complete'
+    | 'stage_photo'
+    | 'dua_blessing'
+    | 'banquet_menu'
+    | null
   >(null);
   const [selectedStory, setSelectedStory] = useState<StoryCard | null>(null);
   const [selectedPhoto, setSelectedPhoto] = useState<GalleryPhoto | null>(null);
@@ -53,7 +74,7 @@ export const App: React.FC = () => {
 
   // Calculate exploration progress percentage (0 - 100%)
   const explorationProgress = useMemo(() => {
-    const totalPoints = quests.length + STORY_CARDS.length + GALLERY_PHOTOS.length + 3; // quests + stories + photos + tokens
+    const totalPoints = quests.length + STORY_CARDS.length + GALLERY_PHOTOS.length + 3;
     const completedQuests = quests.filter((q) => q.completed).length;
     const pointsEarned =
       completedQuests + readStories.length + collectedTokens.length + (rsvpCompleted ? 1 : 0);
@@ -112,12 +133,45 @@ export const App: React.FC = () => {
     palaceAudio.playInteractionFeedback();
 
     switch (nearbyTarget.type) {
+      case 'stage_photo': {
+        setActiveModal('stage_photo');
+        completeQuest('quest-nikah');
+        break;
+      }
+
+      case 'dua_blessing': {
+        setActiveModal('dua_blessing');
+        completeQuest('quest-nikah');
+        break;
+      }
+
+      case 'banquet_menu': {
+        setActiveModal('banquet_menu');
+        break;
+      }
+
+      case 'petal_shower': {
+        palaceAudio.playRandomChime();
+        confetti({
+          particleCount: 110,
+          spread: 85,
+          origin: { y: 0.6 },
+          colors: ['#e63946', '#ff4d6d', '#ffd055', '#ffffff'],
+        });
+        break;
+      }
+
+      case 'kahwah': {
+        palaceAudio.playRandomChime();
+        alert('✨ Savoring Royal Kahwah: You took a warm cup of aromatic Saffron-Cardamom Kahwah and sweet Medjool dates! May your life be filled with sweetness.');
+        break;
+      }
+
       case 'story': {
         const card = nearbyTarget.data as StoryCard;
         setSelectedStory(card);
         setActiveModal('story');
 
-        // Update read stories
         if (!readStories.includes(card.id)) {
           const updated = [...readStories, card.id];
           setReadStories(updated);
@@ -195,7 +249,6 @@ export const App: React.FC = () => {
     setRsvpCompleted(true);
     completeQuest('quest-rsvp');
 
-    // If this was the last quest, show journey complete celebration after 1.5 seconds
     const allDone = quests.filter((q) => q.id !== 'quest-rsvp').every((q) => q.completed);
     if (allDone) {
       setTimeout(() => {
@@ -278,7 +331,7 @@ export const App: React.FC = () => {
       )}
 
       {/* =========================================================================
-          ACTIVE MODAL POPUPS
+          ACTIVE MODAL POPUPS & INTERACTION OVERLAYS
       ========================================================================== */}
       {/* Traditional Wedding Invitation / Grand Nikah Details */}
       {activeModal === 'wedding_info' && (
@@ -293,6 +346,31 @@ export const App: React.FC = () => {
         <RSVPModal
           onClose={() => setActiveModal(null)}
           onSubmitSuccess={handleRSVPSuccess}
+        />
+      )}
+
+      {/* Stage Keepsake Photo Modal */}
+      {activeModal === 'stage_photo' && (
+        <StagePhotoModal
+          gender={selectedCharacter}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {/* Sacred Du'a & Wedding Blessing Modal */}
+      {activeModal === 'dua_blessing' && (
+        <DuaBlessingModal
+          onClose={() => setActiveModal(null)}
+          onDuaSubmitted={(dua, author) => {
+            // Success logged
+          }}
+        />
+      )}
+
+      {/* Royal Wedding Banquet Menu Tasting Modal */}
+      {activeModal === 'banquet_menu' && (
+        <BanquetMenuModal
+          onClose={() => setActiveModal(null)}
         />
       )}
 
