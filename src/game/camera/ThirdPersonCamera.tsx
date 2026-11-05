@@ -2,6 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { cameraLookDelta } from '../controls/useInputControls';
+import { clampCameraDistance } from '../physics/CollisionSystem';
 
 // Expose active camera state for camera-relative character navigation
 export const activeCameraState = {
@@ -20,9 +21,9 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
   const { camera, gl } = useThree();
 
   // Spherical orbit parameters
-  const azimuth = useRef(0); // Horizontal angle
-  const elevation = useRef(0.28); // Vertical angle (~16 degrees)
-  const distance = useRef(6.8); // Distance from character
+  const azimuth = useRef(0);
+  const elevation = useRef(0.28);
+  const distance = useRef(6.8);
   const isPointerDown = useRef(false);
   const lastPointerPos = useRef({ x: 0, y: 0 });
 
@@ -33,7 +34,6 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
     const domElement = gl.domElement;
 
     const handlePointerDown = (e: PointerEvent) => {
-      // Don't capture pointer if clicking UI elements
       if ((e.target as HTMLElement).closest('.hud-overlay')) return;
       isPointerDown.current = true;
       lastPointerPos.current = { x: e.clientX, y: e.clientY };
@@ -49,7 +49,6 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
       azimuth.current -= dx * sensitivity;
       elevation.current += dy * sensitivity;
 
-      // Clamp vertical elevation so camera doesn't flip or go under floor
       elevation.current = THREE.MathUtils.clamp(elevation.current, 0.05, 0.85);
     };
 
@@ -59,7 +58,7 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
 
     const handleWheel = (e: WheelEvent) => {
       distance.current += e.deltaY * 0.003;
-      distance.current = THREE.MathUtils.clamp(distance.current, 4.0, 12.0);
+      distance.current = THREE.MathUtils.clamp(distance.current, 3.8, 11.0);
     };
 
     domElement.addEventListener('pointerdown', handlePointerDown);
@@ -87,35 +86,43 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
     }
 
     if (cinematicMode) {
-      // Gentle cinematic panoramic view for welcome screen
       const time = state.clock.getElapsedTime();
       azimuth.current = Math.sin(time * 0.15) * 0.4;
       elevation.current = 0.32 + Math.cos(time * 0.2) * 0.05;
       distance.current = 9.0;
     }
 
-    // Export current azimuth for player character navigation
     activeCameraState.azimuth = azimuth.current;
 
-    // Convert spherical coordinates to cartesian offset
     const phi = Math.PI / 2 - elevation.current;
     const theta = azimuth.current;
 
-    const offsetX = distance.current * Math.sin(phi) * Math.sin(theta);
-    const offsetY = distance.current * Math.cos(phi);
-    const offsetZ = distance.current * Math.sin(phi) * Math.cos(theta);
-
-    // Camera target (character chest level)
+    // Desired camera target position (character chest level)
     const targetX = targetPosition[0];
     const targetY = targetPosition[1] + 1.35;
     const targetZ = targetPosition[2];
 
-    const desiredCamX = targetX + offsetX;
-    const desiredCamY = Math.max(0.8, targetY + offsetY);
-    const desiredCamZ = targetZ + offsetZ;
+    const rawOffsetX = distance.current * Math.sin(phi) * Math.sin(theta);
+    const rawOffsetZ = distance.current * Math.sin(phi) * Math.cos(theta);
 
-    // Smooth camera damping / easing
-    const lerpSpeed = cinematicMode ? 3.0 : 8.0;
+    // RDR2-style camera collision prevention against walls/structures
+    const safeDist = clampCameraDistance(
+      targetX,
+      targetZ,
+      targetX + rawOffsetX,
+      targetZ + rawOffsetZ,
+      distance.current
+    );
+
+    const safeOffsetX = safeDist * Math.sin(phi) * Math.sin(theta);
+    const safeOffsetY = safeDist * Math.cos(phi);
+    const safeOffsetZ = safeDist * Math.sin(phi) * Math.cos(theta);
+
+    const desiredCamX = targetX + safeOffsetX;
+    const desiredCamY = Math.max(0.85, targetY + safeOffsetY);
+    const desiredCamZ = targetZ + safeOffsetZ;
+
+    const lerpSpeed = cinematicMode ? 3.0 : 9.0;
     currentCamPos.current.x = THREE.MathUtils.lerp(currentCamPos.current.x, desiredCamX, delta * lerpSpeed);
     currentCamPos.current.y = THREE.MathUtils.lerp(currentCamPos.current.y, desiredCamY, delta * lerpSpeed);
     currentCamPos.current.z = THREE.MathUtils.lerp(currentCamPos.current.z, desiredCamZ, delta * lerpSpeed);

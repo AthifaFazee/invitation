@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { CharacterGender } from '../../types';
 import { globalInputs } from '../controls/useInputControls';
 import { activeCameraState } from '../camera/ThirdPersonCamera';
+import { resolvePlayerCollisions } from '../physics/CollisionSystem';
 
 interface PlayerCharacterProps {
   gender: CharacterGender;
@@ -121,12 +122,41 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
       velocity.current.z = THREE.MathUtils.lerp(velocity.current.z, 0, delta * 12);
     }
 
-    // Apply movement
-    playerPos.current.x += velocity.current.x * delta;
-    playerPos.current.z += velocity.current.z * delta;
+    // Step forward with continuous velocity
+    const nextX = playerPos.current.x + velocity.current.x * delta;
+    const nextZ = playerPos.current.z + velocity.current.z * delta;
 
-    playerPos.current.x = THREE.MathUtils.clamp(playerPos.current.x, -36, 36);
-    playerPos.current.z = THREE.MathUtils.clamp(playerPos.current.z, -36, 36);
+    // =========================================================================
+    // RDR2-STYLE SOLID COLLISION RESOLUTION & SURFACE SLIDING
+    // =========================================================================
+    const collisionResult = resolvePlayerCollisions(nextX, nextZ, 0.44);
+    playerPos.current.x = collisionResult.x;
+    playerPos.current.z = collisionResult.z;
+
+    if (collisionResult.collided) {
+      velocity.current.multiplyScalar(0.78); // Surface friction on contact
+    }
+
+    // =========================================================================
+    // RDR2-STYLE STAIRS & STAGE ELEVATION
+    // =========================================================================
+    // Ascending the stage stairs at x: [-3.3, 3.3] into stage z: [-34, -25.5]
+    let targetY = 0.0;
+    if (
+      Math.abs(playerPos.current.x) <= 3.3 &&
+      playerPos.current.z <= -25.5 &&
+      playerPos.current.z >= -34.0
+    ) {
+      if (playerPos.current.z > -26.8) {
+        // Walking up the stairs: smoothly ramp up height from 0 to 0.8m
+        const stepT = (-playerPos.current.z - 25.5) / 1.3;
+        targetY = THREE.MathUtils.clamp(stepT * 0.8, 0, 0.8);
+      } else {
+        // Standing elevated on top of the stage platform
+        targetY = 0.8;
+      }
+    }
+    playerPos.current.y = THREE.MathUtils.lerp(playerPos.current.y, targetY, delta * 14);
 
     groupRef.current.position.copy(playerPos.current);
 
@@ -137,7 +167,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
     currentRotation.current += diff * Math.min(1, delta * 14);
     groupRef.current.rotation.y = currentRotation.current;
 
-    // Realistic multi-joint walking animation
+    // Walking animation
     const movingSpeed = Math.sqrt(
       velocity.current.x * velocity.current.x + velocity.current.z * velocity.current.z
     );
@@ -146,7 +176,6 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
       walkCycle.current += delta * movingSpeed * 1.6;
 
       if (bodyRef.current) {
-        // Natural vertical hip bob & subtle torso tilt into movement
         bodyRef.current.position.y = 1.05 + Math.abs(Math.sin(walkCycle.current * 2)) * 0.08;
         bodyRef.current.rotation.z = Math.sin(walkCycle.current) * 0.04;
       }
@@ -209,13 +238,11 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
       <group ref={bodyRef} position={[0, 1.05, 0]}>
         {/* Head Assembly */}
         <group ref={headRef} position={[0, 0.72, 0]}>
-          {/* Anatomical Head Base */}
           <mesh position={[0, 0, 0]} castShadow>
             <sphereGeometry args={[0.23, 24, 24]} />
             <meshStandardMaterial color={colors.skin} roughness={0.4} />
           </mesh>
 
-          {/* Stylized Facial Details (Brows & Eyes) */}
           <mesh position={[-0.07, 0.04, 0.2]}>
             <sphereGeometry args={[0.025, 8, 8]} />
             <meshStandardMaterial color={colors.eyes} roughness={0.2} />
@@ -226,38 +253,30 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
           </mesh>
 
           {gender === 'female' ? (
-            /* Modest Silk Hijab with realistic draped folds */
             <>
-              {/* Hijab Crown Wrap */}
               <mesh position={[0, 0.03, -0.02]} castShadow>
                 <sphereGeometry args={[0.265, 24, 24]} />
                 <meshStandardMaterial color={colors.hijab} roughness={0.5} />
               </mesh>
-              {/* Draped Neck and Shoulder Wrap */}
               <mesh position={[0, -0.16, 0.02]} rotation={[0.08, 0, 0]} castShadow>
                 <cylinderGeometry args={[0.23, 0.35, 0.28, 20]} />
                 <meshStandardMaterial color={colors.hijab} roughness={0.55} />
               </mesh>
-              {/* Gold Headpiece Filigree / Matha Patti */}
               <mesh position={[0, 0.08, 0.16]} rotation={[Math.PI / 2, 0, 0]}>
                 <torusGeometry args={[0.18, 0.022, 10, 24, Math.PI]} />
                 <meshStandardMaterial color={colors.trim} metalness={0.92} roughness={0.16} />
               </mesh>
             </>
           ) : (
-            /* Gentleman's Bespoke Ceremonial Turban (Pagri) */
             <>
-              {/* Wrapped Pagri Body */}
               <mesh position={[0, 0.13, -0.01]} castShadow>
                 <sphereGeometry args={[0.285, 24, 18]} />
                 <meshStandardMaterial color={colors.hijab} roughness={0.45} />
               </mesh>
-              {/* Turban Pleated Band Wrap */}
               <mesh position={[0, 0.06, 0.05]} rotation={[0.15, 0, 0]}>
                 <torusGeometry args={[0.25, 0.04, 10, 24]} />
                 <meshStandardMaterial color={colors.trim} metalness={0.85} roughness={0.2} />
               </mesh>
-              {/* Gold Sarpech Brooch Jewel */}
               <mesh position={[0, 0.18, 0.25]} castShadow>
                 <coneGeometry args={[0.045, 0.11, 8]} />
                 <meshStandardMaterial color={colors.trim} metalness={0.95} roughness={0.1} />
@@ -266,19 +285,17 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
           )}
         </group>
 
-        {/* Torso: Bespoke Tailored Sherwani / Silk Abaya */}
+        {/* Torso */}
         <mesh position={[0, 0.16, 0]} castShadow>
           <cylinderGeometry args={[0.26, 0.33, 0.78, 18]} />
           <meshStandardMaterial color={colors.robe} roughness={0.45} />
         </mesh>
 
-        {/* Standing Mandarin Collar */}
         <mesh position={[0, 0.54, 0]}>
           <cylinderGeometry args={[0.19, 0.21, 0.1, 16]} />
           <meshStandardMaterial color={colors.trim} metalness={0.88} roughness={0.2} />
         </mesh>
 
-        {/* Front Embroidered Placket & Gold Buttons */}
         <mesh position={[0, 0.16, 0.25]} castShadow>
           <boxGeometry args={[0.07, 0.74, 0.05]} />
           <meshStandardMaterial color={colors.trim} metalness={0.92} roughness={0.18} />
@@ -290,25 +307,22 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
           </mesh>
         ))}
 
-        {/* Waist Sash (Kamarbandh) */}
         <mesh position={[0, 0.02, 0]}>
           <cylinderGeometry args={[0.295, 0.315, 0.12, 18]} />
           <meshStandardMaterial color={colors.trim} metalness={0.88} roughness={0.2} />
         </mesh>
 
-        {/* Lower Flowing Coat Skirt */}
         <mesh position={[0, -0.42, 0]} castShadow>
           <cylinderGeometry args={[0.33, 0.45, 0.76, 20]} />
           <meshStandardMaterial color={colors.robe} roughness={0.5} />
         </mesh>
 
-        {/* Embroidered Lower Hem Border */}
         <mesh position={[0, -0.78, 0]}>
           <torusGeometry args={[0.45, 0.025, 8, 28]} />
           <meshStandardMaterial color={colors.trim} metalness={0.92} roughness={0.18} />
         </mesh>
 
-        {/* Left Arm with Flared Cuff */}
+        {/* Left Arm */}
         <group ref={leftArmRef} position={[-0.36, 0.38, 0]}>
           <mesh position={[0, -0.25, 0]} castShadow>
             <capsuleGeometry args={[0.08, 0.42, 8, 12]} />
@@ -318,14 +332,13 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
             <cylinderGeometry args={[0.09, 0.09, 0.05, 12]} />
             <meshStandardMaterial color={colors.trim} metalness={0.88} roughness={0.2} />
           </mesh>
-          {/* Hand */}
           <mesh position={[0, -0.54, 0]}>
             <sphereGeometry args={[0.055, 10, 10]} />
             <meshStandardMaterial color={colors.skin} roughness={0.4} />
           </mesh>
         </group>
 
-        {/* Right Arm with Flared Cuff */}
+        {/* Right Arm */}
         <group ref={rightArmRef} position={[0.36, 0.38, 0]}>
           <mesh position={[0, -0.25, 0]} castShadow>
             <capsuleGeometry args={[0.08, 0.42, 8, 12]} />
@@ -335,7 +348,6 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
             <cylinderGeometry args={[0.09, 0.09, 0.05, 12]} />
             <meshStandardMaterial color={colors.trim} metalness={0.88} roughness={0.2} />
           </mesh>
-          {/* Hand */}
           <mesh position={[0, -0.54, 0]}>
             <sphereGeometry args={[0.055, 10, 10]} />
             <meshStandardMaterial color={colors.skin} roughness={0.4} />
@@ -343,13 +355,12 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
         </group>
       </group>
 
-      {/* Legs (Churidar Trousers / Modest Pants) */}
+      {/* Legs */}
       <group ref={leftLegRef} position={[-0.15, 0.45, 0]}>
         <mesh position={[0, -0.22, 0]} castShadow>
           <capsuleGeometry args={[0.07, 0.38, 8, 12]} />
           <meshStandardMaterial color="#0c382e" roughness={0.65} />
         </mesh>
-        {/* Foot / Jutti Shoe with Gold Curved Toe */}
         <mesh position={[0, -0.44, 0.06]} castShadow>
           <boxGeometry args={[0.1, 0.06, 0.2]} />
           <meshStandardMaterial color="#f5ce62" metalness={0.85} roughness={0.2} />
@@ -361,7 +372,6 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
           <capsuleGeometry args={[0.07, 0.38, 8, 12]} />
           <meshStandardMaterial color="#0c382e" roughness={0.65} />
         </mesh>
-        {/* Foot / Jutti Shoe */}
         <mesh position={[0, -0.44, 0.06]} castShadow>
           <boxGeometry args={[0.1, 0.06, 0.2]} />
           <meshStandardMaterial color="#f5ce62" metalness={0.85} roughness={0.2} />
