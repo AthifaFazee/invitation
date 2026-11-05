@@ -127,12 +127,8 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
       currentDampedDist.current = THREE.MathUtils.lerp(currentDampedDist.current, safeDist, delta * 4);
     }
 
-    // Slightly elevate camera when close to a wall to look over shoulder cleanly
-    const isOccluded = currentDampedDist.current < baseDistance.current * 0.85;
-    const occlusionLift = isOccluded ? (1.0 - currentDampedDist.current / baseDistance.current) * 0.45 : 0;
-
     const finalOffsetX = currentDampedDist.current * Math.sin(phi) * Math.sin(theta);
-    const finalOffsetY = currentDampedDist.current * Math.cos(phi) + occlusionLift;
+    const finalOffsetY = currentDampedDist.current * Math.cos(phi);
     const finalOffsetZ = currentDampedDist.current * Math.sin(phi) * Math.cos(theta);
 
     const desiredCamX = targetX + finalOffsetX;

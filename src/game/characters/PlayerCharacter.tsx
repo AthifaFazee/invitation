@@ -7,17 +7,6 @@ import { activeCameraState } from '../camera/ThirdPersonCamera';
 import { resolvePlayerCollisions } from '../physics/CollisionSystem';
 import { palaceAudio } from '../audio/PalaceAudio';
 
-// Active player motion state exposed for dynamic camera angle alignment
-export const playerMotionState = {
-  x: 0,
-  y: 0,
-  z: 0,
-  vx: 0,
-  vz: 0,
-  facingRotation: 0,
-  isMoving: false,
-};
-
 interface PlayerCharacterProps {
   gender: CharacterGender;
   position: [number, number, number];
@@ -227,15 +216,6 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
 
     // Smooth physics vertical interpolation
     playerPos.current.y = THREE.MathUtils.lerp(playerPos.current.y, targetY, delta * 16);
-
-    // Update global motion state for dynamic camera angle alignment
-    playerMotionState.x = playerPos.current.x;
-    playerMotionState.y = playerPos.current.y;
-    playerMotionState.z = playerPos.current.z;
-    playerMotionState.vx = velocity.current.x;
-    playerMotionState.vz = velocity.current.z;
-    playerMotionState.facingRotation = currentRotation.current;
-    playerMotionState.isMoving = isMoving.current;
 
     groupRef.current.position.copy(playerPos.current);
 
