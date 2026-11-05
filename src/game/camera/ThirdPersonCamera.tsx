@@ -3,7 +3,6 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { cameraLookDelta } from '../controls/useInputControls';
 import { clampCameraDistance } from '../physics/CollisionSystem';
-import { playerMotionState } from '../characters/PlayerCharacter';
 
 // Expose active camera state for camera-relative character navigation
 export const activeCameraState = {
@@ -24,11 +23,12 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
   // Spherical orbit parameters
   // Azimuth = 0 places camera behind player (looking North towards the gate)
   const azimuth = useRef(0);
-  const elevation = useRef(0.28);
-  const distance = useRef(5.4); // Comfortable, cinematic player framing
+  const elevation = useRef(0.35); // Elevated ~20° look-down angle to clearly view paths over cars
+  const baseDistance = useRef(5.2);
+  const currentDampedDist = useRef(5.2);
+
   const isPointerDown = useRef(false);
   const lastPointerPos = useRef({ x: 0, y: 0 });
-  const lastManualTime = useRef(0);
 
   const currentCamPos = useRef(new THREE.Vector3(0, 3.5, 6));
   const currentLookAt = useRef(new THREE.Vector3(0, 1.4, 0));
@@ -40,7 +40,6 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
       if ((e.target as HTMLElement).closest('.hud-overlay')) return;
       isPointerDown.current = true;
       lastPointerPos.current = { x: e.clientX, y: e.clientY };
-      lastManualTime.current = performance.now() / 1000;
     };
 
     const handlePointerMove = (e: PointerEvent) => {
@@ -48,13 +47,12 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
       const dx = e.clientX - lastPointerPos.current.x;
       const dy = e.clientY - lastPointerPos.current.y;
       lastPointerPos.current = { x: e.clientX, y: e.clientY };
-      lastManualTime.current = performance.now() / 1000;
 
       const sensitivity = 0.005;
       azimuth.current -= dx * sensitivity;
       elevation.current += dy * sensitivity;
 
-      elevation.current = THREE.MathUtils.clamp(elevation.current, 0.08, 0.75);
+      elevation.current = THREE.MathUtils.clamp(elevation.current, 0.1, 0.72);
     };
 
     const handlePointerUp = () => {
@@ -62,9 +60,8 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
     };
 
     const handleWheel = (e: WheelEvent) => {
-      distance.current += e.deltaY * 0.003;
-      distance.current = THREE.MathUtils.clamp(distance.current, 3.2, 8.5);
-      lastManualTime.current = performance.now() / 1000;
+      baseDistance.current += e.deltaY * 0.003;
+      baseDistance.current = THREE.MathUtils.clamp(baseDistance.current, 3.2, 8.0);
     };
 
     domElement.addEventListener('pointerdown', handlePointerDown);
@@ -88,41 +85,15 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
       const mobileSens = 0.008;
       azimuth.current -= cameraLookDelta.dx * mobileSens;
       elevation.current += cameraLookDelta.dy * mobileSens;
-      elevation.current = THREE.MathUtils.clamp(elevation.current, 0.08, 0.75);
+      elevation.current = THREE.MathUtils.clamp(elevation.current, 0.1, 0.72);
       cameraLookDelta.dx = 0;
       cameraLookDelta.dy = 0;
-      lastManualTime.current = now;
     }
 
     if (cinematicMode) {
       azimuth.current = Math.sin(now * 0.15) * 0.4;
-      elevation.current = 0.32 + Math.cos(now * 0.2) * 0.05;
-      distance.current = 8.0;
-    } else {
-      // =========================================================================
-      // DYNAMIC MOTION-ALIGNED AUTO-FOLLOW CAMERA ("According to the movement")
-      // =========================================================================
-      // When the player is moving, smoothly rotate camera behind movement direction
-      const moveSpeed = Math.sqrt(
-        playerMotionState.vx * playerMotionState.vx +
-        playerMotionState.vz * playerMotionState.vz
-      );
-
-      const timeSinceManual = now - lastManualTime.current;
-
-      if (moveSpeed > 0.8 && !isPointerDown.current && timeSinceManual > 0.35) {
-        // Compute the angle directly behind character's motion direction
-        const desiredMotionAzimuth = Math.atan2(-playerMotionState.vx, -playerMotionState.vz);
-
-        // Shortest angular difference
-        let diff = desiredMotionAzimuth - azimuth.current;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-
-        // Smooth follow rate proportional to movement speed
-        const followRate = THREE.MathUtils.clamp(moveSpeed * 0.38, 1.8, 3.8);
-        azimuth.current += diff * Math.min(1, delta * followRate);
-      }
+      elevation.current = 0.35 + Math.cos(now * 0.2) * 0.05;
+      baseDistance.current = 7.5;
     }
 
     activeCameraState.azimuth = azimuth.current;
@@ -130,46 +101,53 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
     const phi = Math.PI / 2 - elevation.current;
     const theta = azimuth.current;
 
-    // Desired camera target position (character chest / shoulder level)
+    // Desired camera target position (character shoulder / upper chest level)
     const targetX = targetPosition[0];
-    const targetY = targetPosition[1] + 1.35;
+    const targetY = targetPosition[1] + 1.4;
     const targetZ = targetPosition[2];
 
-    const rawOffsetX = distance.current * Math.sin(phi) * Math.sin(theta);
-    const rawOffsetZ = distance.current * Math.sin(phi) * Math.cos(theta);
+    const rawOffsetX = baseDistance.current * Math.sin(phi) * Math.sin(theta);
+    const rawOffsetZ = baseDistance.current * Math.sin(phi) * Math.cos(theta);
 
     // =========================================================================
-    // LINE-OF-SIGHT RAYCAST CAMERA COLLISION (Never hides behind objects)
+    // LINE-OF-SIGHT RAYCAST CAMERA COLLISION (Smooth, Glitch-Free Occlusion)
     // =========================================================================
     const safeDist = clampCameraDistance(
       targetX,
       targetZ,
       targetX + rawOffsetX,
       targetZ + rawOffsetZ,
-      distance.current
+      baseDistance.current
     );
 
-    // When an object or wall compresses the camera distance,
-    // elevate slightly so the player remains clearly visible in frame
-    const occlusionLift = safeDist < distance.current ? (1.0 - safeDist / distance.current) * 0.55 : 0;
+    // Smoothly damp distance changes (rapid pull-in when occluded, graceful glide out)
+    if (safeDist < currentDampedDist.current) {
+      currentDampedDist.current = THREE.MathUtils.lerp(currentDampedDist.current, safeDist, delta * 14);
+    } else {
+      currentDampedDist.current = THREE.MathUtils.lerp(currentDampedDist.current, safeDist, delta * 4);
+    }
 
-    const safeOffsetX = safeDist * Math.sin(phi) * Math.sin(theta);
-    const safeOffsetY = safeDist * Math.cos(phi) + occlusionLift;
-    const safeOffsetZ = safeDist * Math.sin(phi) * Math.cos(theta);
+    // Slightly elevate camera when close to a wall to look over shoulder cleanly
+    const isOccluded = currentDampedDist.current < baseDistance.current * 0.85;
+    const occlusionLift = isOccluded ? (1.0 - currentDampedDist.current / baseDistance.current) * 0.45 : 0;
 
-    const desiredCamX = targetX + safeOffsetX;
-    const desiredCamY = Math.max(0.85, targetY + safeOffsetY);
-    const desiredCamZ = targetZ + safeOffsetZ;
+    const finalOffsetX = currentDampedDist.current * Math.sin(phi) * Math.sin(theta);
+    const finalOffsetY = currentDampedDist.current * Math.cos(phi) + occlusionLift;
+    const finalOffsetZ = currentDampedDist.current * Math.sin(phi) * Math.cos(theta);
 
-    // Adaptive camera follow smoothing (faster when occluded to prevent clipping)
-    const lerpSpeed = safeDist < distance.current * 0.85 ? 18.0 : (cinematicMode ? 3.0 : 10.0);
-    currentCamPos.current.x = THREE.MathUtils.lerp(currentCamPos.current.x, desiredCamX, delta * lerpSpeed);
-    currentCamPos.current.y = THREE.MathUtils.lerp(currentCamPos.current.y, desiredCamY, delta * lerpSpeed);
-    currentCamPos.current.z = THREE.MathUtils.lerp(currentCamPos.current.z, desiredCamZ, delta * lerpSpeed);
+    const desiredCamX = targetX + finalOffsetX;
+    const desiredCamY = Math.max(0.85, targetY + finalOffsetY);
+    const desiredCamZ = targetZ + finalOffsetZ;
 
-    currentLookAt.current.x = THREE.MathUtils.lerp(currentLookAt.current.x, targetX, delta * lerpSpeed);
-    currentLookAt.current.y = THREE.MathUtils.lerp(currentLookAt.current.y, targetY, delta * lerpSpeed);
-    currentLookAt.current.z = THREE.MathUtils.lerp(currentLookAt.current.z, targetZ, delta * lerpSpeed);
+    // Smooth camera position tracking
+    const followLerp = cinematicMode ? 3.0 : 9.0;
+    currentCamPos.current.x = THREE.MathUtils.lerp(currentCamPos.current.x, desiredCamX, delta * followLerp);
+    currentCamPos.current.y = THREE.MathUtils.lerp(currentCamPos.current.y, desiredCamY, delta * followLerp);
+    currentCamPos.current.z = THREE.MathUtils.lerp(currentCamPos.current.z, desiredCamZ, delta * followLerp);
+
+    currentLookAt.current.x = THREE.MathUtils.lerp(currentLookAt.current.x, targetX, delta * followLerp);
+    currentLookAt.current.y = THREE.MathUtils.lerp(currentLookAt.current.y, targetY, delta * followLerp);
+    currentLookAt.current.z = THREE.MathUtils.lerp(currentLookAt.current.z, targetZ, delta * followLerp);
 
     camera.position.copy(currentCamPos.current);
     camera.lookAt(currentLookAt.current);

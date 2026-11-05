@@ -6,6 +6,7 @@ export interface CircleCollider {
   z: number;
   radius: number;
   name?: string;
+  blocksCamera?: boolean;
 }
 
 export interface BoxCollider {
@@ -15,6 +16,7 @@ export interface BoxCollider {
   minZ: number;
   maxZ: number;
   name?: string;
+  blocksCamera?: boolean;
 }
 
 export type Collider = CircleCollider | BoxCollider;
@@ -27,18 +29,18 @@ export const PALACE_COLLIDERS: Collider[] = [
   // ENCLOSED PALACE PERIMETER WALLS (Closed Environment)
   // =========================================================================
   // North Perimeter Wall
-  { type: 'box', minX: -37.0, maxX: 37.0, minZ: -37.0, maxZ: -35.2, name: 'North Perimeter Wall' },
+  { type: 'box', minX: -37.0, maxX: 37.0, minZ: -37.0, maxZ: -35.2, name: 'North Perimeter Wall', blocksCamera: true },
   // West Perimeter Wall (Courtyard + Outer Driveway)
-  { type: 'box', minX: -37.0, maxX: -35.2, minZ: -37.0, maxZ: 54.0, name: 'West Perimeter Wall' },
+  { type: 'box', minX: -37.0, maxX: -35.2, minZ: -37.0, maxZ: 54.0, name: 'West Perimeter Wall', blocksCamera: true },
   // East Perimeter Wall (Courtyard + Outer Driveway)
-  { type: 'box', minX: 35.2, maxX: 37.0, minZ: -37.0, maxZ: 54.0, name: 'East Perimeter Wall' },
+  { type: 'box', minX: 35.2, maxX: 37.0, minZ: -37.0, maxZ: 54.0, name: 'East Perimeter Wall', blocksCamera: true },
 
   // South Entrance Facade Wall with Grand Gate Portal (Opening at x: [-3.8, 3.8])
-  { type: 'box', minX: -37.0, maxX: -3.8, minZ: 31.2, maxZ: 32.8, name: 'South Gate Wall Left' },
-  { type: 'box', minX: 3.8, maxX: 37.0, minZ: 31.2, maxZ: 32.8, name: 'South Gate Wall Right' },
+  { type: 'box', minX: -37.0, maxX: -3.8, minZ: 31.2, maxZ: 32.8, name: 'South Gate Wall Left', blocksCamera: true },
+  { type: 'box', minX: 3.8, maxX: 37.0, minZ: 31.2, maxZ: 32.8, name: 'South Gate Wall Right', blocksCamera: true },
 
   // Outer Arrival Driveway Perimeter Wall (Behind player when starting outside)
-  { type: 'box', minX: -37.0, maxX: 37.0, minZ: 52.5, maxZ: 54.5, name: 'Outer Driveway Back Wall' },
+  { type: 'box', minX: -37.0, maxX: 37.0, minZ: 52.5, maxZ: 54.5, name: 'Outer Driveway Back Wall', blocksCamera: true },
 
   // Grand Entrance Staircase Balustrades (Keeps player on the red carpet stairs)
   { type: 'box', minX: -4.3, maxX: -3.6, minZ: 33.0, maxZ: 37.2, name: 'Stair Left Balustrade' },
@@ -48,9 +50,9 @@ export const PALACE_COLLIDERS: Collider[] = [
   // LUXURY WEDDING VEHICLES & BIKES (Parked in Arrival Forecourt)
   // =========================================================================
   // 1. Royal Wedding Limousine (Rolls-Royce / Maybach with Floral Garlands)
-  { type: 'box', minX: -8.5, maxX: -5.9, minZ: 38.4, maxZ: 43.6, name: 'Royal Wedding Car' },
+  { type: 'box', minX: -8.5, maxX: -5.9, minZ: 38.4, maxZ: 43.6, name: 'Royal Wedding Car', blocksCamera: true },
   // 2. VIP Escort Luxury SUV
-  { type: 'box', minX: 6.2, maxX: 8.8, minZ: 39.0, maxZ: 44.0, name: 'VIP Escort SUV' },
+  { type: 'box', minX: 6.2, maxX: 8.8, minZ: 39.0, maxZ: 44.0, name: 'VIP Escort SUV', blocksCamera: true },
   // 3. Royal Cruiser Motorbike (Groom's Classic Cruiser)
   { type: 'box', minX: -5.2, maxX: -3.8, minZ: 37.4, maxZ: 39.6, name: 'Royal Cruiser Motorbike' },
   // 4. Modern Sport Cafe-Racer Motorbike
@@ -133,7 +135,7 @@ export const PALACE_COLLIDERS: Collider[] = [
   // Welcome Easel Board
   { type: 'circle', x: -4.5, z: -17, radius: 0.75, name: 'Welcome Easel' },
   // Floral Backdrop Wall & Trellises
-  { type: 'box', minX: -7.5, maxX: 7.5, minZ: -34.8, maxZ: -33.2, name: 'Floral Stage Backdrop' },
+  { type: 'box', minX: -7.5, maxX: 7.5, minZ: -34.8, maxZ: -33.2, name: 'Floral Stage Backdrop', blocksCamera: true },
   // Stage Dais Side Boundaries
   { type: 'box', minX: -7.2, maxX: -3.3, minZ: -34.0, maxZ: -25.8, name: 'Stage Left Wing' },
   { type: 'box', minX: 3.3, maxX: 7.2, minZ: -34.0, maxZ: -25.8, name: 'Stage Right Wing' },
@@ -257,6 +259,9 @@ export function clampCameraDistance(
   const cameraBuffer = 0.45; // Safety margin to keep camera off surfaces
 
   for (const col of PALACE_COLLIDERS) {
+    // Only test large solid architectural barriers and vehicles that actually occlude the view
+    if (!col.blocksCamera) continue;
+
     if (col.type === 'box') {
       const bMinX = col.minX - cameraBuffer;
       const bMaxX = col.maxX + cameraBuffer;
