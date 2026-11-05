@@ -103,7 +103,9 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
     const inputMagnitude = Math.sqrt(inputRight * inputRight + inputForward * inputForward);
     isMoving.current = inputMagnitude > 0.08;
 
-    const speed = 8.5; // units per second
+    // Adaptive speed: comfortable walking pace (5.8) or brisk sprint (8.2 with Shift)
+    const baseSpeed = globalInputs.sprint ? 8.2 : 5.8;
+    const speed = baseSpeed * (isOnStairs.current ? 0.88 : 1.0);
 
     if (isMoving.current) {
       const normFactor = inputMagnitude > 1 ? 1 / inputMagnitude : 1;
@@ -117,16 +119,20 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
       const camRightX = Math.cos(theta);
       const camRightZ = -Math.sin(theta);
 
-      const worldMoveX = (moveZ * camForwardX + moveX * camRightX) * speed;
-      const worldMoveZ = (moveZ * camForwardZ + moveX * camRightZ) * speed;
+      const targetMoveX = (moveZ * camForwardX + moveX * camRightX) * speed;
+      const targetMoveZ = (moveZ * camForwardZ + moveX * camRightZ) * speed;
 
-      velocity.current.x = THREE.MathUtils.lerp(velocity.current.x, worldMoveX, delta * 14);
-      velocity.current.z = THREE.MathUtils.lerp(velocity.current.z, worldMoveZ, delta * 14);
+      // Smooth acceleration with natural inertia
+      velocity.current.x = THREE.MathUtils.lerp(velocity.current.x, targetMoveX, delta * 8.5);
+      velocity.current.z = THREE.MathUtils.lerp(velocity.current.z, targetMoveZ, delta * 8.5);
 
-      targetRotation.current = Math.atan2(worldMoveX, worldMoveZ);
+      if (Math.abs(targetMoveX) > 0.1 || Math.abs(targetMoveZ) > 0.1) {
+        targetRotation.current = Math.atan2(targetMoveX, targetMoveZ);
+      }
     } else {
-      velocity.current.x = THREE.MathUtils.lerp(velocity.current.x, 0, delta * 12);
-      velocity.current.z = THREE.MathUtils.lerp(velocity.current.z, 0, delta * 12);
+      // Smooth deceleration with natural ground friction (coasting gently to stop)
+      velocity.current.x = THREE.MathUtils.lerp(velocity.current.x, 0, delta * 9.5);
+      velocity.current.z = THREE.MathUtils.lerp(velocity.current.z, 0, delta * 9.5);
     }
 
     // Step forward with continuous velocity
@@ -141,7 +147,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
     playerPos.current.z = collisionResult.z;
 
     if (collisionResult.collided) {
-      velocity.current.multiplyScalar(0.78); // Surface friction on contact
+      velocity.current.multiplyScalar(0.92); // Fluid sliding friction along walls/obstacles
     }
 
     // =========================================================================
@@ -213,11 +219,11 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
     groupRef.current.position.copy(playerPos.current);
     livePlayerPosition.copy(playerPos.current);
 
-    // Smooth character rotation
+    // Smooth character rotation blending (natural arcing turns, no instant snap)
     let diff = targetRotation.current - currentRotation.current;
     while (diff < -Math.PI) diff += Math.PI * 2;
     while (diff > Math.PI) diff -= Math.PI * 2;
-    currentRotation.current += diff * Math.min(1, delta * 14);
+    currentRotation.current += diff * Math.min(1, delta * 9.5);
     groupRef.current.rotation.y = currentRotation.current;
 
     // Walking animation
@@ -225,46 +231,54 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
       velocity.current.x * velocity.current.x + velocity.current.z * velocity.current.z
     );
 
-    if (movingSpeed > 0.3 && !reducedMotion) {
-      walkCycle.current += delta * movingSpeed * 1.6;
+    if (movingSpeed > 0.25 && !reducedMotion) {
+      // Natural cadence calibrated to ground velocity
+      walkCycle.current += delta * movingSpeed * 1.05;
+      const strideFactor = Math.min(1.2, movingSpeed / 5.5);
 
       if (bodyRef.current) {
-        // Vertical step impact bobbing (enhanced during stair stepping)
-        const bobAmp = isOnStairs.current ? 0.12 : 0.08;
+        // Subtle vertical step impact bobbing
+        const bobAmp = isOnStairs.current ? 0.08 : 0.05;
         bodyRef.current.position.y = 1.05 + Math.abs(Math.sin(walkCycle.current * 2)) * bobAmp;
-        bodyRef.current.rotation.z = Math.sin(walkCycle.current) * 0.04;
+        bodyRef.current.rotation.z = Math.sin(walkCycle.current) * 0.03 * strideFactor;
       }
 
       if (leftLegRef.current && rightLegRef.current) {
         if (isOnStairs.current) {
           // Distinct stair-climbing step knee and foot lift
           const swing = Math.sin(walkCycle.current);
-          leftLegRef.current.rotation.x = swing * 0.72;
-          rightLegRef.current.rotation.x = -swing * 0.72;
-          leftLegRef.current.position.y = Math.max(0, swing) * 0.12;
-          rightLegRef.current.position.y = Math.max(0, -swing) * 0.12;
+          leftLegRef.current.rotation.x = swing * 0.65;
+          rightLegRef.current.rotation.x = -swing * 0.65;
+          leftLegRef.current.position.y = Math.max(0, swing) * 0.10;
+          rightLegRef.current.position.y = Math.max(0, -swing) * 0.10;
         } else {
-          // Standard ground walking swing
+          // Standard ground walking swing dynamically scaled by movement velocity
           leftLegRef.current.position.y = 0;
           rightLegRef.current.position.y = 0;
-          leftLegRef.current.rotation.x = Math.sin(walkCycle.current) * 0.52;
-          rightLegRef.current.rotation.x = -Math.sin(walkCycle.current) * 0.52;
+          const legSwing = 0.50 * strideFactor;
+          leftLegRef.current.rotation.x = Math.sin(walkCycle.current) * legSwing;
+          rightLegRef.current.rotation.x = -Math.sin(walkCycle.current) * legSwing;
         }
       }
 
       if (leftArmRef.current && rightArmRef.current) {
-        leftArmRef.current.rotation.x = -Math.sin(walkCycle.current) * 0.42;
-        rightArmRef.current.rotation.x = Math.sin(walkCycle.current) * 0.42;
+        const armSwing = 0.38 * strideFactor;
+        leftArmRef.current.rotation.x = -Math.sin(walkCycle.current) * armSwing;
+        rightArmRef.current.rotation.x = Math.sin(walkCycle.current) * armSwing;
       }
 
       if (headRef.current) {
-        headRef.current.rotation.x = -Math.abs(Math.sin(walkCycle.current * 2)) * 0.03;
+        headRef.current.rotation.x = -Math.abs(Math.sin(walkCycle.current * 2)) * 0.02;
       }
     } else {
-      // Idle natural breathing
+      // Smoothly return body and limbs to graceful idle breathing pose (no pop)
       const idleTime = state.clock.getElapsedTime();
       if (bodyRef.current) {
-        bodyRef.current.position.y = 1.05 + Math.sin(idleTime * 2.4) * 0.02;
+        bodyRef.current.position.y = THREE.MathUtils.lerp(
+          bodyRef.current.position.y,
+          1.05 + Math.sin(idleTime * 2.4) * 0.02,
+          delta * 6
+        );
         bodyRef.current.rotation.z = THREE.MathUtils.lerp(bodyRef.current.rotation.z, 0, delta * 6);
       }
       if (leftLegRef.current && rightLegRef.current) {
@@ -274,11 +288,24 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
         rightLegRef.current.rotation.x = THREE.MathUtils.lerp(rightLegRef.current.rotation.x, 0, delta * 8);
       }
       if (leftArmRef.current && rightArmRef.current) {
-        leftArmRef.current.rotation.x = Math.sin(idleTime * 2) * 0.04;
-        rightArmRef.current.rotation.x = -Math.sin(idleTime * 2) * 0.04;
+        leftArmRef.current.rotation.x = THREE.MathUtils.lerp(
+          leftArmRef.current.rotation.x,
+          Math.sin(idleTime * 2) * 0.04,
+          delta * 6
+        );
+        rightArmRef.current.rotation.x = THREE.MathUtils.lerp(
+          rightArmRef.current.rotation.x,
+          -Math.sin(idleTime * 2) * 0.04,
+          delta * 6
+        );
       }
       if (headRef.current) {
-        headRef.current.rotation.y = Math.sin(idleTime * 0.8) * 0.05;
+        headRef.current.rotation.x = THREE.MathUtils.lerp(headRef.current.rotation.x, 0, delta * 6);
+        headRef.current.rotation.y = THREE.MathUtils.lerp(
+          headRef.current.rotation.y,
+          Math.sin(idleTime * 0.8) * 0.05,
+          delta * 6
+        );
       }
     }
 

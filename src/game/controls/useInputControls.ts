@@ -5,6 +5,7 @@ export interface InputState {
   right: boolean;
   jump: boolean;
   interact: boolean;
+  sprint: boolean;
   joystickVector: { x: number; y: number };
 }
 
@@ -16,6 +17,7 @@ export const globalInputs: InputState = {
   right: false,
   jump: false,
   interact: false,
+  sprint: false,
   joystickVector: { x: 0, y: 0 },
 };
 
@@ -72,6 +74,9 @@ if (typeof window !== 'undefined') {
     if (code === 'KeyE' || key === 'e') {
       globalInputs.interact = true;
     }
+    if (code === 'ShiftLeft' || code === 'ShiftRight' || e.shiftKey) {
+      globalInputs.sprint = true;
+    }
   };
 
   const handleKeyUp = (e: KeyboardEvent) => {
@@ -95,6 +100,9 @@ if (typeof window !== 'undefined') {
     }
     if (code === 'KeyE' || key === 'e') {
       globalInputs.interact = false;
+    }
+    if (code === 'ShiftLeft' || code === 'ShiftRight') {
+      globalInputs.sprint = false;
     }
   };
 
