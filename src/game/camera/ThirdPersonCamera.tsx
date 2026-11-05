@@ -3,6 +3,11 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { cameraLookDelta } from '../controls/useInputControls';
 
+// Expose active camera state for camera-relative character navigation
+export const activeCameraState = {
+  azimuth: 0,
+};
+
 interface ThirdPersonCameraProps {
   targetPosition: [number, number, number];
   cinematicMode?: boolean;
@@ -71,7 +76,7 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
   }, [gl]);
 
   useFrame((state, delta) => {
-    // Also process touch/joystick look delta from mobile right-hand look pad
+    // Process touch look delta from mobile right-hand pad
     if (cameraLookDelta.dx !== 0 || cameraLookDelta.dy !== 0) {
       const mobileSens = 0.008;
       azimuth.current -= cameraLookDelta.dx * mobileSens;
@@ -82,12 +87,15 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
     }
 
     if (cinematicMode) {
-      // Slow majestic orbit for welcome screen
+      // Gentle cinematic panoramic view for welcome screen
       const time = state.clock.getElapsedTime();
       azimuth.current = Math.sin(time * 0.15) * 0.4;
       elevation.current = 0.32 + Math.cos(time * 0.2) * 0.05;
       distance.current = 9.0;
     }
+
+    // Export current azimuth for player character navigation
+    activeCameraState.azimuth = azimuth.current;
 
     // Convert spherical coordinates to cartesian offset
     const phi = Math.PI / 2 - elevation.current;
@@ -97,7 +105,7 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
     const offsetY = distance.current * Math.cos(phi);
     const offsetZ = distance.current * Math.sin(phi) * Math.cos(theta);
 
-    // Desired camera target position (character chest level)
+    // Camera target (character chest level)
     const targetX = targetPosition[0];
     const targetY = targetPosition[1] + 1.35;
     const targetZ = targetPosition[2];

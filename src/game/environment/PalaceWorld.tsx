@@ -6,7 +6,6 @@ import { RoyalFountain } from './Fountain';
 import { ArabianLantern, PathLanternPedestal } from './Lanterns';
 import { STORY_CARDS } from '../../config/story';
 import { GALLERY_PHOTOS, MEMORY_TOKENS } from '../../config/gallery';
-import { SceneLocation } from '../../types';
 
 export interface InteractiveTarget {
   id: string;
@@ -34,7 +33,7 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
   const interactiveTargets: InteractiveTarget[] = useMemo(() => {
     const list: InteractiveTarget[] = [];
 
-    // 1. Stories in Moonlight Garden
+    // 1. Stories in Morning Garden
     STORY_CARDS.forEach((card) => {
       list.push({
         id: card.id,
@@ -93,7 +92,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
     return list;
   }, [collectedTokens]);
 
-  // Check proximity every frame and report closest target within 2.8 units
   const nearestTargetRef = useRef<InteractiveTarget | null>(null);
 
   useFrame(() => {
@@ -125,28 +123,28 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
   return (
     <group>
       {/* =========================================================================
-          1. PALACE COURTYARD (Center: 0, 0, 0)
+          1. PALACE COURTYARD (Center: 0, 0, 0) — Sunlit Ivory & Emerald Marble
       ========================================================================== */}
-      {/* Main Polished Marble Courtyard Floor */}
+      {/* Main Polished Marble Courtyard Floor (Warm Sunlit Ivory) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
         <planeGeometry args={[76, 76]} />
         <meshStandardMaterial
-          color="#06201b"
-          roughness={0.25}
-          metalness={0.15}
+          color="#f4eee3"
+          roughness={0.2}
+          metalness={0.12}
         />
       </mesh>
 
-      {/* Decorative Marble Star Medallion in Center */}
+      {/* Decorative Emerald Star Medallion in Center */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
         <ringGeometry args={[4.8, 12, 16]} />
-        <meshStandardMaterial color="#0c3f35" roughness={0.3} metalness={0.2} />
+        <meshStandardMaterial color="#0e5f4f" roughness={0.25} metalness={0.18} />
       </mesh>
 
       {/* Outer Golden Courtyard Inlay Border */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 0]}>
         <ringGeometry args={[11.8, 12.2, 32]} />
-        <meshStandardMaterial color="#dfb15b" metalness={0.9} roughness={0.2} />
+        <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.18} />
       </mesh>
 
       {/* Center Royal Fountain */}
@@ -167,24 +165,24 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       ))}
 
       {/* =========================================================================
-          2. MOONLIGHT GARDEN (West Wing: -24, 0, 0)
+          2. SUNLIT MORNING GARDEN (West Wing: -24, 0, 0)
       ========================================================================== */}
       {/* Entrance Arch to Garden */}
       <GrandIslamicArch position={[-14, 0, 0]} rotation={[0, Math.PI / 2, 0]} />
 
-      {/* Garden Grass / Tile Floor */}
+      {/* Garden Lush Sunlit Grass Lawn */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-25, 0.02, 0]}>
         <planeGeometry args={[22, 28]} />
-        <meshStandardMaterial color="#04231c" roughness={0.7} />
+        <meshStandardMaterial color="#1b7861" roughness={0.65} />
       </mesh>
 
-      {/* Garden Reflective Water Pool */}
+      {/* Garden Reflective Turquoise Water Pool */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-25, 0.05, 0]}>
         <planeGeometry args={[6, 20]} />
         <meshStandardMaterial
-          color="#08483f"
-          roughness={0.1}
-          metalness={0.6}
+          color="#1ebfa8"
+          roughness={0.08}
+          metalness={0.5}
           transparent
           opacity={0.88}
         />
@@ -193,7 +191,7 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       {/* Water Pool Gold Rim */}
       <mesh position={[-25, 0.1, 0]}>
         <boxGeometry args={[6.2, 0.1, 20.2]} />
-        <meshStandardMaterial color="#dfb15b" metalness={0.85} roughness={0.25} />
+        <meshStandardMaterial color="#ffd055" metalness={0.88} roughness={0.2} />
       </mesh>
 
       {/* Date Palms in Garden */}
@@ -204,53 +202,53 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
         </React.Fragment>
       ))}
 
-      {/* 4 Interactive Story Pedestals in Moonlight Garden */}
+      {/* 4 Interactive Story Pedestals in Morning Garden */}
       {STORY_CARDS.map((card, idx) => {
         const isRead = readStories.includes(card.id);
         const isNearby = nearestTargetRef.current?.id === card.id;
 
         return (
           <group key={card.id} position={card.position}>
-            {/* Base Pedestal */}
+            {/* Base Pedestal (Ivory with Emerald Top) */}
             <mesh position={[0, 0.5, 0]}>
               <cylinderGeometry args={[0.4, 0.5, 1.0, 8]} />
-              <meshStandardMaterial color="#08382f" roughness={0.35} />
+              <meshStandardMaterial color="#f7f2e6" roughness={0.25} />
             </mesh>
             {/* Gold Rim */}
             <mesh position={[0, 1.02, 0]}>
               <cylinderGeometry args={[0.45, 0.45, 0.08, 8]} />
               <meshStandardMaterial
-                color={isNearby ? '#fff3ba' : '#dfb15b'}
-                metalness={0.9}
-                roughness={0.2}
+                color={isNearby ? '#fff7cc' : '#ffd055'}
+                metalness={0.92}
+                roughness={0.18}
               />
             </mesh>
-            {/* Glowing Quranic/Islamic Story Scroll / Book Display */}
+            {/* Story Scroll / Book Display */}
             <mesh position={[0, 1.25, 0]} rotation={[0.4, 0, 0]}>
               <boxGeometry args={[0.5, 0.06, 0.4]} />
               <meshStandardMaterial
-                color={isRead ? '#eed89f' : '#edd28c'}
-                emissive="#9b7324"
-                emissiveIntensity={isNearby ? 0.9 : 0.4}
-                metalness={0.5}
+                color={isRead ? '#0e5f4f' : '#fcfbf7'}
+                emissive="#f5ce62"
+                emissiveIntensity={isNearby ? 0.7 : 0.3}
+                metalness={0.3}
                 roughness={0.3}
               />
             </mesh>
-            {/* Floating Story Number Beacon */}
+            {/* Floating Story Beacon */}
             <mesh position={[0, 1.7, 0]}>
               <sphereGeometry args={[0.12, 16, 16]} />
               <meshStandardMaterial
-                color={isNearby ? '#ffe299' : '#dfb15b'}
-                emissive="#edd28c"
-                emissiveIntensity={isNearby ? 1.5 : 0.8}
+                color={isNearby ? '#fff2b3' : '#ffd055'}
+                emissive="#ffd055"
+                emissiveIntensity={isNearby ? 1.5 : 0.9}
               />
             </mesh>
             {/* Glow Light */}
             <pointLight
               position={[0, 1.5, 0]}
               distance={4}
-              intensity={isNearby ? 1.6 : 0.7}
-              color="#edd28c"
+              intensity={isNearby ? 1.5 : 0.8}
+              color="#ffd768"
             />
           </group>
         );
@@ -262,16 +260,16 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       {/* Entrance Arch to Gallery */}
       <GrandIslamicArch position={[14, 0, 0]} rotation={[0, -Math.PI / 2, 0]} />
 
-      {/* Gallery Hall Floor */}
+      {/* Gallery Hall Floor (Sunlit Ivory Marble with Emerald Borders) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[25, 0.02, 0]}>
         <planeGeometry args={[22, 28]} />
-        <meshStandardMaterial color="#082b24" roughness={0.3} metalness={0.2} />
+        <meshStandardMaterial color="#f5eee3" roughness={0.2} metalness={0.15} />
       </mesh>
 
       {/* Gallery Back Wall with Arched Niches */}
       <mesh position={[35, 4, 0]}>
         <boxGeometry args={[1, 8, 28]} />
-        <meshStandardMaterial color="#051f1a" roughness={0.5} />
+        <meshStandardMaterial color="#f9f5ed" roughness={0.3} />
       </mesh>
 
       {/* Gallery Mashrabiya Accent Screens */}
@@ -287,33 +285,33 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
             <mesh position={[0, 0, 0]}>
               <boxGeometry args={[3.2, 2.2, 0.15]} />
               <meshStandardMaterial
-                color={isNearby ? '#fff3ba' : '#dfb15b'}
-                metalness={0.9}
-                roughness={0.2}
+                color={isNearby ? '#fff7cc' : '#ffd055'}
+                metalness={0.92}
+                roughness={0.18}
               />
             </mesh>
             {/* Photo Canvas */}
             <mesh position={[0, 0, 0.08]}>
               <planeGeometry args={[2.9, 1.9]} />
               <meshStandardMaterial
-                color="#062c24"
-                emissive="#0d3b32"
-                emissiveIntensity={isNearby ? 0.7 : 0.3}
-                roughness={0.4}
+                color="#0e5f4f"
+                emissive="#094539"
+                emissiveIntensity={isNearby ? 0.6 : 0.25}
+                roughness={0.35}
               />
             </mesh>
             {/* Accent Picture Light */}
             <pointLight
               position={[0, 1.3, 0.4]}
               distance={4}
-              intensity={isNearby ? 1.8 : 0.8}
-              color="#edd28c"
+              intensity={isNearby ? 1.6 : 0.8}
+              color="#ffd768"
             />
           </group>
         );
       })}
 
-      {/* 3 Collectible Memory Tokens (Floating glowing geometric emblems) */}
+      {/* 3 Collectible Memory Tokens */}
       {MEMORY_TOKENS.map((token) => {
         if (collectedTokens.includes(token.id)) return null;
         const isNearby = nearestTargetRef.current?.id === token.id;
@@ -336,33 +334,33 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       {/* Sanctuary Marble Hall Floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -26]}>
         <planeGeometry args={[26, 22]} />
-        <meshStandardMaterial color="#0a3c32" roughness={0.2} metalness={0.3} />
+        <meshStandardMaterial color="#f7f2e6" roughness={0.18} metalness={0.18} />
       </mesh>
 
       {/* Royal Emerald Aisle Carpet */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, -22]}>
         <planeGeometry args={[4.2, 16]} />
-        <meshStandardMaterial color="#064e40" roughness={0.8} />
+        <meshStandardMaterial color="#0c6351" roughness={0.65} />
       </mesh>
       {/* Gold Carpet Edging */}
       <mesh position={[-2.15, 0.05, -22]}>
         <boxGeometry args={[0.1, 0.02, 16]} />
-        <meshStandardMaterial color="#dfb15b" metalness={0.9} />
+        <meshStandardMaterial color="#ffd055" metalness={0.92} />
       </mesh>
       <mesh position={[2.15, 0.05, -22]}>
         <boxGeometry args={[0.1, 0.02, 16]} />
-        <meshStandardMaterial color="#dfb15b" metalness={0.9} />
+        <meshStandardMaterial color="#ffd055" metalness={0.92} />
       </mesh>
 
       {/* Grand Ceremonial Dais / Stage */}
       <mesh position={[0, 0.4, -30]}>
         <boxGeometry args={[14, 0.8, 8]} />
-        <meshStandardMaterial color="#0b4337" roughness={0.3} />
+        <meshStandardMaterial color="#0e5f4f" roughness={0.25} />
       </mesh>
       {/* Dais Gold Steps */}
       <mesh position={[0, 0.2, -25.5]}>
         <boxGeometry args={[6, 0.4, 1.2]} />
-        <meshStandardMaterial color="#dfb15b" metalness={0.85} roughness={0.2} />
+        <meshStandardMaterial color="#ffd055" metalness={0.88} roughness={0.18} />
       </mesh>
 
       {/* Floral Wedding Arch on Stage */}
@@ -380,29 +378,29 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       <group position={[0, 0, -24]}>
         <mesh position={[0, 0.6, 0]}>
           <cylinderGeometry args={[0.45, 0.6, 1.2, 8]} />
-          <meshStandardMaterial color="#08382f" roughness={0.3} />
+          <meshStandardMaterial color="#f7f2e6" roughness={0.25} />
         </mesh>
         <mesh position={[0, 1.25, 0]}>
           <cylinderGeometry args={[0.55, 0.55, 0.1, 8]} />
           <meshStandardMaterial
             color={
-              nearestTargetRef.current?.id === 'kiosk-nikah' ? '#fff3ba' : '#dfb15b'
+              nearestTargetRef.current?.id === 'kiosk-nikah' ? '#fff7cc' : '#ffd055'
             }
-            metalness={0.9}
-            roughness={0.2}
+            metalness={0.92}
+            roughness={0.18}
           />
         </mesh>
         {/* Ceremonial Scroll Icon */}
         <mesh position={[0, 1.45, 0]} rotation={[0.3, 0, 0]}>
           <boxGeometry args={[0.5, 0.08, 0.35]} />
-          <meshStandardMaterial color="#fffbe6" roughness={0.4} />
+          <meshStandardMaterial color="#0e5f4f" roughness={0.3} />
         </mesh>
         {/* Aura Light */}
         <pointLight
           position={[0, 1.8, 0]}
           distance={5}
-          intensity={nearestTargetRef.current?.id === 'kiosk-nikah' ? 2.0 : 1.0}
-          color="#dfb15b"
+          intensity={nearestTargetRef.current?.id === 'kiosk-nikah' ? 1.8 : 0.9}
+          color="#ffd768"
         />
       </group>
 
@@ -412,10 +410,10 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       {/* Entrance Arch to Celebration */}
       <GrandIslamicArch position={[0, 0, 14]} width={8} height={8.5} />
 
-      {/* Celebration Pavillion Floor */}
+      {/* Celebration Pavilion Floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 26]}>
         <planeGeometry args={[26, 22]} />
-        <meshStandardMaterial color="#0a3c32" roughness={0.25} metalness={0.2} />
+        <meshStandardMaterial color="#f7f2e6" roughness={0.2} metalness={0.15} />
       </mesh>
 
       {/* Banquet Tables on Left and Right */}
@@ -423,54 +421,54 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
         <group key={`table-${x}`} position={[x, 0, 24]}>
           <mesh position={[0, 0.5, 0]}>
             <boxGeometry args={[2.5, 0.9, 8]} />
-            <meshStandardMaterial color="#063229" roughness={0.4} />
+            <meshStandardMaterial color="#faf7f0" roughness={0.3} />
           </mesh>
           {/* Table Silk Runner */}
           <mesh position={[0, 0.96, 0]}>
             <boxGeometry args={[1.2, 0.02, 8]} />
-            <meshStandardMaterial color="#edd28c" roughness={0.3} metalness={0.4} />
+            <meshStandardMaterial color="#ffd055" roughness={0.25} metalness={0.4} />
           </mesh>
           {/* Candelabra */}
           <mesh position={[0, 1.3, 0]}>
             <cylinderGeometry args={[0.08, 0.15, 0.6, 8]} />
-            <meshStandardMaterial color="#dfb15b" metalness={0.9} />
+            <meshStandardMaterial color="#ffd055" metalness={0.92} />
           </mesh>
-          <pointLight position={[0, 1.7, 0]} distance={4} intensity={0.9} color="#ffbe4d" />
+          <pointLight position={[0, 1.7, 0]} distance={4} intensity={0.9} color="#ffd266" />
         </group>
       ))}
 
       {/* Central RSVP Kiosk */}
       <group position={[0, 0, 24]}>
-        {/* Pedestal */}
+        {/* Pedestal (Ivory & Gold) */}
         <mesh position={[0, 0.6, 0]}>
           <cylinderGeometry args={[0.5, 0.65, 1.2, 8]} />
-          <meshStandardMaterial color="#08382f" roughness={0.3} />
+          <meshStandardMaterial color="#f7f2e6" roughness={0.25} />
         </mesh>
         <mesh position={[0, 1.25, 0]}>
           <cylinderGeometry args={[0.6, 0.6, 0.1, 8]} />
           <meshStandardMaterial
             color={
-              nearestTargetRef.current?.id === 'kiosk-rsvp' ? '#fff3ba' : '#dfb15b'
+              nearestTargetRef.current?.id === 'kiosk-rsvp' ? '#fff7cc' : '#ffd055'
             }
-            metalness={0.9}
-            roughness={0.2}
+            metalness={0.92}
+            roughness={0.18}
           />
         </mesh>
         {/* Golden Guestbook & Quill */}
         <mesh position={[0, 1.45, 0]} rotation={[0.3, 0, 0]}>
           <boxGeometry args={[0.55, 0.08, 0.4]} />
-          <meshStandardMaterial color="#eed89f" roughness={0.3} metalness={0.3} />
+          <meshStandardMaterial color="#0e5f4f" roughness={0.3} metalness={0.2} />
         </mesh>
         <mesh position={[0.22, 1.6, 0]} rotation={[-0.4, 0, -0.2]}>
           <cylinderGeometry args={[0.015, 0.03, 0.35, 6]} />
-          <meshStandardMaterial color="#dfb15b" metalness={0.9} />
+          <meshStandardMaterial color="#ffd055" metalness={0.92} />
         </mesh>
         {/* Aura Light */}
         <pointLight
           position={[0, 1.8, 0]}
           distance={5}
-          intensity={nearestTargetRef.current?.id === 'kiosk-rsvp' ? 2.0 : 1.0}
-          color="#ffc666"
+          intensity={nearestTargetRef.current?.id === 'kiosk-rsvp' ? 1.8 : 0.9}
+          color="#ffd266"
         />
       </group>
     </group>
@@ -498,20 +496,20 @@ const CollectibleToken: React.FC<{
       <mesh rotation={[0, 0, 0]}>
         <boxGeometry args={[0.45, 0.45, 0.08]} />
         <meshStandardMaterial
-          color={isNearby ? '#fff3ba' : '#dfb15b'}
+          color={isNearby ? '#fff7cc' : '#ffd055'}
           metalness={0.95}
           roughness={0.15}
-          emissive="#c5973e"
+          emissive="#ffd055"
           emissiveIntensity={isNearby ? 0.9 : 0.4}
         />
       </mesh>
       <mesh rotation={[0, 0, Math.PI / 4]}>
         <boxGeometry args={[0.45, 0.45, 0.08]} />
         <meshStandardMaterial
-          color={isNearby ? '#fff3ba' : '#dfb15b'}
+          color={isNearby ? '#fff7cc' : '#ffd055'}
           metalness={0.95}
           roughness={0.15}
-          emissive="#c5973e"
+          emissive="#ffd055"
           emissiveIntensity={isNearby ? 0.9 : 0.4}
         />
       </mesh>
@@ -519,8 +517,8 @@ const CollectibleToken: React.FC<{
       <mesh>
         <sphereGeometry args={[0.12, 12, 12]} />
         <meshStandardMaterial
-          color="#168b75"
-          emissive="#23bfa2"
+          color="#1ecbb2"
+          emissive="#23dfc3"
           emissiveIntensity={1.2}
           roughness={0.1}
         />
@@ -528,7 +526,7 @@ const CollectibleToken: React.FC<{
       <pointLight
         distance={3.5}
         intensity={isNearby ? 1.6 : 0.8}
-        color="#dfb15b"
+        color="#ffd768"
       />
     </group>
   );
@@ -541,7 +539,7 @@ const PalmTree: React.FC<{ position: [number, number, number] }> = ({ position }
       {/* Trunk */}
       <mesh position={[0, 3, 0]} rotation={[0.08, 0, 0.05]}>
         <cylinderGeometry args={[0.22, 0.38, 6, 8]} />
-        <meshStandardMaterial color="#4a3721" roughness={0.8} />
+        <meshStandardMaterial color="#6a4c2f" roughness={0.7} />
       </mesh>
       {/* Fronds */}
       {[0, 1, 2, 3, 4, 5].map((i) => {
@@ -553,7 +551,7 @@ const PalmTree: React.FC<{ position: [number, number, number] }> = ({ position }
             rotation={[0.6, angle, 0]}
           >
             <boxGeometry args={[0.4, 0.04, 2.6]} />
-            <meshStandardMaterial color="#0a5240" roughness={0.7} />
+            <meshStandardMaterial color="#1a856b" roughness={0.6} />
           </mesh>
         );
       })}
@@ -568,26 +566,26 @@ const Chandelier: React.FC<{ position: [number, number, number] }> = ({ position
       {/* Central Gold Ring */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[2.5, 0.12, 12, 32]} />
-        <meshStandardMaterial color="#dfb15b" metalness={0.95} roughness={0.15} />
+        <meshStandardMaterial color="#ffd055" metalness={0.95} roughness={0.15} />
       </mesh>
       {/* Inner Tier */}
       <mesh position={[0, -0.6, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[1.5, 0.09, 12, 24]} />
-        <meshStandardMaterial color="#edd28c" metalness={0.95} roughness={0.15} />
+        <meshStandardMaterial color="#ffe184" metalness={0.95} roughness={0.15} />
       </mesh>
       {/* Bottom Drop Crystal */}
       <mesh position={[0, -1.4, 0]}>
         <octahedronGeometry args={[0.4]} />
         <meshStandardMaterial
           color="#ffffff"
-          roughness={0.1}
-          metalness={0.8}
+          roughness={0.05}
+          metalness={0.9}
           transparent
-          opacity={0.85}
+          opacity={0.88}
         />
       </mesh>
       {/* Chandelier Glow Light */}
-      <pointLight distance={16} intensity={2.4} color="#ffe4a0" />
+      <pointLight distance={16} intensity={2.0} color="#fff1cc" />
     </group>
   );
 };

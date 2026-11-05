@@ -11,7 +11,7 @@ export const WEDDING_CONFIG = {
     groom: "Groom",
     bride: "Bride",
     combinedTitle: "Bride & Groom",
-    tagline: "Together Forever Under the Stars",
+    tagline: "Together Forever in Faith, Love & Light",
     welcomeGreeting: "In the name of Allah, the Most Gracious, the Most Merciful",
     subheading: "Request the honour of your presence at the celebration of their holy union",
   },
@@ -45,9 +45,9 @@ export const WEDDING_CONFIG = {
 
   // Reception Details
   reception: {
-    title: "Royal Dinner & Celebration",
+    title: "Royal Banquet & Celebration",
     description:
-      "An enchanting evening of heartfelt du'as, exquisite culinary banquet, and celebration under the moonlight.",
+      "An enchanting celebration of heartfelt du'as, exquisite culinary banquet, and celebration in our sunlit royal palace.",
   },
 
   // RSVP Configuration
