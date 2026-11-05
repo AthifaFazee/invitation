@@ -15,11 +15,11 @@ import {
   FloralStageBackdrop,
   RoundBanquetTable,
   RoyalKahwahStation,
-  WelcomeEaselBoard,
 } from './MarriageHallDecor';
 import { BridesFriendNPC, GroomsFriendNPC } from './WeddingFriends';
 import { RoyalWeddingCar, LuxuryEscortSUV, RoyalCruiserBike, ModernSportBike } from './Vehicles';
 import { GrandEntranceStairs } from './GrandEntranceStairs';
+import { WeddingPosterEasel } from './WeddingPosterEasel';
 import { STORY_CARDS } from '../../config/story';
 import { GALLERY_PHOTOS, MEMORY_TOKENS } from '../../config/gallery';
 import { getMarbleTexture, getEmeraldZellijTexture, getWaterNormalTexture } from './ProceduralTextures';
@@ -41,7 +41,8 @@ export interface InteractiveTarget {
     | 'friend_bride'
     | 'friend_groom'
     | 'car_wedding'
-    | 'bike_groom';
+    | 'bike_groom'
+    | 'wedding_poster';
   title: string;
   actionText: string;
   position: [number, number, number];
@@ -99,6 +100,15 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
     // =========================================================================
     // ARRIVAL FORECOURT VEHICLES & WELCOMING FRIENDS (Outside Gate)
     // =========================================================================
+    // Bride & Groom Wedding Welcome Poster on Easel Stand (Arrival Forecourt)
+    list.push({
+      id: 'target-welcome-poster-forecourt',
+      type: 'wedding_poster',
+      title: 'Bride & Groom Wedding Welcome Poster',
+      actionText: 'Inspect Wedding Welcome Poster (Portrait & Flowers)',
+      position: [-3.6, 1.4, 40.0],
+    });
+
     // Royal Wedding Limousine (Rolls-Royce / Maybach)
     list.push({
       id: 'target-wedding-car',
@@ -179,6 +189,14 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
     // =========================================================================
     // MARRIAGE HALL & CEREMONY STAGE
     // =========================================================================
+    list.push({
+      id: 'target-welcome-poster-hall',
+      type: 'wedding_poster',
+      title: 'Royal Wedding Welcome Poster',
+      actionText: 'Inspect Wedding Welcome Poster (Portrait & Flowers)',
+      position: [-4.5, 1.4, -17],
+    });
+
     list.push({
       id: 'target-stage-photo',
       type: 'stage_photo',
@@ -385,6 +403,13 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       <ModernSportBike
         position={[4.5, 0, 38.5]}
         rotation={[0, -0.18, 0]}
+      />
+
+      {/* Bride & Groom Wedding Welcome Poster on Floral Easel Stand (Arrival Forecourt) */}
+      <WeddingPosterEasel
+        position={[-3.6, 0, 40.0]}
+        rotation={[0, 0.24, 0]}
+        isNearby={nearestTargetRef.current?.id === 'target-welcome-poster-forecourt'}
       />
 
       {/* Driveway Palm Trees & Entrance Flower Urns */}
@@ -643,7 +668,12 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
         <meshStandardMaterial color="#ffd055" metalness={0.92} />
       </mesh>
 
-      <WelcomeEaselBoard position={[-4.5, 0, -17]} />
+      {/* Bride & Groom Wedding Welcome Poster on Floral Easel Stand (Marriage Hall Foyer) */}
+      <WeddingPosterEasel
+        position={[-4.5, 0, -17]}
+        rotation={[0, -0.22, 0]}
+        isNearby={nearestTargetRef.current?.id === 'target-welcome-poster-hall'}
+      />
 
       {/* Royal Stage Raised Dais Platform (Elevated at y=0.8) */}
       <mesh position={[0, 0.4, -30]} castShadow receiveShadow>

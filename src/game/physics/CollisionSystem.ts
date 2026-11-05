@@ -57,6 +57,8 @@ export const PALACE_COLLIDERS: Collider[] = [
   { type: 'box', minX: -5.2, maxX: -3.8, minZ: 37.4, maxZ: 39.6, name: 'Royal Cruiser Motorbike' },
   // 4. Modern Sport Cafe-Racer Motorbike
   { type: 'box', minX: 3.8, maxX: 5.2, minZ: 37.4, maxZ: 39.6, name: 'Modern Sport Motorbike' },
+  // 5. Bride & Groom Wedding Welcome Poster on Easel Stand (Arrival Forecourt)
+  { type: 'circle', x: -3.6, z: 40.0, radius: 0.75, name: 'Welcome Poster Easel Forecourt' },
 
   // =========================================================================
   // ENTRANCE FRIENDS (Bride & Groom Friends standing on Gate Terrace)

@@ -17,6 +17,7 @@ import { DuaBlessingModal } from '../components/MarriageHall/DuaBlessingModal';
 import { BanquetMenuModal } from '../components/MarriageHall/BanquetMenuModal';
 import { FriendInteractionModal, FriendType } from '../components/MarriageHall/FriendInteractionModal';
 import { VehicleInspectionModal } from '../components/MarriageHall/VehicleInspectionModal';
+import { WeddingPosterModal } from '../components/MarriageHall/WeddingPosterModal';
 import {
   CharacterGender,
   GameSettings,
@@ -62,6 +63,7 @@ export const App: React.FC = () => {
     | 'banquet_menu'
     | 'friend_interaction'
     | 'vehicle_inspection'
+    | 'wedding_poster'
     | null
   >(null);
   const [selectedStory, setSelectedStory] = useState<StoryCard | null>(null);
@@ -160,6 +162,11 @@ export const App: React.FC = () => {
       case 'bike_groom': {
         setActiveVehicle('bike');
         setActiveModal('vehicle_inspection');
+        break;
+      }
+
+      case 'wedding_poster': {
+        setActiveModal('wedding_poster');
         break;
       }
 
@@ -377,6 +384,15 @@ export const App: React.FC = () => {
         <VehicleInspectionModal
           vehicleType={activeVehicle}
           onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {/* Bride & Groom Wedding Welcome Poster (Illustrated Cameo, Quranic Ayah & Flowers) */}
+      {activeModal === 'wedding_poster' && (
+        <WeddingPosterModal
+          onClose={() => setActiveModal(null)}
+          onOpenDua={() => setActiveModal('dua_blessing')}
+          onOpenPhoto={() => setActiveModal('stage_photo')}
         />
       )}
 

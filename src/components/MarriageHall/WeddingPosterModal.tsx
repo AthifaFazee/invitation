@@ -1,0 +1,175 @@
+import React from 'react';
+import { X, Sparkles, Heart, Flower2, Camera } from 'lucide-react';
+import { WEDDING_CONFIG } from '../../config/wedding';
+import confetti from 'canvas-confetti';
+import { palaceAudio } from '../../game/audio/PalaceAudio';
+
+interface WeddingPosterModalProps {
+  onClose: () => void;
+  onOpenDua?: () => void;
+  onOpenPhoto?: () => void;
+}
+
+export const WeddingPosterModal: React.FC<WeddingPosterModalProps> = ({
+  onClose,
+  onOpenDua,
+  onOpenPhoto,
+}) => {
+  const groomName = WEDDING_CONFIG.couple.groom || 'Groom';
+  const brideName = WEDDING_CONFIG.couple.bride || 'Bride';
+
+  const handleCelebrate = () => {
+    palaceAudio.playRandomChime();
+    confetti({
+      particleCount: 120,
+      spread: 90,
+      origin: { y: 0.6 },
+      colors: ['#ffd055', '#e63946', '#ffffff', '#2a9d8f'],
+    });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in overflow-y-auto">
+      <div className="relative w-full max-w-2xl my-8 bg-gradient-to-b from-[#fdfbf7] to-[#f4eee1] rounded-3xl border-4 border-amber-400/80 shadow-[0_25px_60px_-15px_rgba(255,208,85,0.3)] p-6 sm:p-10 text-emerald-950 overflow-hidden">
+        {/* Subtle Moroccan arabesque background watermark */}
+        <div className="absolute inset-0 bg-[radial-gradient(#d4af37_1px,transparent_1px)] [background-size:24px_24px] opacity-15 pointer-events-none" />
+
+        {/* Ornate Gold Inner Filigree Border */}
+        <div className="absolute inset-3 rounded-2xl border-2 border-emerald-900/20 pointer-events-none" />
+        <div className="absolute inset-4 rounded-xl border border-amber-500/30 pointer-events-none" />
+
+        {/* Close Button */}
+        <button
+          onClick={onClose}
+          className="absolute top-5 right-5 p-2 rounded-full bg-emerald-950/10 hover:bg-emerald-950/20 text-emerald-900 transition-colors z-10"
+          aria-label="Close"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        {/* Top Islamic Bismillah Calligraphy */}
+        <div className="text-center mb-4 relative z-10">
+          <p className="font-serif text-2xl sm:text-3xl text-amber-700 tracking-wider font-semibold font-arabic">
+            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+          </p>
+          <p className="text-[11px] sm:text-xs uppercase tracking-[0.25em] text-emerald-800 font-semibold mt-1">
+            In the Name of Allah, Most Gracious, Most Merciful
+          </p>
+          <div className="flex items-center justify-center gap-2 mt-2">
+            <span className="h-[1px] w-12 bg-amber-400" />
+            <Flower2 className="w-4 h-4 text-amber-600" />
+            <span className="h-[1px] w-12 bg-amber-400" />
+          </div>
+        </div>
+
+        {/* Welcome Subtitle */}
+        <div className="text-center mb-6 relative z-10">
+          <p className="font-serif italic text-base sm:text-lg text-emerald-900/80">
+            Welcome to the Royal Wedding Celebration of
+          </p>
+        </div>
+
+        {/* Central Illustrated Couple Cameo Medallion */}
+        <div className="relative mx-auto w-48 h-48 sm:w-56 sm:h-56 rounded-full bg-gradient-to-b from-[#0d4738] to-[#04241d] border-4 border-amber-400 shadow-xl flex items-center justify-center p-3 mb-6 overflow-hidden">
+          {/* Cameo Gold Leaf Laurels Ring */}
+          <div className="absolute inset-1 rounded-full border border-amber-300/40" />
+          
+          {/* Silhouette Illustration of Bride & Groom */}
+          <div className="relative flex items-center justify-center gap-4 text-center">
+            {/* Groom Silhouette Profile */}
+            <div className="flex flex-col items-center">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-amber-100/90 shadow-md flex items-center justify-center border-2 border-amber-300 relative">
+                <span className="text-2xl sm:text-3xl">👳‍♂️</span>
+              </div>
+              <span className="text-xs text-amber-200 font-serif mt-1 font-semibold">Groom</span>
+            </div>
+
+            {/* Glowing Golden Heart Between Them */}
+            <div className="flex flex-col items-center justify-center">
+              <div className="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center border border-red-400/30">
+                <Heart className="w-5 h-5 text-red-500 fill-red-500 animate-pulse" />
+              </div>
+              <span className="text-[10px] text-amber-300 font-mono mt-1">NIKAH</span>
+            </div>
+
+            {/* Bride Silhouette Profile */}
+            <div className="flex flex-col items-center">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-800 shadow-md flex items-center justify-center border-2 border-amber-300 relative">
+                <span className="text-2xl sm:text-3xl">🧕</span>
+              </div>
+              <span className="text-xs text-amber-200 font-serif mt-1 font-semibold">Bride</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Calligraphic Couple Names */}
+        <div className="text-center mb-4 relative z-10">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif text-emerald-950 font-bold tracking-tight">
+            {groomName} <span className="text-amber-600 font-light">&</span> {brideName}
+          </h1>
+          <p className="text-xs sm:text-sm uppercase tracking-[0.2em] text-amber-800 font-semibold mt-1">
+            بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ
+          </p>
+        </div>
+
+        {/* Quranic Verse Plaque */}
+        <div className="my-5 p-4 sm:p-5 rounded-2xl bg-amber-50/80 border border-amber-300/60 shadow-sm text-center relative z-10">
+          <p className="font-serif italic text-sm sm:text-base text-emerald-900 leading-relaxed">
+            "And We created you in pairs."
+          </p>
+          <p className="text-xs uppercase tracking-widest text-amber-800 font-semibold mt-1">
+            — Surah An-Naba (78:8) —
+          </p>
+          <div className="mt-3 pt-3 border-t border-amber-200/80 text-xs text-emerald-800/80 leading-normal">
+            May Allah bless this union with boundless tranquility (Sakinah), deep love (Mawaddah), and unending mercy (Rahmah).
+          </div>
+        </div>
+
+        {/* Ceremony & Sanctuary Details Badge */}
+        <div className="text-center mb-6 text-xs text-emerald-900/80 space-y-0.5">
+          <p className="font-semibold text-emerald-950 uppercase tracking-wider text-[11px]">
+            The Grand Crystal Palace • Royal Sanctuary
+          </p>
+          <p>Together with their families, welcoming honored guests</p>
+        </div>
+
+        {/* Interactive Action Controls */}
+        <div className="flex flex-col sm:flex-row items-center gap-3 relative z-10">
+          <button
+            onClick={handleCelebrate}
+            className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-emerald-950 font-semibold shadow-lg shadow-amber-500/20 transition-all"
+          >
+            <Sparkles className="w-5 h-5" />
+            <span>Shower Rose Petals & Confetti</span>
+          </button>
+
+          {onOpenDua && (
+            <button
+              onClick={() => {
+                onClose();
+                onOpenDua();
+              }}
+              className="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-amber-200 font-medium transition-colors flex items-center justify-center gap-2"
+            >
+              <Heart className="w-4 h-4 text-amber-400" />
+              <span>Offer Du'a</span>
+            </button>
+          )}
+
+          {onOpenPhoto && (
+            <button
+              onClick={() => {
+                onClose();
+                onOpenPhoto();
+              }}
+              className="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-emerald-900/10 hover:bg-emerald-900/20 text-emerald-900 font-medium border border-emerald-900/20 transition-colors flex items-center justify-center gap-2"
+            >
+              <Camera className="w-4 h-4 text-emerald-800" />
+              <span>Photo</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
