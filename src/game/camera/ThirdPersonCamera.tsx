@@ -30,6 +30,7 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
   const azimuth = useRef(0);
   const elevation = useRef(0.35); // Stable ~20° look-down angle
   const distance = useRef(5.5); // Comfortable, fixed framing distance
+  const smoothTargetY = useRef(1.45); // Stable vertical level — zero up/down bobbing or jumping
 
   const isPointerDown = useRef(false);
   const lastPointerPos = useRef({ x: 0, y: 0 });
@@ -80,7 +81,7 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
     };
   }, [gl]);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     // Process mobile touch look delta
     if (cameraLookDelta.dx !== 0 || cameraLookDelta.dy !== 0) {
       const mobileSens = 0.007;
@@ -105,9 +106,16 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
     const theta = azimuth.current;
     const currentDist = distance.current;
 
+    // Ultra-smooth stable vertical camera level (never bobs or glitches up and down)
+    smoothTargetY.current = THREE.MathUtils.lerp(
+      smoothTargetY.current,
+      livePlayerPosition.y + 1.45,
+      delta * 2.0
+    );
+
     // Use live 60 FPS frame-synced coordinates (zero React state lag)
     const targetX = livePlayerPosition.x;
-    const targetY = livePlayerPosition.y + 1.4;
+    const targetY = smoothTargetY.current;
     const targetZ = livePlayerPosition.z;
 
     const offsetX = currentDist * Math.sin(phi) * Math.sin(theta);

@@ -145,7 +145,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
     }
 
     // =========================================================================
-    // RDR2-STYLE MULTI-TIER STAIR STEPPING & ELEVATION PHYSICS
+    // SMOOTH STAIR & PLATFORM ELEVATION (Zero Jitter, Zero Step-Jump Glitch)
     // =========================================================================
     let targetY = 0.0;
     const px = playerPos.current.x;
@@ -155,14 +155,9 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
     if (Math.abs(px) <= 3.8 && pz >= 33.5 && pz <= 37.0) {
       isOnStairs.current = true;
       const progress = (37.0 - pz) / 3.5; // 0.0 at z=37.0, 1.0 at z=33.5
-      const stepIdx = Math.min(4, Math.max(0, Math.floor(progress * 5)));
-      const inStep = (progress * 5) - stepIdx;
-      // Step elevation (5 steps, 0.16m each)
-      const baseStepY = (stepIdx + 1) * 0.16;
-      // Natural foot stepping arc as player traverses the step edge
-      const footStepArc = Math.sin(inStep * Math.PI) * 0.032;
-      targetY = baseStepY + footStepArc;
+      targetY = THREE.MathUtils.clamp(progress * 0.8, 0, 0.8);
 
+      const stepIdx = Math.min(4, Math.max(0, Math.floor(progress * 5)));
       if (currentStepLevel.current !== stepIdx) {
         palaceAudio.playFootstep(stepIdx > currentStepLevel.current);
         currentStepLevel.current = stepIdx;
@@ -178,12 +173,9 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
     else if (Math.abs(px) <= 3.8 && pz >= 28.0 && pz <= 31.5) {
       isOnStairs.current = true;
       const progress = (pz - 28.0) / 3.5; // 0.0 at z=28.0 (bottom), 1.0 at z=31.5 (top)
-      const stepIdx = Math.min(4, Math.max(0, Math.floor(progress * 5)));
-      const inStep = (progress * 5) - stepIdx;
-      const baseStepY = (stepIdx + 1) * 0.16;
-      const footStepArc = Math.sin(inStep * Math.PI) * 0.032;
-      targetY = baseStepY + footStepArc;
+      targetY = THREE.MathUtils.clamp(progress * 0.8, 0, 0.8);
 
+      const stepIdx = Math.min(4, Math.max(0, Math.floor(progress * 5)));
       if (currentStepLevel.current !== stepIdx) {
         palaceAudio.playFootstep(stepIdx > currentStepLevel.current);
         currentStepLevel.current = stepIdx;
@@ -194,12 +186,9 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
       if (pz > -26.8) {
         isOnStairs.current = true;
         const progress = (-pz - 25.5) / 1.3;
-        const stepIdx = Math.min(3, Math.max(0, Math.floor(progress * 4)));
-        const inStep = (progress * 4) - stepIdx;
-        const baseStepY = (stepIdx + 1) * 0.20;
-        const footStepArc = Math.sin(inStep * Math.PI) * 0.035;
-        targetY = THREE.MathUtils.clamp(baseStepY + footStepArc, 0, 0.8);
+        targetY = THREE.MathUtils.clamp(progress * 0.8, 0, 0.8);
 
+        const stepIdx = Math.min(3, Math.max(0, Math.floor(progress * 4)));
         if (currentStepLevel.current !== stepIdx) {
           palaceAudio.playFootstep(true);
           currentStepLevel.current = stepIdx;
@@ -219,7 +208,7 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
     }
 
     // Smooth physics vertical interpolation
-    playerPos.current.y = THREE.MathUtils.lerp(playerPos.current.y, targetY, delta * 16);
+    playerPos.current.y = THREE.MathUtils.lerp(playerPos.current.y, targetY, delta * 12);
 
     groupRef.current.position.copy(playerPos.current);
     livePlayerPosition.copy(playerPos.current);
