@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useState } from 'react';
+import React, { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import {
@@ -17,6 +17,7 @@ import {
   RoyalKahwahStation,
   WelcomeEaselBoard,
 } from './MarriageHallDecor';
+import { BridesFriendNPC, GroomsFriendNPC } from './WeddingFriends';
 import { STORY_CARDS } from '../../config/story';
 import { GALLERY_PHOTOS, MEMORY_TOKENS } from '../../config/gallery';
 import { getMarbleTexture, getEmeraldZellijTexture, getWaterNormalTexture } from './ProceduralTextures';
@@ -34,7 +35,9 @@ export interface InteractiveTarget {
     | 'dua_blessing'
     | 'banquet_menu'
     | 'petal_shower'
-    | 'kahwah';
+    | 'kahwah'
+    | 'friend_bride'
+    | 'friend_groom';
   title: string;
   actionText: string;
   position: [number, number, number];
@@ -58,7 +61,7 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
   const zellijTexture = useMemo(() => getEmeraldZellijTexture(), []);
   const waterNormal = useMemo(() => getWaterNormalTexture(), []);
 
-  // Rose Petal shower particle simulation
+  // Falling rose petal simulation
   const petalParticlesRef = useRef<THREE.Points>(null);
   const [petalPositions, petalCount] = useMemo(() => {
     const count = 150;
@@ -72,7 +75,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
   }, []);
 
   useFrame((state, delta) => {
-    // Animate falling rose petals over the wedding stage
     if (petalParticlesRef.current) {
       const positions = petalParticlesRef.current.geometry.attributes.position.array as Float32Array;
       for (let i = 0; i < petalCount; i++) {
@@ -90,7 +92,30 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
   const interactiveTargets: InteractiveTarget[] = useMemo(() => {
     const list: InteractiveTarget[] = [];
 
-    // 1. Stories in Morning Garden
+    // =========================================================================
+    // ENTRANCE GATE & WELCOME FRIENDS (Start Outside Gate)
+    // =========================================================================
+    // Bride's Friend on Left of Gate
+    list.push({
+      id: 'target-bride-friend',
+      type: 'friend_bride',
+      title: "Bride's Best Friend (Zainab)",
+      actionText: "Greet Bride's Friend (Zainab)",
+      position: [-2.8, 1.2, 32.5],
+    });
+
+    // Groom's Friend on Right of Gate
+    list.push({
+      id: 'target-groom-friend',
+      type: 'friend_groom',
+      title: "Groom's Best Friend (Farhan)",
+      actionText: "Greet Groom's Friend (Farhan)",
+      position: [2.8, 1.2, 32.5],
+    });
+
+    // =========================================================================
+    // STORIES IN MORNING GARDEN
+    // =========================================================================
     STORY_CARDS.forEach((card) => {
       list.push({
         id: card.id,
@@ -102,7 +127,9 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       });
     });
 
-    // 2. Photos in Memory Gallery
+    // =========================================================================
+    // MEMORY GALLERY
+    // =========================================================================
     GALLERY_PHOTOS.forEach((photo) => {
       list.push({
         id: photo.id,
@@ -114,7 +141,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       });
     });
 
-    // 3. Memory Tokens in Memory Gallery
     MEMORY_TOKENS.forEach((token) => {
       if (!collectedTokens.includes(token.id)) {
         list.push({
@@ -129,9 +155,8 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
     });
 
     // =========================================================================
-    // MARRIAGE HALL INTERACTIVE TARGETS
+    // MARRIAGE HALL & CEREMONY STAGE
     // =========================================================================
-    // 4. Grand Stage Keepsake Photo
     list.push({
       id: 'target-stage-photo',
       type: 'stage_photo',
@@ -140,7 +165,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       position: [0, 1.2, -28.5],
     });
 
-    // 5. Sacred Wedding Du'a Offering Station
     list.push({
       id: 'target-dua',
       type: 'dua_blessing',
@@ -149,7 +173,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       position: [-3.8, 1.2, -25],
     });
 
-    // 6. Shower Rose Petals
     list.push({
       id: 'target-petals',
       type: 'petal_shower',
@@ -158,7 +181,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       position: [3.8, 1.2, -25],
     });
 
-    // 7. Welcome Easel & Ceremony Details
     list.push({
       id: 'kiosk-nikah',
       type: 'nikah_info',
@@ -167,7 +189,9 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       position: [-4.5, 1.2, -17],
     });
 
-    // 8. Royal Banquet Menu
+    // =========================================================================
+    // RECEPTION & BANQUET DINING
+    // =========================================================================
     list.push({
       id: 'target-menu',
       type: 'banquet_menu',
@@ -176,7 +200,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       position: [0, 1.2, 21],
     });
 
-    // 9. Traditional Saffron Kahwah Station
     list.push({
       id: 'target-kahwah',
       type: 'kahwah',
@@ -185,7 +208,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       position: [-7.5, 1.2, 21],
     });
 
-    // 10. Celebration Hall RSVP Kiosk
     list.push({
       id: 'kiosk-rsvp',
       type: 'rsvp',
@@ -228,56 +250,138 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
   return (
     <group>
       {/* =========================================================================
+          ENCLOSED PALACE ENVIRONMENT (Perimeter Walls & Estate Architecture)
+      ========================================================================== */}
+      {/* North Perimeter Wall */}
+      <mesh position={[0, 4.5, -36.2]} castShadow receiveShadow>
+        <boxGeometry args={[74, 9, 1.4]} />
+        <meshStandardMaterial map={marbleTexture} roughness={0.3} />
+      </mesh>
+      {/* West Perimeter Wall */}
+      <mesh position={[-36.2, 4.5, 0]} castShadow receiveShadow>
+        <boxGeometry args={[1.4, 9, 74]} />
+        <meshStandardMaterial map={marbleTexture} roughness={0.3} />
+      </mesh>
+      {/* East Perimeter Wall */}
+      <mesh position={[36.2, 4.5, 0]} castShadow receiveShadow>
+        <boxGeometry args={[1.4, 9, 74]} />
+        <meshStandardMaterial map={marbleTexture} roughness={0.3} />
+      </mesh>
+
+      {/* South Entrance Facade Wall (Enclosed with Grand Gate in Center) */}
+      <mesh position={[-20.5, 4.5, 32]} castShadow receiveShadow>
+        <boxGeometry args={[33, 9, 1.4]} />
+        <meshStandardMaterial map={marbleTexture} roughness={0.3} />
+      </mesh>
+      <mesh position={[20.5, 4.5, 32]} castShadow receiveShadow>
+        <boxGeometry args={[33, 9, 1.4]} />
+        <meshStandardMaterial map={marbleTexture} roughness={0.3} />
+      </mesh>
+      {/* Wall Gold Cornice Trims */}
+      <mesh position={[0, 9.1, -36.2]}>
+        <boxGeometry args={[74.4, 0.4, 1.8]} />
+        <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
+      </mesh>
+      <mesh position={[-36.2, 9.1, 0]}>
+        <boxGeometry args={[1.8, 0.4, 74.4]} />
+        <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
+      </mesh>
+      <mesh position={[36.2, 9.1, 0]}>
+        <boxGeometry args={[1.8, 0.4, 74.4]} />
+        <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
+      </mesh>
+
+      {/* =========================================================================
+          GRAND ROYAL ENTRANCE GATE (Arrival Area - Game Spawns Outside at z=34.5)
+      ========================================================================== */}
+      {/* Grand Entrance Arch Portal at Gate (z = 32) */}
+      <GrandIslamicArch position={[0, 0, 32]} width={7.6} height={8.2} />
+
+      {/* Open Carved Gold Gate Doors */}
+      <group position={[-3.6, 0, 32]} rotation={[0, -0.9, 0]}>
+        <mesh position={[1.6, 3.5, 0]} castShadow>
+          <boxGeometry args={[3.2, 7.0, 0.12]} />
+          <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
+        </mesh>
+      </group>
+      <group position={[3.6, 0, 32]} rotation={[0, 0.9, 0]}>
+        <mesh position={[-1.6, 3.5, 0]} castShadow>
+          <boxGeometry args={[3.2, 7.0, 0.12]} />
+          <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
+        </mesh>
+      </group>
+
+      {/* Outside Red Arrival Carpet leading into Gate */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 34.5]} receiveShadow>
+        <planeGeometry args={[5.2, 6.0]} />
+        <meshStandardMaterial color="#8b1e28" roughness={0.7} />
+      </mesh>
+      {/* Gold Carpet Edging Outside Gate */}
+      <mesh position={[-2.65, 0.04, 34.5]}>
+        <boxGeometry args={[0.1, 0.02, 6.0]} />
+        <meshStandardMaterial color="#ffd055" metalness={0.92} />
+      </mesh>
+      <mesh position={[2.65, 0.04, 34.5]}>
+        <boxGeometry args={[0.1, 0.02, 6.0]} />
+        <meshStandardMaterial color="#ffd055" metalness={0.92} />
+      </mesh>
+
+      {/* =========================================================================
+          BRIDE & GROOM FRIENDS (Standing Left & Right of Entrance Gate)
+      ========================================================================== */}
+      {/* Left of Door: Bride's Friend (Zainab) */}
+      <BridesFriendNPC
+        position={[-2.8, 0, 32.5]}
+        rotation={[0, 0.15, 0]}
+        isNearby={nearestTargetRef.current?.id === 'target-bride-friend'}
+      />
+
+      {/* Right of Door: Groom's Friend (Farhan) */}
+      <GroomsFriendNPC
+        position={[2.8, 0, 32.5]}
+        rotation={[0, -0.15, 0]}
+        isNearby={nearestTargetRef.current?.id === 'target-groom-friend'}
+      />
+
+      {/* Entrance Welcoming Flower Urns outside gate */}
+      <RoyalFlowerUrn position={[-4.5, 0, 34.5]} />
+      <RoyalFlowerUrn position={[4.5, 0, 34.5]} />
+
+      {/* =========================================================================
           1. PALACE COURTYARD (Center: 0, 0, 0)
       ========================================================================== */}
-      {/* Main Polished Marble Courtyard Floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
         <planeGeometry args={[76, 76]} />
-        <meshStandardMaterial
-          map={marbleTexture}
-          roughness={0.22}
-          metalness={0.06}
-        />
+        <meshStandardMaterial map={marbleTexture} roughness={0.22} metalness={0.06} />
       </mesh>
 
-      {/* Decorative Emerald Star Medallion in Center */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]} receiveShadow>
         <ringGeometry args={[4.8, 12, 24]} />
-        <meshStandardMaterial
-          map={zellijTexture}
-          roughness={0.25}
-          metalness={0.15}
-        />
+        <meshStandardMaterial map={zellijTexture} roughness={0.25} metalness={0.15} />
       </mesh>
 
-      {/* Outer Golden Courtyard Inlay Border */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 0]}>
         <ringGeometry args={[11.8, 12.2, 32]} />
         <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.16} />
       </mesh>
 
-      {/* Center Royal Fountain */}
       <RoyalFountain position={[0, 0, 0]} />
 
-      {/* Four Courtyard Minarets */}
       <MinaretTower position={[-16, 0, -16]} />
       <MinaretTower position={[16, 0, -16]} />
       <MinaretTower position={[-16, 0, 16]} />
       <MinaretTower position={[16, 0, 16]} />
 
-      {/* Flower Urns */}
       <RoyalFlowerUrn position={[-8, 0, -8]} />
       <RoyalFlowerUrn position={[8, 0, -8]} />
       <RoyalFlowerUrn position={[-8, 0, 8]} />
       <RoyalFlowerUrn position={[8, 0, 8]} />
 
-      {/* Marble Balustrades bordering Courtyard walk */}
       <MarbleBalustrade position={[-14, 0, -8]} rotation={[0, Math.PI / 2, 0]} length={10} />
       <MarbleBalustrade position={[-14, 0, 8]} rotation={[0, Math.PI / 2, 0]} length={10} />
       <MarbleBalustrade position={[14, 0, -8]} rotation={[0, Math.PI / 2, 0]} length={10} />
       <MarbleBalustrade position={[14, 0, 8]} rotation={[0, Math.PI / 2, 0]} length={10} />
 
-      {/* Pathway Lantern Pedestals */}
       {[-10, -5, 5, 10].map((x, i) => (
         <React.Fragment key={`lantern-path-${i}`}>
           <PathLanternPedestal position={[x, 0, -6]} />
@@ -312,7 +416,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
         <meshStandardMaterial color="#ffd055" metalness={0.88} roughness={0.18} />
       </mesh>
 
-      {/* Garden Trees */}
       {[-20, -30].map((x, idx) => (
         <React.Fragment key={`trees-${idx}`}>
           <PalmTree position={[x, 0, 10]} />
@@ -322,7 +425,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
         </React.Fragment>
       ))}
 
-      {/* Story Pedestals */}
       {STORY_CARDS.map((card) => {
         const isRead = readStories.includes(card.id);
         const isNearby = nearestTargetRef.current?.id === card.id;
@@ -436,18 +538,15 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       ========================================================================== */}
       <GrandIslamicArch position={[0, 0, -14]} width={8} height={8.5} />
 
-      {/* Marriage Hall Floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -26]} receiveShadow>
         <planeGeometry args={[26, 24]} />
         <meshStandardMaterial map={marbleTexture} roughness={0.18} metalness={0.1} />
       </mesh>
 
-      {/* Royal Emerald Aisle of Honor Carpet */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, -22]} receiveShadow>
         <planeGeometry args={[4.2, 16]} />
         <meshStandardMaterial color="#0c6351" roughness={0.65} />
       </mesh>
-      {/* Gold Carpet Edging */}
       <mesh position={[-2.15, 0.05, -22]}>
         <boxGeometry args={[0.1, 0.02, 16]} />
         <meshStandardMaterial color="#ffd055" metalness={0.92} />
@@ -457,34 +556,26 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
         <meshStandardMaterial color="#ffd055" metalness={0.92} />
       </mesh>
 
-      {/* Welcome Easel Board at Entrance of Marriage Hall */}
       <WelcomeEaselBoard position={[-4.5, 0, -17]} />
 
-      {/* Grand Elevated Stage Platform with Marble & Gold Steps */}
       <mesh position={[0, 0.4, -30]} castShadow receiveShadow>
         <boxGeometry args={[14, 0.8, 8]} />
         <meshStandardMaterial map={zellijTexture} roughness={0.25} />
       </mesh>
-      {/* Stage Gold Steps */}
       <mesh position={[0, 0.2, -25.5]} castShadow receiveShadow>
         <boxGeometry args={[6.5, 0.4, 1.4]} />
         <meshStandardMaterial color="#ffd055" metalness={0.88} roughness={0.18} />
       </mesh>
 
-      {/* Moroccan Brass Lanterns on Stage Steps */}
       {[-2.8, -1.2, 1.2, 2.8].map((lx, li) => (
         <group key={`step-lantern-${li}`} position={[lx, 0.45, -25.5]}>
           <ArabianLantern position={[0, 0, 0]} scale={0.6} lightIntensity={0.6} />
         </group>
       ))}
 
-      {/* Grand Floral Wedding Stage Backdrop */}
       <FloralStageBackdrop position={[0, 0.8, -33.8]} />
-
-      {/* Twin Royal High-Back Velvet & Gold Throne Armchairs */}
       <RoyalThroneChairs position={[0, 0.8, -30.5]} />
 
-      {/* Stage Photo Spot Marker Pill */}
       <group position={[0, 0.85, -28.5]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.7, 0.85, 24]} />
@@ -508,7 +599,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
         />
       </group>
 
-      {/* Sacred Du'a Offering Desk on Left Side of Stage */}
       <group position={[-3.8, 0, -25]}>
         <mesh position={[0, 0.55, 0]} castShadow>
           <cylinderGeometry args={[0.42, 0.52, 1.1, 10]} />
@@ -518,7 +608,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
           <cylinderGeometry args={[0.5, 0.5, 0.08, 10]} />
           <meshStandardMaterial color="#ffd055" metalness={0.92} />
         </mesh>
-        {/* Holy Quranic Du'a Book Display */}
         <mesh position={[0, 1.3, 0]} rotation={[0.3, 0, 0]} castShadow>
           <boxGeometry args={[0.46, 0.06, 0.36]} />
           <meshStandardMaterial color="#0e5f4f" roughness={0.3} />
@@ -533,7 +622,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
         />
       </group>
 
-      {/* Rose Petal Shower Station on Right Side of Stage */}
       <group position={[3.8, 0, -25]}>
         <mesh position={[0, 0.55, 0]} castShadow>
           <cylinderGeometry args={[0.42, 0.52, 1.1, 10]} />
@@ -543,7 +631,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
           <cylinderGeometry args={[0.5, 0.5, 0.08, 10]} />
           <meshStandardMaterial color="#ffd055" metalness={0.92} />
         </mesh>
-        {/* Flower Petal Basket */}
         <mesh position={[0, 1.3, 0]} castShadow>
           <cylinderGeometry args={[0.32, 0.24, 0.22, 12]} />
           <meshStandardMaterial color="#ffffff" roughness={0.4} />
@@ -558,7 +645,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
         />
       </group>
 
-      {/* Falling Rose Petals Shower over Stage */}
       <points ref={petalParticlesRef}>
         <bufferGeometry>
           <bufferAttribute
@@ -576,29 +662,23 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
         />
       </points>
 
-      {/* Crystal Chandelier over Hall */}
       <Chandelier position={[0, 9, -24]} />
 
       {/* =========================================================================
           5. ROYAL RECEPTION & BANQUET DINING (South Pavilion: 0, 0, 24)
       ========================================================================== */}
-      <GrandIslamicArch position={[0, 0, 14]} width={8} height={8.5} />
-
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 26]} receiveShadow>
-        <planeGeometry args={[26, 22]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 24]} receiveShadow>
+        <planeGeometry args={[26, 16]} />
         <meshStandardMaterial map={marbleTexture} roughness={0.2} metalness={0.08} />
       </mesh>
 
-      {/* 4 Luxury Round Banquet Tables with Chiavari Chairs & Centerpieces */}
       <RoundBanquetTable position={[-6.5, 0, 20]} />
       <RoundBanquetTable position={[6.5, 0, 20]} />
-      <RoundBanquetTable position={[-6.5, 0, 28]} />
-      <RoundBanquetTable position={[6.5, 0, 28]} />
+      <RoundBanquetTable position={[-6.5, 0, 27]} />
+      <RoundBanquetTable position={[6.5, 0, 27]} />
 
-      {/* Royal Saffron Kahwah & Dates Hospitality Cart */}
       <RoyalKahwahStation position={[-7.5, 0, 21]} />
 
-      {/* Center Banquet Menu Tasting Podium */}
       <group position={[0, 0, 21]}>
         <mesh position={[0, 0.55, 0]} castShadow>
           <cylinderGeometry args={[0.42, 0.52, 1.1, 12]} />
@@ -615,7 +695,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
             metalness={0.92}
           />
         </mesh>
-        {/* Menu Plaque */}
         <mesh position={[0, 1.3, 0]} rotation={[0.35, 0, 0]} castShadow>
           <boxGeometry args={[0.48, 0.06, 0.38]} />
           <meshStandardMaterial color="#0e5f4f" roughness={0.3} />
@@ -630,7 +709,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
         />
       </group>
 
-      {/* Royal RSVP Desk */}
       <group position={[0, 0, 26]}>
         <mesh position={[0, 0.6, 0]} castShadow>
           <cylinderGeometry args={[0.5, 0.65, 1.2, 12]} />
@@ -648,7 +726,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
             roughness={0.16}
           />
         </mesh>
-        {/* Golden Guestbook & Quill */}
         <mesh position={[0, 1.45, 0]} rotation={[0.3, 0, 0]} castShadow>
           <boxGeometry args={[0.55, 0.08, 0.4]} />
           <meshStandardMaterial color="#0e5f4f" roughness={0.3} metalness={0.2} />
@@ -668,7 +745,7 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
   );
 };
 
-// Sub-component: Floating collectible memory token
+// Sub-components
 const CollectibleToken: React.FC<{
   position: [number, number, number];
   isNearby: boolean;
@@ -723,7 +800,6 @@ const CollectibleToken: React.FC<{
   );
 };
 
-// Sub-component: Mediterranean Cypress Tree
 const CypressTree: React.FC<{ position: [number, number, number] }> = ({ position }) => {
   return (
     <group position={position}>
@@ -743,7 +819,6 @@ const CypressTree: React.FC<{ position: [number, number, number] }> = ({ positio
   );
 };
 
-// Sub-component: Palm Tree
 const PalmTree: React.FC<{ position: [number, number, number] }> = ({ position }) => {
   return (
     <group position={position}>
@@ -769,7 +844,6 @@ const PalmTree: React.FC<{ position: [number, number, number] }> = ({ position }
   );
 };
 
-// Sub-component: Grand Crystal Chandelier
 const Chandelier: React.FC<{ position: [number, number, number] }> = ({ position }) => {
   return (
     <group position={position}>

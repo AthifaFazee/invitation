@@ -15,6 +15,7 @@ import { JourneyCompleteModal } from '../components/Celebration/JourneyCompleteM
 import { StagePhotoModal } from '../components/MarriageHall/StagePhotoModal';
 import { DuaBlessingModal } from '../components/MarriageHall/DuaBlessingModal';
 import { BanquetMenuModal } from '../components/MarriageHall/BanquetMenuModal';
+import { FriendInteractionModal, FriendType } from '../components/MarriageHall/FriendInteractionModal';
 import {
   CharacterGender,
   GameSettings,
@@ -35,8 +36,8 @@ export const App: React.FC = () => {
   const [gamePhase, setGamePhase] = useState<'welcome' | 'character_select' | 'exploring'>('welcome');
   const [selectedCharacter, setSelectedCharacter] = useState<CharacterGender>('male');
 
-  // Player 3D Position
-  const [playerPosition, setPlayerPosition] = useState<[number, number, number]>([0, 0, 8]);
+  // Player 3D Position — Starts OUTSIDE the Grand Entrance Gate at z = 34.5
+  const [playerPosition, setPlayerPosition] = useState<[number, number, number]>([0, 0, 34.5]);
 
   // Quests & Discoveries State
   const [quests, setQuests] = useState<Quest[]>(INITIAL_QUESTS);
@@ -58,10 +59,12 @@ export const App: React.FC = () => {
     | 'stage_photo'
     | 'dua_blessing'
     | 'banquet_menu'
+    | 'friend_interaction'
     | null
   >(null);
   const [selectedStory, setSelectedStory] = useState<StoryCard | null>(null);
   const [selectedPhoto, setSelectedPhoto] = useState<GalleryPhoto | null>(null);
+  const [activeFriend, setActiveFriend] = useState<FriendType>('bride_friend');
 
   // Audio & Settings State
   const [isMuted, setIsMuted] = useState(false);
@@ -119,12 +122,12 @@ export const App: React.FC = () => {
     );
   }, []);
 
-  // Check palace entrance quest upon moving
+  // Check palace entrance quest upon moving through the gate (z < 30)
   useEffect(() => {
-    if (gamePhase === 'exploring') {
+    if (gamePhase === 'exploring' && playerPosition[2] < 30) {
       completeQuest('quest-palace');
     }
-  }, [gamePhase, completeQuest]);
+  }, [gamePhase, playerPosition, completeQuest]);
 
   // Handle interaction trigger (from keyboard 'E' or mobile button)
   const handleTriggerInteraction = useCallback(() => {
@@ -133,6 +136,18 @@ export const App: React.FC = () => {
     palaceAudio.playInteractionFeedback();
 
     switch (nearbyTarget.type) {
+      case 'friend_bride': {
+        setActiveFriend('bride_friend');
+        setActiveModal('friend_interaction');
+        break;
+      }
+
+      case 'friend_groom': {
+        setActiveFriend('groom_friend');
+        setActiveModal('friend_interaction');
+        break;
+      }
+
       case 'stage_photo': {
         setActiveModal('stage_photo');
         completeQuest('quest-nikah');
@@ -229,8 +244,9 @@ export const App: React.FC = () => {
   }, [nearbyTarget, activeModal, gamePhase, handleTriggerInteraction]);
 
   // Fast Travel / Teleport Handler
-  const handleFastTravel = (location: SceneLocation) => {
-    const coords: Record<SceneLocation, [number, number, number]> = {
+  const handleFastTravel = (location: SceneLocation | 'gate') => {
+    const coords: Record<SceneLocation | 'gate', [number, number, number]> = {
+      gate: [0, 0, 34.5],
       courtyard: [0, 0, 5],
       garden: [-22, 0, 0],
       gallery: [22, 0, 0],
@@ -333,6 +349,14 @@ export const App: React.FC = () => {
       {/* =========================================================================
           ACTIVE MODAL POPUPS & INTERACTION OVERLAYS
       ========================================================================== */}
+      {/* Bride & Groom Friends Welcoming Dialog */}
+      {activeModal === 'friend_interaction' && (
+        <FriendInteractionModal
+          friendType={activeFriend}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
       {/* Traditional Wedding Invitation / Grand Nikah Details */}
       {activeModal === 'wedding_info' && (
         <WeddingInfoModal
@@ -416,7 +440,7 @@ export const App: React.FC = () => {
             setQuests(INITIAL_QUESTS);
             setCollectedTokens([]);
             setReadStories([]);
-            setPlayerPosition([0, 0, 8]);
+            setPlayerPosition([0, 0, 34.5]);
             setGamePhase('welcome');
           }}
         />

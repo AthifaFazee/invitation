@@ -10,6 +10,7 @@ export interface CharacterConfig {
 }
 
 export type SceneLocation = 
+  | 'gate'
   | 'courtyard'
   | 'garden'
   | 'gallery'

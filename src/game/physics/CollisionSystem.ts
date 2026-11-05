@@ -20,13 +20,39 @@ export interface BoxCollider {
 export type Collider = CircleCollider | BoxCollider;
 
 /**
- * Complete list of physical solid colliders across the palace and marriage hall grounds
+ * Complete list of physical solid colliders across the enclosed palace grounds and marriage hall
  */
 export const PALACE_COLLIDERS: Collider[] = [
+  // =========================================================================
+  // ENCLOSED PALACE PERIMETER WALLS (Closed Environment)
+  // =========================================================================
+  // North Perimeter Wall
+  { type: 'box', minX: -37.0, maxX: 37.0, minZ: -37.0, maxZ: -35.2, name: 'North Perimeter Wall' },
+  // West Perimeter Wall
+  { type: 'box', minX: -37.0, maxX: -35.2, minZ: -37.0, maxZ: 37.0, name: 'West Perimeter Wall' },
+  // East Perimeter Wall
+  { type: 'box', minX: 35.2, maxX: 37.0, minZ: -37.0, maxZ: 37.0, name: 'East Perimeter Wall' },
+
+  // South Entrance Facade Wall with Grand Gate Portal (Opening at x: [-3.8, 3.8])
+  { type: 'box', minX: -37.0, maxX: -3.8, minZ: 31.2, maxZ: 32.8, name: 'South Gate Wall Left' },
+  { type: 'box', minX: 3.8, maxX: 37.0, minZ: 31.2, maxZ: 32.8, name: 'South Gate Wall Right' },
+
+  // Outer Arrival Boundary (Behind player when starting outside the gate)
+  { type: 'box', minX: -37.0, maxX: 37.0, minZ: 36.0, maxZ: 37.5, name: 'Outer Arrival Back Wall' },
+
+  // =========================================================================
+  // ENTRANCE FRIENDS (Bride & Groom Friends standing at gate)
+  // =========================================================================
+  { type: 'circle', x: -2.8, z: 32.5, radius: 0.55, name: "Bride's Friend (Zainab)" },
+  { type: 'circle', x: 2.8, z: 32.5, radius: 0.55, name: "Groom's Friend (Farhan)" },
+
+  // =========================================================================
+  // CENTRAL COURTYARD PROPS
+  // =========================================================================
   // 1. Central Octagonal Fountain (Center 0,0, radius 4.5m)
   { type: 'circle', x: 0, z: 0, radius: 4.5, name: 'Royal Fountain' },
 
-  // 2. Four Corner Minaret Towers (radius 1.85m)
+  // 2. Four Corner Minaret Towers (radius 2.0m)
   { type: 'circle', x: -16, z: -16, radius: 2.0, name: 'NW Minaret' },
   { type: 'circle', x: 16, z: -16, radius: 2.0, name: 'NE Minaret' },
   { type: 'circle', x: -16, z: 16, radius: 2.0, name: 'SW Minaret' },
@@ -69,7 +95,7 @@ export const PALACE_COLLIDERS: Collider[] = [
   { type: 'box', minX: 13.7, maxX: 14.3, minZ: 2.8, maxZ: 13.2, name: 'East Balustrade South' },
 
   // 7. MOONLIGHT GARDEN
-  // Reflective Sunlit Turquoise Water Pool (Cannot walk into deep water pool)
+  // Reflective Sunlit Turquoise Water Pool
   { type: 'box', minX: -28.2, maxX: -21.8, minZ: -10.2, maxZ: 10.2, name: 'Garden Water Pool' },
   // Date Palms
   { type: 'circle', x: -20, z: 10, radius: 0.65 },
@@ -87,19 +113,13 @@ export const PALACE_COLLIDERS: Collider[] = [
   { type: 'circle', x: -22, z: -12, radius: 0.65 },
   { type: 'circle', x: -16, z: -6, radius: 0.65 },
 
-  // 8. MEMORY GALLERY
-  // Gallery Back Wall (East side)
-  { type: 'box', minX: 34.2, maxX: 36.0, minZ: -14.0, maxZ: 14.0, name: 'Gallery Wall' },
-
-  // 9. GRAND MARRIAGE HALL (North Sanctuary)
+  // 8. GRAND MARRIAGE HALL (North Sanctuary)
   // Welcome Easel Board
   { type: 'circle', x: -4.5, z: -17, radius: 0.75, name: 'Welcome Easel' },
   // Floral Backdrop Wall & Trellises
   { type: 'box', minX: -7.5, maxX: 7.5, minZ: -34.8, maxZ: -33.2, name: 'Floral Stage Backdrop' },
-  // Stage Dais Side Boundaries (Stairs are at center x: [-3.3, 3.3], z: [-26.2, -24.8])
-  // Left stage wing (cannot walk off sides of stage platform without stairs)
+  // Stage Dais Side Boundaries
   { type: 'box', minX: -7.2, maxX: -3.3, minZ: -34.0, maxZ: -25.8, name: 'Stage Left Wing' },
-  // Right stage wing
   { type: 'box', minX: 3.3, maxX: 7.2, minZ: -34.0, maxZ: -25.8, name: 'Stage Right Wing' },
   // Twin Royal Throne Armchairs on Stage
   { type: 'box', minX: -2.0, maxX: 2.0, minZ: -31.4, maxZ: -29.6, name: 'Throne Armchairs' },
@@ -108,8 +128,7 @@ export const PALACE_COLLIDERS: Collider[] = [
   // Rose Petal Station
   { type: 'circle', x: 3.8, z: -25, radius: 0.65, name: 'Petal Station' },
 
-  // 10. ROYAL CELEBRATION & BANQUET DINING (South Pavilion)
-  // 4 Luxury Round Banquet Tables (with Chiavari chairs around radius 2.1m)
+  // 9. ROYAL CELEBRATION & BANQUET DINING (South Pavilion)
   { type: 'circle', x: -6.5, z: 20, radius: 2.1, name: 'Banquet Table NW' },
   { type: 'circle', x: 6.5, z: 20, radius: 2.1, name: 'Banquet Table NE' },
   { type: 'circle', x: -6.5, z: 28, radius: 2.1, name: 'Banquet Table SW' },
@@ -150,16 +169,13 @@ export function resolvePlayerCollisions(
           const dist = Math.sqrt(distSq);
           if (dist > 0.0001) {
             const overlap = minDist - dist;
-            // Push player out along contact normal
             currentX += (dx / dist) * overlap;
             currentZ += (dz / dist) * overlap;
           } else {
-            // Player exactly at center: push forward
             currentZ += minDist;
           }
         }
       } else if (col.type === 'box') {
-        // Find closest point on AABB box to circle center
         const closestX = Math.max(col.minX, Math.min(currentX, col.maxX));
         const closestZ = Math.max(col.minZ, Math.min(currentZ, col.maxZ));
 
@@ -176,7 +192,6 @@ export function resolvePlayerCollisions(
             currentX += (dx / dist) * overlap;
             currentZ += (dz / dist) * overlap;
           } else {
-            // Center is inside box: push toward nearest edge
             const distLeft = currentX - col.minX;
             const distRight = col.maxX - currentX;
             const distTop = currentZ - col.minZ;
@@ -194,7 +209,7 @@ export function resolvePlayerCollisions(
     }
   }
 
-  // World perimeter boundary limit (-35.5 to 35.5)
+  // World boundary limits
   currentX = Math.max(-35.5, Math.min(35.5, currentX));
   currentZ = Math.max(-35.5, Math.min(35.5, currentZ));
 
@@ -203,7 +218,6 @@ export function resolvePlayerCollisions(
 
 /**
  * Camera Collision Prevention (Occlusion raycast)
- * Checks if obstacles are between character and camera to prevent camera clipping inside walls/props.
  */
 export function clampCameraDistance(
   targetX: number,
@@ -213,19 +227,14 @@ export function clampCameraDistance(
   desiredDist: number
 ): number {
   let safeDistance = desiredDist;
-  const rayDirX = (desiredCamX - targetX) / desiredDist;
-  const rayDirZ = (desiredCamZ - targetZ) / desiredDist;
 
-  // Test major large blocking structures (Walls, Backdrop, Minarets)
   for (const col of PALACE_COLLIDERS) {
     if (col.type === 'box') {
-      // Check if camera ray intersects box
       const minX = col.minX - 0.4;
       const maxX = col.maxX + 0.4;
       const minZ = col.minZ - 0.4;
       const maxZ = col.maxZ + 0.4;
 
-      // Check if desired camera position is inside box
       if (
         desiredCamX >= minX &&
         desiredCamX <= maxX &&
