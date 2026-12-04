@@ -20,6 +20,7 @@ import { SettingsModal } from '../components/PauseSettings/SettingsModal';
 import { JourneyCompleteModal } from '../components/Celebration/JourneyCompleteModal';
 import { StagePhotoModal } from '../components/MarriageHall/StagePhotoModal';
 import { DuaBlessingModal } from '../components/MarriageHall/DuaBlessingModal';
+import { DuaWishExportRow } from '../utils/excelExport';
 import { FriendInteractionModal, FriendType } from '../components/MarriageHall/FriendInteractionModal';
 import { VehicleInspectionModal } from '../components/MarriageHall/VehicleInspectionModal';
 import { WeddingPosterModal } from '../components/MarriageHall/WeddingPosterModal';
@@ -109,7 +110,38 @@ export const App: React.FC = () => {
   const [playerPosition, setPlayerPosition] = useState<[number, number, number]>([0, 0, 42.5]);
   const [navigationTarget, setNavigationTarget] = useState<NavigationTarget | null>(null);
   const [seatedChair, setSeatedChair] = useState<EmptyGuestChair | null>(null);
-  const [sharedGuestMembers, setSharedGuestMembers] = useState<GuestSharedMember[]>([]);
+  const [sharedGuestMembers, setSharedGuestMembers] = useState<GuestSharedMember[]>(() => {
+    try {
+      const raw = localStorage.getItem('kingdom_of_nikah_guest_members_v1');
+      return raw ? (JSON.parse(raw) as GuestSharedMember[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [duaEntries, setDuaEntries] = useState<DuaWishExportRow[]>(() => {
+    try {
+      const raw = localStorage.getItem('kingdom_of_nikah_dua_entries_v1');
+      return raw ? (JSON.parse(raw) as DuaWishExportRow[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('kingdom_of_nikah_guest_members_v1', JSON.stringify(sharedGuestMembers));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [sharedGuestMembers]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('kingdom_of_nikah_dua_entries_v1', JSON.stringify(duaEntries));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [duaEntries]);
 
   // Quests & Discoveries State
   const [quests, setQuests] = useState<Quest[]>(INITIAL_QUESTS);
@@ -1150,19 +1182,32 @@ export const App: React.FC = () => {
         <DuaBlessingModal
           onClose={() => setActiveModal(null)}
           releasedLanternCount={wishLanterns.length}
-          onDuaSubmitted={(dua, author) => {
+          duaEntries={duaEntries}
+          sharedGuestMembers={sharedGuestMembers}
+          onDuaSubmitted={({ author, duaTitle, duaText, message }) => {
+            const lanternDisplay = message ? `${message} (${duaText})` : duaText;
             const newLantern: WishLanternItem = {
               id: `lantern-${Date.now()}`,
               author,
-              text: dua,
+              text: lanternDisplay,
               seed: Math.random() * 100,
               spawnedAt: Date.now(),
               team: weddingTeam,
             };
+            const newEntry: DuaWishExportRow = {
+              id: `dua-${Date.now()}`,
+              submittedAt: new Date().toLocaleString(),
+              author,
+              duaTitle,
+              duaText,
+              message,
+              source: "Offer Sacred Du'a",
+            };
             setWishLanterns((prev) => [...prev, newLantern]);
+            setDuaEntries((prev) => [...prev, newEntry]);
             awardTeamPoints(40);
             showCelebrationToast(
-              `🏮 Wish Lantern released for ${author}! Look up above the courtyard! (+40 Pts)`
+              `🏮 Du'a & message saved for ${author}! Ready to download in Excel (+40 Pts)`
             );
           }}
         />
