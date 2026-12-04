@@ -47,6 +47,7 @@ import {
 import { INITIAL_QUESTS } from '../config/quests';
 import { STORY_CARDS } from '../config/story';
 import { GALLERY_PHOTOS } from '../config/gallery';
+import { setVirtualJoystick } from '../game/controls/useInputControls';
 import { palaceAudio } from '../game/audio/PalaceAudio';
 import { useDeviceOrientation } from '../hooks/useDeviceOrientation';
 import { LandscapePromptOverlay } from '../components/MobileOrientation/LandscapePromptOverlay';
@@ -189,6 +190,13 @@ export const App: React.FC = () => {
     lowGraphics: false,
     reducedMotion: false,
   });
+
+  // Clear virtual joystick whenever a modal opens or player sits down
+  useEffect(() => {
+    if (activeModal || seatedChair) {
+      setVirtualJoystick(0, 0);
+    }
+  }, [activeModal, seatedChair]);
 
   const showCelebrationToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -964,22 +972,22 @@ export const App: React.FC = () => {
             />
           )}
 
-          {/* Mobile Virtual Joystick & Touch Look Pad */}
-          <VirtualJoystick
-            hasNearbyInteraction={Boolean(nearbyTarget && !activeModal && !seatedChair)}
-            interactionText={nearbyTarget?.actionText}
-            onInteract={handleTriggerInteraction}
-            isTouchDevice={isTouchDevice}
-          />
+          {/* Mobile Virtual Joystick & Touch Look Pad (hidden when modal open or seated) */}
+          {!activeModal && !seatedChair && (
+            <VirtualJoystick
+              hasNearbyInteraction={Boolean(nearbyTarget)}
+              interactionText={nearbyTarget?.actionText}
+              onInteract={handleTriggerInteraction}
+              isTouchDevice={isTouchDevice}
+            />
+          )}
         </>
       )}
 
       {/* Mobile Portrait -> Landscape Rotation Guide Overlay */}
       {isTouchDevice && isPortrait && !portraitPromptDismissed && (
         <LandscapePromptOverlay
-          onRequestLandscape={() => {
-            void requestLandscapeFullscreen();
-          }}
+          onRequestLandscape={() => requestLandscapeFullscreen()}
           onDismiss={() => setPortraitPromptDismissed(true)}
         />
       )}

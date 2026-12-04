@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { setVirtualJoystick, cameraLookDelta, triggerInteractInput } from '../../game/controls/useInputControls';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Eye } from 'lucide-react';
 import { palaceAudio } from '../../game/audio/PalaceAudio';
 
 interface VirtualJoystickProps {
@@ -26,49 +26,25 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
   const lookPadRef = useRef<HTMLDivElement>(null);
   const lookTouchId = useRef<number | null>(null);
   const lastLookPos = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const lastTouchTriggerRef = useRef<number>(0);
+
+  // Reset joystick vector when component unmounts
+  useEffect(() => {
+    return () => {
+      setVirtualJoystick(0, 0);
+    };
+  }, []);
 
   // Joystick touch listeners
   useEffect(() => {
     const base = joystickBaseRef.current;
     if (!base) return;
 
-    const handleTouchStart = (e: TouchEvent) => {
-      e.preventDefault();
-      if (joystickTouchId.current !== null) return;
-      const touch = e.changedTouches[0];
-      joystickTouchId.current = touch.identifier;
-      setIsJoystickActive(true);
-      updateJoystick(touch.clientX, touch.clientY);
-    };
-
-    const handleTouchMove = (e: TouchEvent) => {
-      e.preventDefault();
-      for (let i = 0; i < e.changedTouches.length; i++) {
-        const touch = e.changedTouches[i];
-        if (touch.identifier === joystickTouchId.current) {
-          updateJoystick(touch.clientX, touch.clientY);
-          break;
-        }
-      }
-    };
-
-    const handleTouchEnd = (e: TouchEvent) => {
-      for (let i = 0; i < e.changedTouches.length; i++) {
-        if (e.changedTouches[i].identifier === joystickTouchId.current) {
-          joystickTouchId.current = null;
-          setIsJoystickActive(false);
-          setKnobPos({ x: 0, y: 0 });
-          setVirtualJoystick(0, 0);
-          break;
-        }
-      }
-    };
-
     const updateJoystick = (clientX: number, clientY: number) => {
       const rect = base.getBoundingClientRect();
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
-      const maxRadius = rect.width / 2 - 10;
+      const maxRadius = Math.max(20, rect.width / 2 - 10);
 
       let dx = clientX - centerX;
       let dy = clientY - centerY;
@@ -87,6 +63,40 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
       setVirtualJoystick(normX, normY);
     };
 
+    const handleTouchStart = (e: TouchEvent) => {
+      e.preventDefault();
+      if (joystickTouchId.current !== null) return;
+      const touch = e.changedTouches[0];
+      if (!touch) return;
+      joystickTouchId.current = touch.identifier;
+      setIsJoystickActive(true);
+      updateJoystick(touch.clientX, touch.clientY);
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (joystickTouchId.current === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const touch = e.changedTouches[i];
+        if (touch.identifier === joystickTouchId.current) {
+          e.preventDefault();
+          updateJoystick(touch.clientX, touch.clientY);
+          break;
+        }
+      }
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === joystickTouchId.current) {
+          joystickTouchId.current = null;
+          setIsJoystickActive(false);
+          setKnobPos({ x: 0, y: 0 });
+          setVirtualJoystick(0, 0);
+          break;
+        }
+      }
+    };
+
     base.addEventListener('touchstart', handleTouchStart, { passive: false });
     window.addEventListener('touchmove', handleTouchMove, { passive: false });
     window.addEventListener('touchend', handleTouchEnd);
@@ -100,22 +110,26 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
     };
   }, []);
 
-  // Look pad touch listeners
+  // Look pad touch listeners (non-passive so browser never scrolls/swipes back)
   useEffect(() => {
     const pad = lookPadRef.current;
     if (!pad) return;
 
     const handleTouchStart = (e: TouchEvent) => {
+      e.preventDefault();
       if (lookTouchId.current !== null) return;
       const touch = e.changedTouches[0];
+      if (!touch) return;
       lookTouchId.current = touch.identifier;
       lastLookPos.current = { x: touch.clientX, y: touch.clientY };
     };
 
     const handleTouchMove = (e: TouchEvent) => {
+      if (lookTouchId.current === null) return;
       for (let i = 0; i < e.changedTouches.length; i++) {
         const touch = e.changedTouches[i];
         if (touch.identifier === lookTouchId.current) {
+          e.preventDefault();
           const dx = touch.clientX - lastLookPos.current.x;
           const dy = touch.clientY - lastLookPos.current.y;
           cameraLookDelta.dx += dx;
@@ -135,8 +149,8 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
       }
     };
 
-    pad.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchmove', handleTouchMove, { passive: true });
+    pad.addEventListener('touchstart', handleTouchStart, { passive: false });
+    window.addEventListener('touchmove', handleTouchMove, { passive: false });
     window.addEventListener('touchend', handleTouchEnd);
     window.addEventListener('touchcancel', handleTouchEnd);
 
@@ -148,25 +162,38 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
     };
   }, []);
 
-  const handleActionClick = (e: React.MouseEvent | React.TouchEvent) => {
-    e.stopPropagation();
+  const triggerInteraction = () => {
     palaceAudio.playInteractionFeedback();
     triggerInteractInput();
     if (onInteract) onInteract();
+  };
+
+  const handleTouchAction = (e: React.TouchEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    lastTouchTriggerRef.current = Date.now();
+    triggerInteraction();
+  };
+
+  const handleClickAction = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    // Avoid double-triggering right after touchstart
+    if (Date.now() - lastTouchTriggerRef.current < 450) return;
+    triggerInteraction();
   };
 
   return (
     <div
       className={`${
         isTouchDevice ? 'flex' : 'flex md:hidden'
-      } pointer-events-none fixed inset-x-0 bottom-0 z-40 select-none pb-[max(0.85rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] items-end justify-between`}
+      } pointer-events-none fixed inset-x-0 bottom-0 z-40 select-none pb-[max(0.65rem,env(safe-area-inset-bottom))] pl-[max(0.9rem,env(safe-area-inset-left))] pr-[max(0.9rem,env(safe-area-inset-right))] items-end justify-between`}
     >
       {/* Virtual Joystick (Left Thumb) */}
       <div className="pointer-events-auto relative flex items-center justify-center">
         <div
           ref={joystickBaseRef}
-          className={`w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 bg-palace-dark/60 backdrop-blur-md flex items-center justify-center transition-colors ${
-            isJoystickActive ? 'border-palace-gold shadow-gold-glow' : 'border-palace-gold/35'
+          className={`w-20 h-20 [@media(min-height:520px)]:w-24 [@media(min-height:520px)]:h-24 rounded-full border-2 bg-palace-dark/65 backdrop-blur-md flex items-center justify-center transition-colors touch-none ${
+            isJoystickActive ? 'border-palace-gold shadow-gold-glow' : 'border-palace-gold/40'
           }`}
         >
           {/* Outer ring dots */}
@@ -174,37 +201,37 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
 
           {/* Draggable Knob */}
           <div
-            className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-palace-gold to-palace-gold-dark shadow-md border border-palace-ivory/50 flex items-center justify-center text-palace-dark pointer-events-none transition-transform duration-75"
+            className="w-9 h-9 [@media(min-height:520px)]:w-11 [@media(min-height:520px)]:h-11 rounded-full bg-gradient-to-br from-palace-gold to-palace-gold-dark shadow-md border border-palace-ivory/50 flex items-center justify-center text-palace-dark pointer-events-none transition-transform duration-75"
             style={{
               transform: `translate(${knobPos.x}px, ${knobPos.y}px)`,
             }}
           >
-            <div className="w-3.5 h-3.5 rounded-full bg-palace-dark/40" />
+            <div className="w-3 h-3 rounded-full bg-palace-dark/40" />
           </div>
         </div>
       </div>
 
-      {/* Right Thumb Controls: Look Pad + Prominent Action Button */}
-      <div className="pointer-events-auto flex flex-col items-end gap-2">
-        {/* Mobile Interaction Action Button */}
+      {/* Right Thumb Controls: Contextual Action Button + Look Pad */}
+      <div className="pointer-events-auto flex flex-col items-end gap-1.5">
         {hasNearbyInteraction && (
           <button
-            onTouchStart={handleActionClick}
-            onClick={handleActionClick}
-            className="animate-bounce flex items-center gap-1.5 px-4 py-2 sm:px-5 sm:py-2.5 rounded-2xl bg-gradient-to-r from-palace-gold to-[#edd28c] text-palace-dark font-display font-bold text-xs sm:text-sm tracking-wide shadow-gold-glow border border-palace-ivory/60 active:scale-95"
+            type="button"
+            onTouchStart={handleTouchAction}
+            onClick={handleClickAction}
+            className="animate-bounce flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-palace-gold to-[#edd28c] text-palace-dark font-display font-bold text-[11px] sm:text-xs tracking-wide shadow-gold-glow border border-palace-ivory/60 active:scale-95"
           >
-            <Sparkles className="w-4 h-4 shrink-0" />
-            <span className="max-w-[180px] truncate">{interactionText || 'INTERACT'}</span>
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span className="max-w-[175px] truncate">{interactionText || 'INTERACT'}</span>
           </button>
         )}
 
         {/* Touch Look Area */}
         <div
           ref={lookPadRef}
-          className="w-24 h-20 sm:w-28 sm:h-24 rounded-2xl border border-palace-gold/30 bg-palace-dark/45 backdrop-blur-sm flex flex-col items-center justify-center text-center p-2 text-[9px] sm:text-[10px] text-palace-ivory-muted/80 uppercase tracking-widest leading-tight"
+          className="w-20 h-16 [@media(min-height:520px)]:w-24 [@media(min-height:520px)]:h-20 rounded-2xl border border-palace-gold/35 bg-palace-dark/55 backdrop-blur-sm flex flex-col items-center justify-center text-center p-1.5 text-[9px] text-palace-ivory-muted/90 uppercase tracking-widest leading-tight touch-none"
         >
-          <span>Drag to</span>
-          <span>Look Around</span>
+          <Eye className="w-3.5 h-3.5 text-palace-gold/80 mb-0.5" />
+          <span>Look</span>
         </div>
       </div>
     </div>

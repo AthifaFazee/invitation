@@ -81,7 +81,7 @@ export const MiniMap: React.FC<MiniMapProps> = ({ playerPosition, onFastTravel }
           setIsOpen(!isOpen);
         }}
         title="Open Palace Map / Fast Travel"
-        className="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-palace-dark/80 backdrop-blur-md border border-palace-gold/40 flex items-center justify-center text-palace-gold shadow-lg hover:border-palace-gold transition-all"
+        className="w-8 h-8 lg:w-10 lg:h-10 rounded-xl lg:rounded-full bg-palace-dark/85 backdrop-blur-md border border-palace-gold/40 flex items-center justify-center text-palace-gold shadow-lg hover:border-palace-gold transition-all shrink-0"
       >
         <Map className="w-4 h-4 lg:w-5 lg:h-5" />
       </button>
@@ -109,7 +109,7 @@ export const MiniMap: React.FC<MiniMapProps> = ({ playerPosition, onFastTravel }
             </p>
 
             {/* Visual 2D Palace Map Canvas */}
-            <div className="relative w-full aspect-square max-w-[min(24rem,56dvh)] mx-auto bg-[#041c17] border-2 border-palace-gold/40 rounded-2xl overflow-hidden shadow-inner p-3">
+            <div className="relative w-full aspect-square max-w-[min(22rem,50dvh)] mx-auto bg-[#041c17] border-2 border-palace-gold/40 rounded-2xl overflow-hidden shadow-inner p-3">
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-15">
                 <div className="w-48 h-48 rounded-full border-2 border-dashed border-palace-gold" />
                 <div className="absolute w-60 h-0.5 bg-palace-gold" />

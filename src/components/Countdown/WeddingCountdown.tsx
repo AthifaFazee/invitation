@@ -52,38 +52,45 @@ export const WeddingCountdown: React.FC<WeddingCountdownProps> = ({ variant = 'c
     return (
       <div
         title={`Marriage Countdown • ${WEDDING_CONFIG.schedule.weddingDate}`}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#041f19]/90 backdrop-blur-md border border-palace-gold/50 shadow-gold-glow text-palace-ivory"
+        className="flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full lg:rounded-2xl bg-[#041f19]/90 backdrop-blur-md border border-palace-gold/50 shadow-gold-glow text-palace-ivory"
       >
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-          <CalendarHeart className="w-3.5 h-3.5 text-palace-gold shrink-0" />
-          <span className="font-display font-bold text-[10px] sm:text-[11px] text-palace-gold uppercase tracking-wider whitespace-nowrap">
+        <div className="flex items-center gap-1">
+          <span className="w-1.5 h-1.5 lg:w-2 lg:h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+          <CalendarHeart className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-palace-gold shrink-0" />
+          <span className="font-display font-bold text-[9px] sm:text-[10px] lg:text-[11px] text-palace-gold uppercase tracking-wider whitespace-nowrap">
             Dec 15
           </span>
         </div>
 
         {timeLeft.isTodayOrPast ? (
-          <span className="text-[11px] font-bold text-emerald-300 whitespace-nowrap">
-            Mubarak! Wedding Day 💍
+          <span className="text-[10px] lg:text-[11px] font-bold text-emerald-300 whitespace-nowrap">
+            Wedding Day! 💍
           </span>
         ) : (
-          <div className="flex items-center gap-1 font-mono text-[11px] sm:text-xs font-bold">
-            <span className="px-1.5 py-0.5 rounded bg-black/50 border border-palace-gold/25 text-palace-gold">
-              {timeLeft.days}d
+          <>
+            {/* Compact Mobile Landscape Timer */}
+            <span className="lg:hidden font-mono text-[10px] font-bold text-palace-ivory whitespace-nowrap">
+              {timeLeft.days}d {pad(timeLeft.hours)}h {pad(timeLeft.minutes)}m {pad(timeLeft.seconds)}s
             </span>
-            <span className="text-palace-gold/60">:</span>
-            <span className="px-1.5 py-0.5 rounded bg-black/50 border border-palace-gold/25 text-palace-ivory">
-              {pad(timeLeft.hours)}h
-            </span>
-            <span className="text-palace-gold/60">:</span>
-            <span className="px-1.5 py-0.5 rounded bg-black/50 border border-palace-gold/25 text-palace-ivory">
-              {pad(timeLeft.minutes)}m
-            </span>
-            <span className="text-palace-gold/60">:</span>
-            <span className="px-1.5 py-0.5 rounded bg-black/50 border border-palace-gold/35 text-emerald-300">
-              {pad(timeLeft.seconds)}s
-            </span>
-          </div>
+            {/* Desktop Badge Timer */}
+            <div className="hidden lg:flex items-center gap-1 font-mono text-xs font-bold">
+              <span className="px-1.5 py-0.5 rounded bg-black/50 border border-palace-gold/25 text-palace-gold">
+                {timeLeft.days}d
+              </span>
+              <span className="text-palace-gold/60">:</span>
+              <span className="px-1.5 py-0.5 rounded bg-black/50 border border-palace-gold/25 text-palace-ivory">
+                {pad(timeLeft.hours)}h
+              </span>
+              <span className="text-palace-gold/60">:</span>
+              <span className="px-1.5 py-0.5 rounded bg-black/50 border border-palace-gold/25 text-palace-ivory">
+                {pad(timeLeft.minutes)}m
+              </span>
+              <span className="text-palace-gold/60">:</span>
+              <span className="px-1.5 py-0.5 rounded bg-black/50 border border-palace-gold/35 text-emerald-300">
+                {pad(timeLeft.seconds)}s
+              </span>
+            </div>
+          </>
         )}
       </div>
     );
