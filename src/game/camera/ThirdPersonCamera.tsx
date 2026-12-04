@@ -18,10 +18,10 @@ interface ThirdPersonCameraProps {
 /**
  * Silky-Smooth Cinematic Third-Person Orbit Camera
  * Features:
- * - Ultra-responsive drag orbit with exponential inertia damping (zero abrupt stops)
- * - Smooth exponential zoom dampening
- * - Cushioned position following for a fluid, cinematic AAA game feel
- * - Rock-solid level camera height (zero vertical bobbing or glitching)
+ * - Isolated pointerId tracking so mobile multi-touch (joystick + camera look) never conflicts
+ * - Smooth drag orbit on both open 3D canvas and dedicated mobile Look Pad
+ * - Two-finger pinch-to-zoom on touchscreens & mouse wheel zoom on desktop
+ * - Cushioned position following & zero vertical bobbing
  */
 export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
   navigationTarget,
@@ -29,21 +29,23 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
 }) => {
   const { camera, gl } = useThree();
 
-  // Target orbit parameters (where the player wants to look)
+  // Target orbit parameters
   const targetAzimuth = useRef(0);
-  const targetElevation = useRef(0.35); // ~20° look-down angle
+  const targetElevation = useRef(0.35);
   const targetDistance = useRef(5.5);
 
-  // Current interpolated values for silky-smooth motion
+  // Current interpolated values
   const currentAzimuth = useRef(0);
   const currentElevation = useRef(0.35);
   const currentDistance = useRef(5.5);
 
-  // Smoothly cushioned camera focus point (follows player with gentle fluid damping)
+  // Smoothly cushioned camera focus point
   const smoothCamTarget = useRef(new THREE.Vector3(0, 1.45, 42.5));
 
-  const isPointerDown = useRef(false);
+  // Track exact active pointerId so another finger on the joystick never hijacks camera orbit
+  const activePointerId = useRef<number | null>(null);
   const lastPointerPos = useRef({ x: 0, y: 0 });
+  const pinchStartDist = useRef<number | null>(null);
 
   // Orient camera smoothly toward tapped character when navigating
   useEffect(() => {
@@ -59,29 +61,74 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
     const domElement = gl.domElement;
 
     const handlePointerDown = (e: PointerEvent) => {
-      // Don't intercept clicks on HUD buttons or modals
-      if ((e.target as HTMLElement).closest('.hud-overlay')) return;
-      isPointerDown.current = true;
+      // Ignore HUD, modals, or virtual joystick/lookpad overlays
+      const targetEl = e.target as HTMLElement | null;
+      if (targetEl?.closest('.hud-overlay, .virtual-joystick-zone')) return;
+      if (activePointerId.current !== null) return;
+
+      activePointerId.current = e.pointerId;
       lastPointerPos.current = { x: e.clientX, y: e.clientY };
     };
 
     const handlePointerMove = (e: PointerEvent) => {
-      if (!isPointerDown.current) return;
-      const dx = e.clientX - lastPointerPos.current.x;
-      const dy = e.clientY - lastPointerPos.current.y;
+      // Ignore while pinching with two fingers
+      if (pinchStartDist.current !== null) return;
+      if (activePointerId.current !== e.pointerId) return;
+
+      const rawDx = e.clientX - lastPointerPos.current.x;
+      const rawDy = e.clientY - lastPointerPos.current.y;
       lastPointerPos.current = { x: e.clientX, y: e.clientY };
 
-      const sensitivity = 0.0045;
+      // Guard against browser coordinate spikes on touch resume
+      const dx = THREE.MathUtils.clamp(rawDx, -60, 60);
+      const dy = THREE.MathUtils.clamp(rawDy, -60, 60);
+
+      const sensitivity = e.pointerType === 'touch' ? 0.0065 : 0.0045;
       targetAzimuth.current -= dx * sensitivity;
       targetElevation.current = THREE.MathUtils.clamp(
         targetElevation.current + dy * sensitivity,
         0.08,
-        0.75
+        0.78
       );
     };
 
-    const handlePointerUp = () => {
-      isPointerDown.current = false;
+    const handlePointerEnd = (e: PointerEvent) => {
+      if (activePointerId.current === e.pointerId) {
+        activePointerId.current = null;
+      }
+    };
+
+    const getTouchDistance = (t1: Touch, t2: Touch) => {
+      const dx = t1.clientX - t2.clientX;
+      const dy = t1.clientY - t2.clientY;
+      return Math.sqrt(dx * dx + dy * dy);
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        pinchStartDist.current = getTouchDistance(e.touches[0], e.touches[1]);
+        activePointerId.current = null;
+      }
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 2 && pinchStartDist.current !== null) {
+        e.preventDefault();
+        const dist = getTouchDistance(e.touches[0], e.touches[1]);
+        const delta = pinchStartDist.current - dist;
+        pinchStartDist.current = dist;
+        targetDistance.current = THREE.MathUtils.clamp(
+          targetDistance.current + delta * 0.015,
+          3.2,
+          9.0
+        );
+      }
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length < 2) {
+        pinchStartDist.current = null;
+      }
     };
 
     const handleWheel = (e: WheelEvent) => {
@@ -94,26 +141,38 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
 
     domElement.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('pointermove', handlePointerMove);
-    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointerup', handlePointerEnd);
+    window.addEventListener('pointercancel', handlePointerEnd);
+    domElement.addEventListener('touchstart', handleTouchStart, { passive: true });
+    domElement.addEventListener('touchmove', handleTouchMove, { passive: false });
+    domElement.addEventListener('touchend', handleTouchEnd);
+    domElement.addEventListener('touchcancel', handleTouchEnd);
     domElement.addEventListener('wheel', handleWheel, { passive: true });
 
     return () => {
       domElement.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointerup', handlePointerEnd);
+      window.removeEventListener('pointercancel', handlePointerEnd);
+      domElement.removeEventListener('touchstart', handleTouchStart);
+      domElement.removeEventListener('touchmove', handleTouchMove);
+      domElement.removeEventListener('touchend', handleTouchEnd);
+      domElement.removeEventListener('touchcancel', handleTouchEnd);
       domElement.removeEventListener('wheel', handleWheel);
     };
   }, [gl]);
 
   useFrame((state, delta) => {
-    // Process mobile touch look delta
+    // Process mobile Look Pad delta
     if (cameraLookDelta.dx !== 0 || cameraLookDelta.dy !== 0) {
-      const mobileSens = 0.006;
-      targetAzimuth.current -= cameraLookDelta.dx * mobileSens;
+      const dx = THREE.MathUtils.clamp(cameraLookDelta.dx, -80, 80);
+      const dy = THREE.MathUtils.clamp(cameraLookDelta.dy, -80, 80);
+      const mobileSens = 0.007;
+      targetAzimuth.current -= dx * mobileSens;
       targetElevation.current = THREE.MathUtils.clamp(
-        targetElevation.current + cameraLookDelta.dy * mobileSens,
+        targetElevation.current + dy * (mobileSens * 0.8),
         0.08,
-        0.75
+        0.78
       );
       cameraLookDelta.dx = 0;
       cameraLookDelta.dy = 0;
@@ -178,7 +237,6 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
     const offsetY = dist * Math.cos(phi);
     const offsetZ = dist * Math.sin(phi) * Math.cos(theta);
 
-    // Position camera relative to the smoothly damped focus target
     camera.position.set(
       smoothCamTarget.current.x + offsetX,
       smoothCamTarget.current.y + offsetY,

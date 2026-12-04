@@ -65,6 +65,7 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
 
     const handleTouchStart = (e: TouchEvent) => {
       e.preventDefault();
+      e.stopPropagation();
       if (joystickTouchId.current !== null) return;
       const touch = e.changedTouches[0];
       if (!touch) return;
@@ -79,6 +80,7 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
         const touch = e.changedTouches[i];
         if (touch.identifier === joystickTouchId.current) {
           e.preventDefault();
+          e.stopPropagation();
           updateJoystick(touch.clientX, touch.clientY);
           break;
         }
@@ -110,13 +112,14 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
     };
   }, []);
 
-  // Look pad touch listeners (non-passive so browser never scrolls/swipes back)
+  // Look pad touch listeners (non-passive & isolated from canvas pointer events)
   useEffect(() => {
     const pad = lookPadRef.current;
     if (!pad) return;
 
     const handleTouchStart = (e: TouchEvent) => {
       e.preventDefault();
+      e.stopPropagation();
       if (lookTouchId.current !== null) return;
       const touch = e.changedTouches[0];
       if (!touch) return;
@@ -130,6 +133,7 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
         const touch = e.changedTouches[i];
         if (touch.identifier === lookTouchId.current) {
           e.preventDefault();
+          e.stopPropagation();
           const dx = touch.clientX - lastLookPos.current.x;
           const dy = touch.clientY - lastLookPos.current.y;
           cameraLookDelta.dx += dx;
@@ -186,12 +190,13 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
     <div
       className={`${
         isTouchDevice ? 'flex' : 'flex md:hidden'
-      } pointer-events-none fixed inset-x-0 bottom-0 z-40 select-none pb-[max(0.65rem,env(safe-area-inset-bottom))] pl-[max(0.9rem,env(safe-area-inset-left))] pr-[max(0.9rem,env(safe-area-inset-right))] items-end justify-between`}
+      } virtual-joystick-zone pointer-events-none fixed inset-x-0 bottom-0 z-40 select-none pb-[max(0.65rem,env(safe-area-inset-bottom))] pl-[max(0.9rem,env(safe-area-inset-left))] pr-[max(0.9rem,env(safe-area-inset-right))] items-end justify-between`}
     >
       {/* Virtual Joystick (Left Thumb) */}
       <div className="pointer-events-auto relative flex items-center justify-center">
         <div
           ref={joystickBaseRef}
+          onPointerDown={(e) => e.stopPropagation()}
           className={`w-20 h-20 [@media(min-height:520px)]:w-24 [@media(min-height:520px)]:h-24 rounded-full border-2 bg-palace-dark/65 backdrop-blur-md flex items-center justify-center transition-colors touch-none ${
             isJoystickActive ? 'border-palace-gold shadow-gold-glow' : 'border-palace-gold/40'
           }`}
@@ -228,6 +233,7 @@ export const VirtualJoystick: React.FC<VirtualJoystickProps> = ({
         {/* Touch Look Area */}
         <div
           ref={lookPadRef}
+          onPointerDown={(e) => e.stopPropagation()}
           className="w-20 h-16 [@media(min-height:520px)]:w-24 [@media(min-height:520px)]:h-20 rounded-2xl border border-palace-gold/35 bg-palace-dark/55 backdrop-blur-sm flex flex-col items-center justify-center text-center p-1.5 text-[9px] text-palace-ivory-muted/90 uppercase tracking-widest leading-tight touch-none"
         >
           <Eye className="w-3.5 h-3.5 text-palace-gold/80 mb-0.5" />
