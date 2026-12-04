@@ -9,20 +9,39 @@ import {
   RoyalFlowerUrn,
 } from './IslamicArches';
 import { RoyalFountain } from './Fountain';
-import { ArabianLantern, PathLanternPedestal } from './Lanterns';
+import { ArabianLantern, PathLanternPedestal, FloatingWishLanterns } from './Lanterns';
 import {
   RoyalThroneChairs,
   FloralStageBackdrop,
   RoundBanquetTable,
   RoyalKahwahStation,
 } from './MarriageHallDecor';
-import { BrideSquad, GroomSquad } from './WeddingFriends';
+import { DiningBrideFriends, DiningBrideFamily } from './WeddingFriends';
 import { RoyalWeddingCar, LuxuryEscortSUV, RoyalCruiserBike, ModernSportBike } from './Vehicles';
 import { GrandEntranceStairs } from './GrandEntranceStairs';
 import { WeddingPosterEasel } from './WeddingPosterEasel';
+import { RoyalCoupleStage } from './RoyalCoupleStage';
 import { STORY_CARDS } from '../../config/story';
 import { GALLERY_PHOTOS, MEMORY_TOKENS } from '../../config/gallery';
-import { getMarbleTexture, getEmeraldZellijTexture, getWaterNormalTexture } from './ProceduralTextures';
+import {
+  getMarbleTexture,
+  getMarbleNormalTexture,
+  getMarbleRoughnessTexture,
+  getEmeraldZellijTexture,
+  getWaterNormalTexture,
+  getLawnGrassTexture,
+  getLawnGrassNormalTexture,
+  getPavedCobblestoneTexture,
+  getPavedCobblestoneNormalTexture,
+  getRoyalCarpetTexture,
+  getRoyalCarpetNormalTexture,
+} from './ProceduralTextures';
+import { livePlayerPosition } from '../characters/PlayerCharacter';
+import { TimeOfDay, WishLanternItem, ActiveClue } from '../../types';
+import { BRIDE_SIDE_PEOPLE, BrideSideGroup, EMPTY_GUEST_CHAIRS, EmptyGuestChair } from '../../config/brideSidePeople';
+import { DirectionHandboard } from './DirectionHandboard';
+import { MemoryGalleryBoard } from './MemoryGalleryBoard';
+import { GalleryPhoto } from '../../types';
 
 export interface InteractiveTarget {
   id: string;
@@ -31,18 +50,22 @@ export interface InteractiveTarget {
     | 'gallery'
     | 'token'
     | 'nikah_info'
-    | 'rsvp'
     | 'portal'
     | 'stage_photo'
     | 'dua_blessing'
-    | 'banquet_menu'
     | 'petal_shower'
     | 'kahwah'
-    | 'friend_bride'
-    | 'friend_groom'
+    | 'friend_bride_dining'
+    | 'family_bride_dining'
     | 'car_wedding'
     | 'bike_groom'
-    | 'wedding_poster';
+    | 'wedding_poster'
+    | 'royal_couple_wishes'
+    | 'couple_trivia'
+    | 'stage_fireworks'
+    | 'joota_shoes'
+    | 'handboard'
+    | 'empty_chair';
   title: string;
   actionText: string;
   position: [number, number, number];
@@ -54,6 +77,17 @@ interface PalaceWorldProps {
   onNearbyTargetChange: (target: InteractiveTarget | null) => void;
   collectedTokens: string[];
   readStories: string[];
+  timeOfDay?: TimeOfDay;
+  wishLanterns?: WishLanternItem[];
+  jootaFound?: boolean;
+  reducedMotion?: boolean;
+  isCoupleAudienceUnlocked?: boolean;
+  completedGamesCount?: number;
+  activeClue?: ActiveClue | null;
+  onSelectBrideSidePerson?: (memberId: string, group: BrideSideGroup) => void;
+  onSelectHandboard?: () => void;
+  onSitInChair?: (chair: EmptyGuestChair) => void;
+  onSelectGalleryPhoto?: (photo: GalleryPhoto) => void;
 }
 
 export const PalaceWorld: React.FC<PalaceWorldProps> = ({
@@ -61,10 +95,29 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
   onNearbyTargetChange,
   collectedTokens,
   readStories,
+  timeOfDay = 'morning',
+  wishLanterns = [],
+  jootaFound = false,
+  reducedMotion = false,
+  isCoupleAudienceUnlocked = false,
+  completedGamesCount = 0,
+  activeClue,
+  onSelectBrideSidePerson,
+  onSelectHandboard,
+  onSitInChair,
+  onSelectGalleryPhoto,
 }) => {
   const marbleTexture = useMemo(() => getMarbleTexture(), []);
+  const marbleNormal = useMemo(() => getMarbleNormalTexture(), []);
+  const marbleRoughness = useMemo(() => getMarbleRoughnessTexture(), []);
   const zellijTexture = useMemo(() => getEmeraldZellijTexture(), []);
   const waterNormal = useMemo(() => getWaterNormalTexture(), []);
+  const grassTexture = useMemo(() => getLawnGrassTexture(), []);
+  const grassNormal = useMemo(() => getLawnGrassNormalTexture(), []);
+  const cobblestoneTexture = useMemo(() => getPavedCobblestoneTexture(), []);
+  const cobblestoneNormal = useMemo(() => getPavedCobblestoneNormalTexture(), []);
+  const carpetTexture = useMemo(() => getRoyalCarpetTexture(), []);
+  const carpetNormal = useMemo(() => getRoyalCarpetNormalTexture(), []);
 
   // Falling rose petal simulation
   const petalParticlesRef = useRef<THREE.Points>(null);
@@ -127,24 +180,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       position: [-4.5, 1.0, 38.5],
     });
 
-    // Bride's Squad Gang on Left Flank of Entrance Gate
-    list.push({
-      id: 'target-bride-friend',
-      type: 'friend_bride',
-      title: "Bride's Squad Gang (Zainab, Aisha, Fatima, Maryam, Sana)",
-      actionText: "Chat with Bride's Squad (The Girl Gang)",
-      position: [-4.0, 1.2, 33.2],
-    });
-
-    // Groom's Squad Gang on Right Flank of Entrance Gate
-    list.push({
-      id: 'target-groom-friend',
-      type: 'friend_groom',
-      title: "Groom's Squad Gang (Farhan, Tariq, Bilal, Omar, Zayd)",
-      actionText: "Join Groom's Squad (The Boys Gang)",
-      position: [4.0, 1.2, 33.2],
-    });
-
     // =========================================================================
     // STORIES IN MORNING GARDEN
     // =========================================================================
@@ -198,11 +233,41 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
     });
 
     list.push({
+      id: 'target-royal-couple',
+      type: 'royal_couple_wishes',
+      title: isCoupleAudienceUnlocked
+        ? 'The Royal Couple — Bride & Groom'
+        : 'The Royal Couple (Audience Locked)',
+      actionText: isCoupleAudienceUnlocked
+        ? 'Congratulate & Wish the Couple (Mubarak!)'
+        : `🔒 Complete Wedding Games to Greet Couple (${completedGamesCount}/5)`,
+      position: [0, 1.2, -29.2],
+    });
+
+    // Fun Couple Trivia & Shoe Game Podium on Stage
+    list.push({
+      id: 'target-couple-trivia',
+      type: 'couple_trivia',
+      title: 'The Royal Couple Quiz & Shoe Game',
+      actionText: 'Play Couple Quiz & Shoe Game (Who is More Likely To...)',
+      position: [2.6, 1.2, -28.2],
+    });
+
+    // Stage Cold-Pyro Fireworks Cannon on Stage
+    list.push({
+      id: 'target-stage-fireworks',
+      type: 'stage_fireworks',
+      title: 'Stage Cold-Pyro Fireworks Cannon',
+      actionText: 'Launch Royal Fireworks Spectacular (Mubarak!)',
+      position: [-2.6, 1.2, -28.2],
+    });
+
+    list.push({
       id: 'target-stage-photo',
       type: 'stage_photo',
       title: 'Royal Stage Keepsake Photo',
       actionText: 'Ascend Stage & Take Keepsake Portrait',
-      position: [0, 1.2, -28.5],
+      position: [0, 1.2, -28.2],
     });
 
     list.push({
@@ -232,51 +297,90 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
     // =========================================================================
     // RECEPTION & BANQUET DINING
     // =========================================================================
-    list.push({
-      id: 'target-menu',
-      type: 'banquet_menu',
-      title: 'Royal Wedding Dining Feast',
-      actionText: 'Inspect Royal Banquet Menu',
-      position: [0, 1.2, 21],
-    });
+    // Bride's Friends & Family Seated at Banquet Tables
+    for (const person of BRIDE_SIDE_PEOPLE) {
+      const isFriend = person.group === 'bride_friends';
+      list.push({
+        id: isFriend ? `target-dining-bride-${person.id}` : `target-dining-family-${person.id}`,
+        type: isFriend ? 'friend_bride_dining' : 'family_bride_dining',
+        title: person.name,
+        actionText: `Talk with ${person.name}`,
+        position: [person.charPos[0], 1.2, person.charPos[2]],
+        data: { friendId: person.id },
+      });
+    }
 
     list.push({
       id: 'target-kahwah',
       type: 'kahwah',
       title: 'Royal Saffron Kahwah & Dates Cart',
       actionText: 'Savor Saffron Kahwah & Medjool Dates',
-      position: [-7.5, 1.2, 21],
+      position: [-10.8, 1.2, 23.5],
     });
 
+    // Empty Guest Chairs at South-West Table (-6.5, 27) — Sit & Become a Member to Share
+    for (const chair of EMPTY_GUEST_CHAIRS) {
+      list.push({
+        id: `target-${chair.id}`,
+        type: 'empty_chair',
+        title: chair.label,
+        actionText: 'Sit in Chair & Share Your Wish',
+        position: [chair.seatPos[0], 1.0, chair.seatPos[2]],
+        data: chair,
+      });
+    }
+
+    // Directional Handboards Showing Where to Go
+    const handboards: Array<{ id: string; title: string; pos: [number, number, number] }> = [
+      { id: 'target-handboard-forecourt', title: 'Arrival Wayfinder Handboard', pos: [3.8, 1.2, 41.8] },
+      { id: 'target-handboard-courtyard', title: 'Courtyard Crossroads Handboard', pos: [3.2, 1.2, 8.2] },
+      { id: 'target-handboard-pavilion', title: 'Banquet Pavilion Handboard', pos: [3.6, 1.2, 16.5] },
+    ];
+    for (const hb of handboards) {
+      list.push({
+        id: hb.id,
+        type: 'handboard',
+        title: hb.title,
+        actionText: 'Read Wayfinder Handboard (Where to Go)',
+        position: hb.pos,
+      });
+    }
+
+    // Joota Chupai Hidden Wedding Shoes Treasure in Moonlight Garden NW Palm Corner
     list.push({
-      id: 'kiosk-rsvp',
-      type: 'rsvp',
-      title: 'Royal RSVP Desk',
-      actionText: 'Open RSVP Form',
-      position: [0, 1.2, 26],
+      id: 'target-joota-shoes',
+      type: 'joota_shoes',
+      title: jootaFound ? 'Claimed Joota Chupai Cushion' : 'Hidden Golden Jootis (Joota Chupai!)',
+      actionText: jootaFound
+        ? 'Revisit Joota Chupai Treasure Cushion'
+        : "Uncover the Groom's Hidden Golden Jootis!",
+      position: [-31.5, 1.0, -13.5],
     });
 
     return list;
-  }, [collectedTokens]);
+  }, [collectedTokens, jootaFound, isCoupleAudienceUnlocked, completedGamesCount]);
 
   const nearestTargetRef = useRef<InteractiveTarget | null>(null);
 
   useFrame(() => {
     let closest: InteractiveTarget | null = null;
-    let minDist = 3.4;
+    const maxDistSq = 3.4 * 3.4;
+    let bestDistSq = maxDistSq;
 
-    const px = playerPosition[0];
-    const py = playerPosition[1];
-    const pz = playerPosition[2];
+    // Use live 60fps frame-synced player position (zero React latency)
+    const px = livePlayerPosition.x;
+    const py = livePlayerPosition.y;
+    const pz = livePlayerPosition.z;
 
-    for (const target of interactiveTargets) {
+    for (let i = 0; i < interactiveTargets.length; i++) {
+      const target = interactiveTargets[i];
       const dx = px - target.position[0];
       const dy = py - target.position[1];
       const dz = pz - target.position[2];
-      const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      const distSq = dx * dx + dy * dy + dz * dz;
 
-      if (dist < minDist) {
-        minDist = dist;
+      if (distSq < bestDistSq) {
+        bestDistSq = distSq;
         closest = target;
       }
     }
@@ -348,7 +452,13 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       {/* Paved Luxury Driveway Ground (Granite / Dark Paver Road) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 42.5]} receiveShadow>
         <planeGeometry args={[74, 21]} />
-        <meshStandardMaterial color="#222529" roughness={0.88} metalness={0.12} />
+        <meshStandardMaterial
+          map={cobblestoneTexture}
+          normalMap={cobblestoneNormal}
+          normalScale={new THREE.Vector2(0.85, 0.85)}
+          roughness={0.78}
+          metalness={0.12}
+        />
       </mesh>
 
       {/* Driveway Curbs & Gold Trim */}
@@ -438,19 +548,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
         </mesh>
       </group>
 
-      {/* =========================================================================
-          BRIDE & GROOM FRIENDS GANG (Lively Squads Welcoming on Gate Flanks)
-      ========================================================================== */}
-      {/* Left Flank: Bride's Squad Gang (Zainab, Aisha, Fatima, Maryam, Sana) */}
-      <BrideSquad
-        isNearby={nearestTargetRef.current?.id === 'target-bride-friend'}
-      />
-
-      {/* Right Flank: Groom's Squad Gang (Farhan, Tariq, Bilal, Omar, Zayd) */}
-      <GroomSquad
-        isNearby={nearestTargetRef.current?.id === 'target-groom-friend'}
-      />
-
       {/* Entrance Welcoming Flower Urns outside gate */}
       <RoyalFlowerUrn position={[-4.5, 0, 34.5]} />
       <RoyalFlowerUrn position={[4.5, 0, 34.5]} />
@@ -460,7 +557,14 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       ========================================================================== */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
         <planeGeometry args={[76, 76]} />
-        <meshStandardMaterial map={marbleTexture} roughness={0.22} metalness={0.06} />
+        <meshStandardMaterial
+          map={marbleTexture}
+          normalMap={marbleNormal}
+          normalScale={new THREE.Vector2(0.38, 0.38)}
+          roughnessMap={marbleRoughness}
+          roughness={0.16}
+          metalness={0.06}
+        />
       </mesh>
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]} receiveShadow>
@@ -492,8 +596,8 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
 
       {[-10, -5, 5, 10].map((x, i) => (
         <React.Fragment key={`lantern-path-${i}`}>
-          <PathLanternPedestal position={[x, 0, -6]} />
-          <PathLanternPedestal position={[x, 0, 6]} />
+          <PathLanternPedestal position={[x, 0, -6]} timeOfDay={timeOfDay} />
+          <PathLanternPedestal position={[x, 0, 6]} timeOfDay={timeOfDay} />
         </React.Fragment>
       ))}
 
@@ -504,16 +608,22 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-25, 0.02, 0]} receiveShadow>
         <planeGeometry args={[22, 28]} />
-        <meshStandardMaterial color="#1a7c64" roughness={0.7} />
+        <meshStandardMaterial
+          map={grassTexture}
+          normalMap={grassNormal}
+          normalScale={new THREE.Vector2(0.65, 0.65)}
+          roughness={0.82}
+        />
       </mesh>
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-25, 0.05, 0]}>
         <planeGeometry args={[6, 20]} />
         <meshStandardMaterial
-          color="#16baa3"
+          color="#14a38f"
           normalMap={waterNormal}
-          roughness={0.06}
-          metalness={0.4}
+          normalScale={new THREE.Vector2(0.45, 0.45)}
+          roughness={0.05}
+          metalness={0.45}
           transparent
           opacity={0.88}
         />
@@ -569,12 +679,14 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
                 emissiveIntensity={isNearby ? 1.5 : 0.9}
               />
             </mesh>
-            <pointLight
-              position={[0, 1.5, 0]}
-              distance={4}
-              intensity={isNearby ? 1.5 : 0.8}
-              color="#ffd768"
-            />
+            {isNearby && (
+              <pointLight
+                position={[0, 1.5, 0]}
+                distance={3.5}
+                intensity={1.6}
+                color="#ffd768"
+              />
+            )}
           </group>
         );
       })}
@@ -600,31 +712,12 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       {GALLERY_PHOTOS.map((photo) => {
         const isNearby = nearestTargetRef.current?.id === photo.id;
         return (
-          <group key={photo.id} position={photo.position} rotation={photo.rotation}>
-            <mesh position={[0, 0, 0]} castShadow>
-              <boxGeometry args={[3.2, 2.2, 0.15]} />
-              <meshStandardMaterial
-                color={isNearby ? '#fff7cc' : '#ffd055'}
-                metalness={0.92}
-                roughness={0.16}
-              />
-            </mesh>
-            <mesh position={[0, 0, 0.08]}>
-              <planeGeometry args={[2.9, 1.9]} />
-              <meshStandardMaterial
-                color="#0e5f4f"
-                emissive="#094539"
-                emissiveIntensity={isNearby ? 0.6 : 0.25}
-                roughness={0.35}
-              />
-            </mesh>
-            <pointLight
-              position={[0, 1.3, 0.4]}
-              distance={4}
-              intensity={isNearby ? 1.6 : 0.8}
-              color="#ffd768"
-            />
-          </group>
+          <MemoryGalleryBoard
+            key={photo.id}
+            photo={photo}
+            isNearby={isNearby}
+            onSelect={onSelectGalleryPhoto}
+          />
         );
       })}
 
@@ -648,7 +741,14 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -26]} receiveShadow>
         <planeGeometry args={[26, 24]} />
-        <meshStandardMaterial map={marbleTexture} roughness={0.18} metalness={0.1} />
+        <meshStandardMaterial
+          map={marbleTexture}
+          normalMap={marbleNormal}
+          normalScale={new THREE.Vector2(0.4, 0.4)}
+          roughnessMap={marbleRoughness}
+          roughness={0.16}
+          metalness={0.08}
+        />
       </mesh>
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, -22]} receiveShadow>
@@ -699,7 +799,12 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
             {/* Red Carpet Tread */}
             <mesh position={[0, stepH + 0.005, stepZ]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
               <planeGeometry args={[4.4, 0.38]} />
-              <meshStandardMaterial color="#8b1420" roughness={0.7} />
+              <meshStandardMaterial
+                map={carpetTexture}
+                normalMap={carpetNormal}
+                normalScale={new THREE.Vector2(0.5, 0.5)}
+                roughness={0.65}
+              />
             </mesh>
             {/* Red Carpet Gold Bullion Edging */}
             <mesh position={[-2.2, stepH + 0.01, stepZ]}>
@@ -717,12 +822,92 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       {/* Decorative Stage Step Moroccan Lanterns */}
       {[-3.0, -1.8, 1.8, 3.0].map((lx, li) => (
         <group key={`step-lantern-${li}`} position={[lx, 0.85, -26.5]}>
-          <ArabianLantern position={[0, 0, 0]} scale={0.6} lightIntensity={0.6} />
+          <ArabianLantern position={[0, 0, 0]} scale={0.6} lightIntensity={0.6} timeOfDay={timeOfDay} />
         </group>
       ))}
 
       <FloralStageBackdrop position={[0, 0.8, -33.8]} />
       <RoyalThroneChairs position={[0, 0.8, -30.5]} />
+
+      {/* Royal Bride & Groom seated majestically on the Stage Thrones */}
+      <RoyalCoupleStage
+        position={[0, 0.8, -30.5]}
+        isNearby={nearestTargetRef.current?.id === 'target-royal-couple'}
+        isUnlocked={isCoupleAudienceUnlocked}
+      />
+
+      {/* =========================================================================
+          STAGE FUN INTERACTIVE PROPS (FIREWORKS CANNON & COUPLE TRIVIA)
+      ========================================================================== */}
+      {/* 1. Stage Cold-Pyro Fireworks Cannon Launcher (x = -2.6) */}
+      <group position={[-2.6, 0.8, -28.2]}>
+        {/* Floor Ring */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+          <ringGeometry args={[0.5, 0.65, 20]} />
+          <meshStandardMaterial
+            color={nearestTargetRef.current?.id === 'target-stage-fireworks' ? '#fff7cc' : '#ffd055'}
+            metalness={0.92}
+            roughness={0.2}
+            emissive="#ffd055"
+            emissiveIntensity={nearestTargetRef.current?.id === 'target-stage-fireworks' ? 0.9 : 0.3}
+          />
+        </mesh>
+        {/* Brass Pedestal */}
+        <mesh position={[0, 0.32, 0]} castShadow>
+          <cylinderGeometry args={[0.22, 0.28, 0.64, 12]} />
+          <meshStandardMaterial color="#ffd055" metalness={0.94} roughness={0.18} />
+        </mesh>
+        {/* Cannon Fluted Nozzle */}
+        <mesh position={[0, 0.68, 0]} castShadow>
+          <cylinderGeometry args={[0.16, 0.22, 0.22, 12]} />
+          <meshStandardMaterial color="#dfb15b" metalness={0.96} roughness={0.15} />
+        </mesh>
+        {/* Glowing Cold-Pyro Core */}
+        <mesh position={[0, 0.8, 0]}>
+          <sphereGeometry args={[0.07, 8, 8]} />
+          <meshStandardMaterial color="#fffbe6" emissive="#ffd055" emissiveIntensity={1.8} />
+        </mesh>
+      </group>
+
+      {/* 2. Stage Couple Trivia & Shoe Game Podium (x = 2.6) */}
+      <group position={[2.6, 0.8, -28.2]}>
+        {/* Floor Ring */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+          <ringGeometry args={[0.5, 0.65, 20]} />
+          <meshStandardMaterial
+            color={nearestTargetRef.current?.id === 'target-couple-trivia' ? '#fff7cc' : '#ffd055'}
+            metalness={0.92}
+            roughness={0.2}
+            emissive="#ffd055"
+            emissiveIntensity={nearestTargetRef.current?.id === 'target-couple-trivia' ? 0.9 : 0.3}
+          />
+        </mesh>
+        {/* Ivory & Gold Pedestal */}
+        <mesh position={[0, 0.35, 0]} castShadow>
+          <cylinderGeometry args={[0.26, 0.32, 0.7, 12]} />
+          <meshStandardMaterial map={marbleTexture} roughness={0.3} />
+        </mesh>
+        {/* Gold Rim Platter */}
+        <mesh position={[0, 0.72, 0]}>
+          <cylinderGeometry args={[0.34, 0.34, 0.06, 16]} />
+          <meshStandardMaterial color="#ffd055" metalness={0.94} />
+        </mesh>
+        {/* Velvet Cushion */}
+        <mesh position={[0, 0.77, 0]}>
+          <boxGeometry args={[0.42, 0.06, 0.42]} />
+          <meshStandardMaterial color="#0c5a4a" roughness={0.5} />
+        </mesh>
+        {/* Groom's Mini Gold Mojari */}
+        <mesh position={[-0.1, 0.82, 0]} rotation={[0, 0.2, 0]}>
+          <boxGeometry args={[0.08, 0.04, 0.16]} />
+          <meshStandardMaterial color="#ffd055" metalness={0.95} />
+        </mesh>
+        {/* Bride's Mini Crimson Shoe */}
+        <mesh position={[0.1, 0.82, 0]} rotation={[0, -0.2, 0]}>
+          <boxGeometry args={[0.08, 0.04, 0.16]} />
+          <meshStandardMaterial color="#8b1020" roughness={0.4} />
+        </mesh>
+      </group>
 
       <group position={[0, 0.85, -28.5]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
@@ -737,14 +922,14 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
             roughness={0.15}
           />
         </mesh>
-        <pointLight
-          position={[0, 1.2, 0]}
-          distance={4}
-          intensity={
-            nearestTargetRef.current?.id === 'target-stage-photo' ? 2.0 : 0.8
-          }
-          color="#ffd768"
-        />
+        {nearestTargetRef.current?.id === 'target-stage-photo' && (
+          <pointLight
+            position={[0, 1.2, 0]}
+            distance={4}
+            intensity={2.0}
+            color="#ffd768"
+          />
+        )}
       </group>
 
       <group position={[-3.8, 0, -25]}>
@@ -817,7 +1002,14 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       ========================================================================== */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 24]} receiveShadow>
         <planeGeometry args={[26, 16]} />
-        <meshStandardMaterial map={marbleTexture} roughness={0.2} metalness={0.08} />
+        <meshStandardMaterial
+          map={marbleTexture}
+          normalMap={marbleNormal}
+          normalScale={new THREE.Vector2(0.4, 0.4)}
+          roughnessMap={marbleRoughness}
+          roughness={0.18}
+          metalness={0.08}
+        />
       </mesh>
 
       <RoundBanquetTable position={[-6.5, 0, 20]} />
@@ -825,73 +1017,201 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       <RoundBanquetTable position={[-6.5, 0, 27]} />
       <RoundBanquetTable position={[6.5, 0, 27]} />
 
-      <RoyalKahwahStation position={[-7.5, 0, 21]} />
+      {/* Bride's Friends seated around Banquet Table (-6.5, 20) */}
+      <DiningBrideFriends
+        isNearby={Boolean(nearestTargetRef.current?.id?.startsWith('target-dining-bride-'))}
+        activeMemberId={nearestTargetRef.current?.data?.friendId}
+        onSelectMember={onSelectBrideSidePerson}
+      />
 
-      <group position={[0, 0, 21]}>
-        <mesh position={[0, 0.55, 0]} castShadow>
-          <cylinderGeometry args={[0.42, 0.52, 1.1, 12]} />
-          <meshStandardMaterial map={marbleTexture} roughness={0.25} />
-        </mesh>
-        <mesh position={[0, 1.15, 0]}>
-          <cylinderGeometry args={[0.5, 0.5, 0.08, 12]} />
-          <meshStandardMaterial
-            color={
-              nearestTargetRef.current?.id === 'target-menu'
-                ? '#fff7cc'
-                : '#ffd055'
-            }
-            metalness={0.92}
-          />
-        </mesh>
-        <mesh position={[0, 1.3, 0]} rotation={[0.35, 0, 0]} castShadow>
-          <boxGeometry args={[0.48, 0.06, 0.38]} />
-          <meshStandardMaterial color="#0e5f4f" roughness={0.3} />
-        </mesh>
-        <pointLight
-          position={[0, 1.6, 0]}
-          distance={4.5}
-          intensity={
-            nearestTargetRef.current?.id === 'target-menu' ? 2.0 : 0.9
-          }
-          color="#ffd266"
-        />
-      </group>
+      {/* Bride's Family seated around Banquet Tables (6.5, 20 & 6.5, 27) */}
+      <DiningBrideFamily
+        isNearby={Boolean(nearestTargetRef.current?.id?.startsWith('target-dining-family-'))}
+        activeMemberId={nearestTargetRef.current?.data?.friendId}
+        onSelectMember={onSelectBrideSidePerson}
+      />
 
-      <group position={[0, 0, 26]}>
-        <mesh position={[0, 0.6, 0]} castShadow>
-          <cylinderGeometry args={[0.5, 0.65, 1.2, 12]} />
-          <meshStandardMaterial map={marbleTexture} roughness={0.25} />
-        </mesh>
-        <mesh position={[0, 1.25, 0]}>
-          <cylinderGeometry args={[0.6, 0.6, 0.1, 12]} />
-          <meshStandardMaterial
-            color={
-              nearestTargetRef.current?.id === 'kiosk-rsvp'
-                ? '#fff7cc'
-                : '#ffd055'
-            }
-            metalness={0.92}
-            roughness={0.16}
-          />
-        </mesh>
-        <mesh position={[0, 1.45, 0]} rotation={[0.3, 0, 0]} castShadow>
-          <boxGeometry args={[0.55, 0.08, 0.4]} />
-          <meshStandardMaterial color="#0e5f4f" roughness={0.3} metalness={0.2} />
-        </mesh>
-        <mesh position={[0.22, 1.6, 0]} rotation={[-0.4, 0, -0.2]}>
-          <cylinderGeometry args={[0.015, 0.03, 0.35, 6]} />
-          <meshStandardMaterial color="#ffd055" metalness={0.92} />
-        </mesh>
-        <pointLight
-          position={[0, 1.8, 0]}
-          distance={5}
-          intensity={nearestTargetRef.current?.id === 'kiosk-rsvp' ? 1.8 : 0.9}
-          color="#ffd266"
-        />
-      </group>
+      <RoyalKahwahStation position={[-10.8, 0, 23.5]} />
+
+      {/* Empty Guest Chairs Highlight Rings (South-West Banquet Table -6.5, 27) */}
+      {EMPTY_GUEST_CHAIRS.map((chair) => {
+        const isChairNearby = nearestTargetRef.current?.id === `target-${chair.id}`;
+        return (
+          <group
+            key={chair.id}
+            position={chair.seatPos}
+            onClick={(e) => {
+              if (e.delta > 5 || !onSitInChair) return;
+              e.stopPropagation();
+              onSitInChair(chair);
+            }}
+            onPointerOver={(e) => {
+              if (!onSitInChair) return;
+              e.stopPropagation();
+              document.body.style.cursor = 'pointer';
+            }}
+            onPointerOut={() => {
+              document.body.style.cursor = 'auto';
+            }}
+          >
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
+              <ringGeometry args={[0.36, 0.48, 20]} />
+              <meshStandardMaterial
+                color={isChairNearby ? '#fff7cc' : '#34d399'}
+                emissive={isChairNearby ? '#ffd055' : '#10b981'}
+                emissiveIntensity={isChairNearby ? 1.1 : 0.45}
+                metalness={0.8}
+              />
+            </mesh>
+            {/* Invisible tap hitbox covering the empty chair for easy tapping */}
+            <mesh position={[0, 0.65, 0]} visible={false}>
+              <cylinderGeometry args={[0.45, 0.45, 1.2, 8]} />
+              <meshBasicMaterial transparent opacity={0} />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* 3D Carved Directional Handboards Showing Where to Go */}
+      <DirectionHandboard
+        position={[3.8, 0, 41.8]}
+        isNearby={nearestTargetRef.current?.id === 'target-handboard-forecourt'}
+        onSelect={onSelectHandboard}
+        arrows={[
+          { label: 'Palace Gate & Hall', direction: 'forward', yOffset: 2.15 },
+          { label: 'Welcome Poster', direction: 'left', yOffset: 1.7 },
+        ]}
+      />
+
+      <DirectionHandboard
+        position={[3.2, 0, 8.2]}
+        isNearby={nearestTargetRef.current?.id === 'target-handboard-courtyard'}
+        onSelect={onSelectHandboard}
+        arrows={[
+          { label: 'Nikah Stage & Dua', direction: 'forward', yOffset: 2.25 },
+          { label: 'Moonlight Garden', direction: 'left', yOffset: 1.82 },
+          { label: 'Memory Gallery', direction: 'right', yOffset: 1.4 },
+          { label: 'Friends & Family', direction: 'back', yOffset: 0.98 },
+        ]}
+      />
+
+      <DirectionHandboard
+        position={[3.6, 0, 16.5]}
+        isNearby={nearestTargetRef.current?.id === 'target-handboard-pavilion'}
+        onSelect={onSelectHandboard}
+        arrows={[
+          { label: 'Friends & Share Seat', direction: 'left', yOffset: 2.15 },
+          { label: "Bride's Family", direction: 'right', yOffset: 1.72 },
+          { label: 'Nikah Stage', direction: 'forward', yOffset: 1.3 },
+        ]}
+      />
+
+      {/* =========================================================================
+          6. JOOTA CHUPAI HIDDEN SHOES IN MOONLIGHT GARDEN & FLOATING WISH LANTERNS
+      ========================================================================== */}
+      <HiddenJootiShoes
+        position={[-31.5, 0, -13.5]}
+        isNearby={nearestTargetRef.current?.id === 'target-joota-shoes'}
+        claimed={jootaFound}
+      />
+
+      <FloatingWishLanterns
+        wishLanterns={wishLanterns}
+        timeOfDay={timeOfDay}
+        reducedMotion={reducedMotion}
+      />
+
+      {/* 3D Waypoint Pillar & Glowing Beacon for Active Objective */}
+      <ObjectiveWaypointBeacon activeClue={activeClue} />
     </group>
   );
 };
+
+
+
+const HiddenJootiShoes: React.FC<{
+  position: [number, number, number];
+  isNearby: boolean;
+  claimed: boolean;
+}> = ({ position, isNearby, claimed }) => {
+  const haloRef = useRef<THREE.Group>(null);
+
+  useFrame((state) => {
+    if (haloRef.current) {
+      const t = state.clock.getElapsedTime();
+      haloRef.current.rotation.y = t * 1.4;
+      haloRef.current.position.y = 0.85 + Math.sin(t * 2.5) * 0.08;
+    }
+  });
+
+  return (
+    <group position={position}>
+      {/* Velvet Gold-Bordered Floor Cushion */}
+      <mesh position={[0, 0.16, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.42, 0.48, 0.32, 14]} />
+        <meshStandardMaterial color="#0b5544" roughness={0.55} />
+      </mesh>
+      <mesh position={[0, 0.33, 0]}>
+        <torusGeometry args={[0.41, 0.025, 8, 24]} />
+        <meshStandardMaterial color="#ffd055" metalness={0.92} roughness={0.18} />
+      </mesh>
+
+      {/* Royal Embroidered Golden Jooti Pair (hidden here until found/claimed) */}
+      {!claimed && (
+        <group position={[0, 0.36, 0]}>
+          {/* Left Jooti Slipper */}
+          <group position={[-0.12, 0, 0]} rotation={[0, 0.25, 0]}>
+            <mesh position={[0, 0, 0]} castShadow>
+              <boxGeometry args={[0.11, 0.08, 0.26]} />
+              <meshStandardMaterial color="#ffd055" metalness={0.85} roughness={0.22} />
+            </mesh>
+            {/* Iconic Curled Royal Toe */}
+            <mesh position={[0, 0.055, 0.14]} rotation={[0.4, 0, 0]}>
+              <coneGeometry args={[0.045, 0.12, 8]} />
+              <meshStandardMaterial color="#fff2b3" metalness={0.95} roughness={0.15} />
+            </mesh>
+          </group>
+
+          {/* Right Jooti Slipper */}
+          <group position={[0.12, 0, 0.02]} rotation={[0, -0.25, 0]}>
+            <mesh position={[0, 0, 0]} castShadow>
+              <boxGeometry args={[0.11, 0.08, 0.26]} />
+              <meshStandardMaterial color="#ffd055" metalness={0.85} roughness={0.22} />
+            </mesh>
+            <mesh position={[0, 0.055, 0.14]} rotation={[0.4, 0, 0]}>
+              <coneGeometry args={[0.045, 0.12, 8]} />
+              <meshStandardMaterial color="#fff2b3" metalness={0.95} roughness={0.15} />
+            </mesh>
+          </group>
+        </group>
+      )}
+
+      {/* Subtle Floating Golden Beacon Ring */}
+      <group ref={haloRef} position={[0, 0.85, 0]}>
+        <mesh>
+          <torusGeometry args={[0.26, 0.022, 8, 20]} />
+          <meshStandardMaterial
+            color={claimed ? '#34d399' : '#ffd055'}
+            emissive={claimed ? '#10b981' : '#ffd055'}
+            emissiveIntensity={isNearby ? 1.4 : 0.75}
+            metalness={0.9}
+          />
+        </mesh>
+      </group>
+
+      {isNearby && (
+        <pointLight
+          position={[0, 1.1, 0]}
+          distance={4.0}
+          intensity={1.8}
+          color={claimed ? '#34d399' : '#ffd768'}
+        />
+      )}
+    </group>
+  );
+};
+
+
 
 // Sub-components
 const CollectibleToken: React.FC<{
@@ -910,28 +1230,43 @@ const CollectibleToken: React.FC<{
 
   return (
     <group ref={meshRef} position={position}>
-      <mesh rotation={[0, 0, 0]}>
-        <boxGeometry args={[0.45, 0.45, 0.08]} />
-        <meshStandardMaterial
-          color={isNearby ? '#fff7cc' : '#ffd055'}
-          metalness={0.95}
-          roughness={0.14}
-          emissive="#ffd055"
-          emissiveIntensity={isNearby ? 0.9 : 0.4}
-        />
-      </mesh>
-      <mesh rotation={[0, 0, Math.PI / 4]}>
-        <boxGeometry args={[0.45, 0.45, 0.08]} />
-        <meshStandardMaterial
-          color={isNearby ? '#fff7cc' : '#ffd055'}
-          metalness={0.95}
-          roughness={0.14}
-          emissive="#ffd055"
-          emissiveIntensity={isNearby ? 0.9 : 0.4}
-        />
-      </mesh>
+      {/* Circular Golden Cameo Filigree Frame */}
       <mesh>
-        <sphereGeometry args={[0.12, 12, 12]} />
+        <torusGeometry args={[0.3, 0.045, 10, 28]} />
+        <meshStandardMaterial
+          color={isNearby ? '#fff7cc' : '#ffd055'}
+          metalness={0.95}
+          roughness={0.14}
+          emissive="#ffd055"
+          emissiveIntensity={isNearby ? 0.9 : 0.4}
+        />
+      </mesh>
+      {/* Inner Gold Cameo Medallion Disc */}
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.25, 0.25, 0.05, 24]} />
+        <meshStandardMaterial
+          color={isNearby ? '#ffe999' : '#dfb15b'}
+          metalness={0.92}
+          roughness={0.18}
+          emissive="#ffd055"
+          emissiveIntensity={isNearby ? 0.65 : 0.25}
+        />
+      </mesh>
+      {/* Four Pearl Accent Beads Around Frame */}
+      {[
+        [0, 0.3, 0],
+        [0, -0.3, 0],
+        [0.3, 0, 0],
+        [-0.3, 0, 0],
+      ].map(([bx, by, bz], bi) => (
+        <mesh key={`pearl-${bi}`} position={[bx, by, bz]}>
+          <sphereGeometry args={[0.042, 8, 8]} />
+          <meshStandardMaterial color="#fffdf5" roughness={0.12} metalness={0.3} />
+        </mesh>
+      ))}
+      {/* Glowing Emerald Jewel Cabochon Centerpiece */}
+      <mesh>
+        <sphereGeometry args={[0.13, 14, 14]} />
         <meshStandardMaterial
           color="#1ecbb2"
           emissive="#23dfc3"
@@ -939,58 +1274,95 @@ const CollectibleToken: React.FC<{
           roughness={0.1}
         />
       </mesh>
-      <pointLight
-        distance={3.5}
-        intensity={isNearby ? 1.6 : 0.8}
-        color="#ffd768"
-      />
+      {isNearby && (
+        <pointLight
+          distance={3.5}
+          intensity={1.6}
+          color="#ffd768"
+        />
+      )}
     </group>
   );
 };
+
+
 
 const CypressTree: React.FC<{ position: [number, number, number] }> = ({ position }) => {
   return (
     <group position={position}>
-      <mesh position={[0, 0.5, 0]} castShadow>
-        <cylinderGeometry args={[0.15, 0.22, 1.0, 8]} />
-        <meshStandardMaterial color="#4a3522" roughness={0.8} />
+      {/* Trunk */}
+      <mesh position={[0, 0.6, 0]} castShadow>
+        <cylinderGeometry args={[0.16, 0.24, 1.2, 8]} />
+        <meshStandardMaterial color="#422f1f" roughness={0.85} />
       </mesh>
-      <mesh position={[0, 3.2, 0]} castShadow>
-        <coneGeometry args={[0.85, 5.5, 12]} />
-        <meshStandardMaterial color="#114a3a" roughness={0.65} />
+      {/* Tiered tapered evergreen foliage */}
+      <mesh position={[0, 4.2, 0]} castShadow>
+        <coneGeometry args={[0.65, 3.8, 12]} />
+        <meshStandardMaterial color="#0e3d2f" roughness={0.7} />
       </mesh>
-      <mesh position={[0, 2.5, 0]} castShadow>
-        <coneGeometry args={[0.95, 4.0, 12]} />
-        <meshStandardMaterial color="#145946" roughness={0.65} />
+      <mesh position={[0, 3.0, 0]} castShadow>
+        <coneGeometry args={[0.85, 3.6, 12]} />
+        <meshStandardMaterial color="#114a3a" roughness={0.72} />
+      </mesh>
+      <mesh position={[0, 1.8, 0]} castShadow>
+        <coneGeometry args={[0.95, 2.8, 12]} />
+        <meshStandardMaterial color="#145946" roughness={0.75} />
       </mesh>
     </group>
   );
 };
 
+
+
 const PalmTree: React.FC<{ position: [number, number, number] }> = ({ position }) => {
   return (
     <group position={position}>
-      <mesh position={[0, 3, 0]} rotation={[0.08, 0, 0.05]} castShadow>
-        <cylinderGeometry args={[0.22, 0.38, 6, 8]} />
-        <meshStandardMaterial color="#5c432d" roughness={0.75} />
+      {/* Organic Curved Trunk with segmented bark rings */}
+      <mesh position={[0, 3.1, 0]} rotation={[0.07, 0, 0.05]} castShadow>
+        <cylinderGeometry args={[0.22, 0.38, 6.2, 10]} />
+        <meshStandardMaterial color="#543d2b" roughness={0.8} />
       </mesh>
-      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
-        const angle = (i * Math.PI * 2) / 8;
+      {/* Trunk Ring Ridges */}
+      {[1.2, 2.0, 2.8, 3.6, 4.4, 5.2].map((ry, ri) => (
+        <mesh key={`ring-${ri}`} position={[0, ry, 0]}>
+          <torusGeometry args={[0.3 - ri * 0.015, 0.035, 6, 12]} />
+          <meshStandardMaterial color="#423021" roughness={0.85} />
+        </mesh>
+      ))}
+
+      {/* Ripe Golden Date / Coconut Cluster */}
+      {[0, 1.2, 2.4, 3.6, 4.8].map((ca, ci) => (
+        <mesh
+          key={`coco-${ci}`}
+          position={[Math.cos(ca) * 0.25, 5.85, Math.sin(ca) * 0.25]}
+        >
+          <sphereGeometry args={[0.13, 8, 8]} />
+          <meshStandardMaterial color="#8a5a2b" roughness={0.6} />
+        </mesh>
+      ))}
+
+      {/* Lush Cascading Palm Fronds (10 curving fronds) */}
+      {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => {
+        const angle = (i * Math.PI * 2) / 10;
+        const droop = i % 2 === 0 ? 0.68 : 0.82;
         return (
-          <mesh
-            key={`frond-${i}`}
-            position={[Math.cos(angle) * 1.3, 5.8, Math.sin(angle) * 1.3]}
-            rotation={[0.65, angle, 0]}
-            castShadow
+          <group
+            key={`frond-grp-${i}`}
+            position={[0, 6.0, 0]}
+            rotation={[0, angle, 0]}
           >
-            <boxGeometry args={[0.38, 0.04, 2.8]} />
-            <meshStandardMaterial color="#166e57" roughness={0.6} />
-          </mesh>
+            <mesh position={[0, -0.4, 1.4]} rotation={[droop, 0, 0]} castShadow>
+              <boxGeometry args={[0.42, 0.03, 2.9]} />
+              <meshStandardMaterial color={i % 2 === 0 ? '#18785e' : '#14634e'} roughness={0.55} />
+            </mesh>
+          </group>
         );
       })}
     </group>
   );
 };
+
+
 
 const Chandelier: React.FC<{ position: [number, number, number] }> = ({ position }) => {
   return (
@@ -1017,3 +1389,84 @@ const Chandelier: React.FC<{ position: [number, number, number] }> = ({ position
     </group>
   );
 };
+
+const ObjectiveWaypointBeacon: React.FC<{ activeClue?: ActiveClue | null }> = ({ activeClue }) => {
+  const ringRef = useRef<THREE.Mesh>(null);
+  const gemRef = useRef<THREE.Group>(null);
+  const beamRef = useRef<THREE.Mesh>(null);
+
+  useFrame((state) => {
+    const t = state.clock.getElapsedTime();
+    if (ringRef.current) {
+      const s = 1 + Math.sin(t * 3.5) * 0.16;
+      ringRef.current.scale.set(s, s, s);
+    }
+    if (gemRef.current && activeClue) {
+      gemRef.current.rotation.y = t * 1.8;
+      gemRef.current.position.y = 1.9 + Math.sin(t * 2.5) * 0.15;
+    }
+    if (beamRef.current) {
+      (beamRef.current.material as THREE.MeshBasicMaterial).opacity =
+        0.22 + Math.sin(t * 2) * 0.08;
+    }
+  });
+
+  if (!activeClue) return null;
+
+  return (
+    <group position={activeClue.coords}>
+      {/* Expanding / Pulsing Ground Wave Ring */}
+      <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
+        <ringGeometry args={[0.85, 1.2, 32]} />
+        <meshBasicMaterial
+          color="#ffd055"
+          transparent
+          opacity={0.7}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+
+      {/* Vertical Light Beacon Column */}
+      <mesh ref={beamRef} position={[0, 6.5, 0]}>
+        <cylinderGeometry args={[0.25, 0.8, 13, 16, 1, true]} />
+        <meshBasicMaterial
+          color="#ffe28a"
+          transparent
+          opacity={0.22}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+
+      {/* Floating 3D Golden Marker Jewel */}
+      <group ref={gemRef} position={[0, 1.9, 0]}>
+        <mesh>
+          <octahedronGeometry args={[0.32]} />
+          <meshStandardMaterial
+            color="#ffd055"
+            metalness={0.95}
+            roughness={0.12}
+            emissive="#ffd055"
+            emissiveIntensity={0.8}
+          />
+        </mesh>
+        <mesh position={[0, 0, 0]}>
+          <ringGeometry args={[0.42, 0.48, 16]} />
+          <meshBasicMaterial
+            color="#ffffff"
+            transparent
+            opacity={0.8}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      </group>
+
+      {/* Beacon Light Glow */}
+      <pointLight distance={9} intensity={2.2} color="#ffd266" />
+    </group>
+  );
+};
+
+
+

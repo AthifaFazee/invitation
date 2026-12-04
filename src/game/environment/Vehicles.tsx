@@ -135,16 +135,14 @@ export const RoyalWeddingCar: React.FC<VehicleProps> = ({
       <group position={[-0.82, 0.62, 2.44]}>
         <mesh>
           <boxGeometry args={[0.34, 0.2, 0.08]} />
-          <meshStandardMaterial color="#f8fcff" emissive="#e8f4ff" emissiveIntensity={0.65} />
+          <meshStandardMaterial color="#f8fcff" emissive="#e8f4ff" emissiveIntensity={0.85} />
         </mesh>
-        <pointLight color="#fff7e6" intensity={0.8} distance={6} />
       </group>
       <group position={[0.82, 0.62, 2.44]}>
         <mesh>
           <boxGeometry args={[0.34, 0.2, 0.08]} />
-          <meshStandardMaterial color="#f8fcff" emissive="#e8f4ff" emissiveIntensity={0.65} />
+          <meshStandardMaterial color="#f8fcff" emissive="#e8f4ff" emissiveIntensity={0.85} />
         </mesh>
-        <pointLight color="#fff7e6" intensity={0.8} distance={6} />
       </group>
 
       {/* Front Chrome Bumper */}
@@ -516,17 +514,16 @@ export const RoyalCruiserBike: React.FC<VehicleProps> = ({
               <sphereGeometry args={[0.12, 16, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
               <meshStandardMaterial color="#f8f8f8" metalness={0.96} roughness={0.1} />
             </mesh>
-            {/* Glass Lens & Warm Beam */}
+            {/* Glass Lens & Warm Beam with Rich Emissive Glow */}
             <mesh position={[0, 0, 0.08]} rotation={[Math.PI / 2, 0, 0]}>
               <circleGeometry args={[0.11, 20]} />
               <meshStandardMaterial
                 color="#fffbe8"
                 emissive="#fffae0"
-                emissiveIntensity={0.8}
+                emissiveIntensity={1.1}
                 roughness={0.1}
               />
             </mesh>
-            <pointLight color="#fff8e7" intensity={0.6} distance={4} />
           </group>
 
           {/* Chrome Handlebars with Rubber Grips & Levers */}

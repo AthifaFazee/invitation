@@ -1,0 +1,9 @@
+{
+  "short_name": "Kingdom of Nikah",
+  "name": "Kingdom of Nikah — Royal Wedding Adventure",
+  "start_url": ".",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "theme_color": "#031311",
+  "background_color": "#031311"
+}

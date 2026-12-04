@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { cameraLookDelta } from '../controls/useInputControls';
-import { livePlayerPosition } from '../characters/PlayerCharacter';
+import { livePlayerPosition, NavigationTarget } from '../characters/PlayerCharacter';
 
 // Expose active camera state for camera-relative character navigation
 export const activeCameraState = {
@@ -11,29 +11,49 @@ export const activeCameraState = {
 
 interface ThirdPersonCameraProps {
   targetPosition?: [number, number, number];
+  navigationTarget?: NavigationTarget | null;
   cinematicMode?: boolean;
 }
 
 /**
- * Pure 100% Player-Controlled Orbit Camera
- * Zero automated movement or distance jumping.
- * Controlled exclusively by mouse drag (desktop) or touch drag pad (mobile).
- * Frame-synced 1:1 with player position for zero stutter and zero glitch.
+ * Silky-Smooth Cinematic Third-Person Orbit Camera
+ * Features:
+ * - Ultra-responsive drag orbit with exponential inertia damping (zero abrupt stops)
+ * - Smooth exponential zoom dampening
+ * - Cushioned position following for a fluid, cinematic AAA game feel
+ * - Rock-solid level camera height (zero vertical bobbing or glitching)
  */
 export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
+  navigationTarget,
   cinematicMode = false,
 }) => {
   const { camera, gl } = useThree();
 
-  // Spherical orbit parameters (controlled entirely by player drag)
-  // Azimuth = 0 places camera behind player looking North towards the gate
-  const azimuth = useRef(0);
-  const elevation = useRef(0.35); // Stable ~20° look-down angle
-  const distance = useRef(5.5); // Comfortable, fixed framing distance
-  const smoothTargetY = useRef(1.45); // Stable vertical level — zero up/down bobbing or jumping
+  // Target orbit parameters (where the player wants to look)
+  const targetAzimuth = useRef(0);
+  const targetElevation = useRef(0.35); // ~20° look-down angle
+  const targetDistance = useRef(5.5);
+
+  // Current interpolated values for silky-smooth motion
+  const currentAzimuth = useRef(0);
+  const currentElevation = useRef(0.35);
+  const currentDistance = useRef(5.5);
+
+  // Smoothly cushioned camera focus point (follows player with gentle fluid damping)
+  const smoothCamTarget = useRef(new THREE.Vector3(0, 1.45, 42.5));
 
   const isPointerDown = useRef(false);
   const lastPointerPos = useRef({ x: 0, y: 0 });
+
+  // Orient camera smoothly toward tapped character when navigating
+  useEffect(() => {
+    if (!navigationTarget) return;
+    const dx = navigationTarget.position[0] - navigationTarget.lookAt[0];
+    const dz = navigationTarget.position[2] - navigationTarget.lookAt[2];
+    if (Math.abs(dx) > 0.001 || Math.abs(dz) > 0.001) {
+      targetAzimuth.current = Math.atan2(dx, dz);
+    }
+  }, [navigationTarget]);
 
   useEffect(() => {
     const domElement = gl.domElement;
@@ -51,12 +71,13 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
       const dy = e.clientY - lastPointerPos.current.y;
       lastPointerPos.current = { x: e.clientX, y: e.clientY };
 
-      const sensitivity = 0.005;
-      azimuth.current -= dx * sensitivity;
-      elevation.current += dy * sensitivity;
-
-      // Clamp vertical pitch to prevent flipping
-      elevation.current = THREE.MathUtils.clamp(elevation.current, 0.08, 0.75);
+      const sensitivity = 0.0045;
+      targetAzimuth.current -= dx * sensitivity;
+      targetElevation.current = THREE.MathUtils.clamp(
+        targetElevation.current + dy * sensitivity,
+        0.08,
+        0.75
+      );
     };
 
     const handlePointerUp = () => {
@@ -64,8 +85,11 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
     };
 
     const handleWheel = (e: WheelEvent) => {
-      distance.current += e.deltaY * 0.003;
-      distance.current = THREE.MathUtils.clamp(distance.current, 3.2, 9.0);
+      targetDistance.current = THREE.MathUtils.clamp(
+        targetDistance.current + e.deltaY * 0.003,
+        3.2,
+        9.0
+      );
     };
 
     domElement.addEventListener('pointerdown', handlePointerDown);
@@ -84,47 +108,83 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
   useFrame((state, delta) => {
     // Process mobile touch look delta
     if (cameraLookDelta.dx !== 0 || cameraLookDelta.dy !== 0) {
-      const mobileSens = 0.007;
-      azimuth.current -= cameraLookDelta.dx * mobileSens;
-      elevation.current += cameraLookDelta.dy * mobileSens;
-      elevation.current = THREE.MathUtils.clamp(elevation.current, 0.08, 0.75);
+      const mobileSens = 0.006;
+      targetAzimuth.current -= cameraLookDelta.dx * mobileSens;
+      targetElevation.current = THREE.MathUtils.clamp(
+        targetElevation.current + cameraLookDelta.dy * mobileSens,
+        0.08,
+        0.75
+      );
       cameraLookDelta.dx = 0;
       cameraLookDelta.dy = 0;
     }
 
     if (cinematicMode) {
       const now = state.clock.getElapsedTime();
-      azimuth.current = Math.sin(now * 0.15) * 0.35;
-      elevation.current = 0.35 + Math.cos(now * 0.2) * 0.05;
-      distance.current = 7.5;
+      targetAzimuth.current = Math.sin(now * 0.15) * 0.35;
+      targetElevation.current = 0.35 + Math.cos(now * 0.2) * 0.05;
+      targetDistance.current = 7.5;
     }
 
-    // Expose azimuth for camera-relative player movement
-    activeCameraState.azimuth = azimuth.current;
-
-    const phi = Math.PI / 2 - elevation.current;
-    const theta = azimuth.current;
-    const currentDist = distance.current;
-
-    // Responsive frame-synced vertical camera target (never lags or floats)
-    smoothTargetY.current = THREE.MathUtils.lerp(
-      smoothTargetY.current,
-      livePlayerPosition.y + 1.45,
-      delta * 10.0
+    // Frame-rate independent exponential damping for camera orbit
+    currentAzimuth.current = THREE.MathUtils.damp(
+      currentAzimuth.current,
+      targetAzimuth.current,
+      18.0,
+      delta
+    );
+    currentElevation.current = THREE.MathUtils.damp(
+      currentElevation.current,
+      targetElevation.current,
+      18.0,
+      delta
+    );
+    currentDistance.current = THREE.MathUtils.damp(
+      currentDistance.current,
+      targetDistance.current,
+      12.0,
+      delta
     );
 
-    // Use live 60 FPS frame-synced coordinates (zero React state lag)
-    const targetX = livePlayerPosition.x;
-    const targetY = smoothTargetY.current;
-    const targetZ = livePlayerPosition.z;
+    // Expose azimuth for camera-relative player movement
+    activeCameraState.azimuth = currentAzimuth.current;
 
-    const offsetX = currentDist * Math.sin(phi) * Math.sin(theta);
-    const offsetY = currentDist * Math.cos(phi);
-    const offsetZ = currentDist * Math.sin(phi) * Math.cos(theta);
+    // Smoothly damp focus point towards live player position
+    const targetY = livePlayerPosition.y + 1.45;
+    smoothCamTarget.current.x = THREE.MathUtils.damp(
+      smoothCamTarget.current.x,
+      livePlayerPosition.x,
+      16.0,
+      delta
+    );
+    smoothCamTarget.current.y = THREE.MathUtils.damp(
+      smoothCamTarget.current.y,
+      targetY,
+      16.0,
+      delta
+    );
+    smoothCamTarget.current.z = THREE.MathUtils.damp(
+      smoothCamTarget.current.z,
+      livePlayerPosition.z,
+      16.0,
+      delta
+    );
 
-    // Frame-synced 1:1 camera positioning
-    camera.position.set(targetX + offsetX, targetY + offsetY, targetZ + offsetZ);
-    camera.lookAt(targetX, targetY, targetZ);
+    const phi = Math.PI / 2 - currentElevation.current;
+    const theta = currentAzimuth.current;
+    const dist = currentDistance.current;
+
+    const offsetX = dist * Math.sin(phi) * Math.sin(theta);
+    const offsetY = dist * Math.cos(phi);
+    const offsetZ = dist * Math.sin(phi) * Math.cos(theta);
+
+    // Position camera relative to the smoothly damped focus target
+    camera.position.set(
+      smoothCamTarget.current.x + offsetX,
+      smoothCamTarget.current.y + offsetY,
+      smoothCamTarget.current.z + offsetZ
+    );
+    camera.lookAt(smoothCamTarget.current);
   });
 
   return null;

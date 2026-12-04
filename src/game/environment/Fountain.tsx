@@ -1,7 +1,12 @@
 import React, { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { getWaterNormalTexture, getMarbleTexture } from './ProceduralTextures';
+import {
+  getWaterNormalTexture,
+  getMarbleTexture,
+  getMarbleNormalTexture,
+  getMarbleRoughnessTexture,
+} from './ProceduralTextures';
 
 export const RoyalFountain: React.FC<{ position: [number, number, number] }> = ({ position }) => {
   const waterRef = useRef<THREE.Mesh>(null);
@@ -10,6 +15,8 @@ export const RoyalFountain: React.FC<{ position: [number, number, number] }> = (
 
   const waterNormal = useMemo(() => getWaterNormalTexture(), []);
   const marbleTexture = useMemo(() => getMarbleTexture(), []);
+  const marbleNormal = useMemo(() => getMarbleNormalTexture(), []);
+  const marbleRoughness = useMemo(() => getMarbleRoughnessTexture(), []);
 
   // Fountain spray droplets
   const [sprayPositions, sprayCount] = useMemo(() => {
@@ -68,8 +75,11 @@ export const RoyalFountain: React.FC<{ position: [number, number, number] }> = (
         <cylinderGeometry args={[4.4, 4.8, 0.9, 8]} />
         <meshStandardMaterial
           map={marbleTexture}
-          roughness={0.25}
-          metalness={0.08}
+          normalMap={marbleNormal}
+          normalScale={new THREE.Vector2(0.4, 0.4)}
+          roughnessMap={marbleRoughness}
+          roughness={0.18}
+          metalness={0.06}
         />
       </mesh>
 
@@ -83,13 +93,13 @@ export const RoyalFountain: React.FC<{ position: [number, number, number] }> = (
       <mesh ref={waterRef} position={[0, 0.82, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[4.1, 32]} />
         <meshStandardMaterial
-          color="#15b59d"
+          color="#12a893"
           normalMap={waterNormal}
-          normalScale={new THREE.Vector2(0.4, 0.4)}
-          roughness={0.06}
-          metalness={0.4}
+          normalScale={new THREE.Vector2(0.55, 0.55)}
+          roughness={0.04}
+          metalness={0.55}
           transparent
-          opacity={0.88}
+          opacity={0.9}
         />
       </mesh>
 
@@ -98,8 +108,11 @@ export const RoyalFountain: React.FC<{ position: [number, number, number] }> = (
         <cylinderGeometry args={[0.9, 1.25, 1.3, 16]} />
         <meshStandardMaterial
           map={marbleTexture}
-          roughness={0.25}
-          metalness={0.08}
+          normalMap={marbleNormal}
+          normalScale={new THREE.Vector2(0.4, 0.4)}
+          roughnessMap={marbleRoughness}
+          roughness={0.18}
+          metalness={0.06}
         />
       </mesh>
 

@@ -1,6 +1,137 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect } from 'react';
 import * as THREE from 'three';
-import { getMarbleTexture } from './ProceduralTextures';
+import {
+  getMarbleTexture,
+  getRoyalCarpetTexture,
+  getRoyalCarpetNormalTexture,
+  getEmeraldZellijTexture,
+} from './ProceduralTextures';
+import { WEDDING_CONFIG } from '../../config/wedding';
+import { getWeddingTimeRemaining } from '../../components/Countdown/WeddingCountdown';
+
+/**
+ * Procedurally generates a photorealistic, illuminated gold & emerald
+ * Stage Name Marquee Plaque displaying the Bride and Groom names.
+ */
+function createStageNameSignTexture(groom: string, bride: string): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return new THREE.CanvasTexture(canvas);
+
+  // 1. Rich Imperial Emerald Velvet Gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  grad.addColorStop(0, '#04241d');
+  grad.addColorStop(0.5, '#07362a');
+  grad.addColorStop(1, '#021813');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Subtle linen fabric overlay
+  ctx.fillStyle = 'rgba(223, 177, 91, 0.04)';
+  for (let y = 0; y < canvas.height; y += 4) {
+    ctx.fillRect(0, y, canvas.width, 1);
+  }
+
+  // 2. Ornate Triple Gold Leaf Border
+  ctx.strokeStyle = '#cda250';
+  ctx.lineWidth = 12;
+  ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+
+  ctx.strokeStyle = '#ffd768';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(28, 28, canvas.width - 56, canvas.height - 56);
+
+  ctx.strokeStyle = '#dfb86c';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+
+  // Corner Botanical Lotus Rosettes
+  const drawCornerRosette = (cx: number, cy: number) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = '#ffd055';
+    ctx.fillStyle = '#062c24';
+    ctx.lineWidth = 2;
+
+    // Outer filigree ring
+    ctx.beginPath();
+    ctx.arc(0, 0, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 6 Rounded Lotus Petals
+    for (let i = 0; i < 6; i++) {
+      ctx.save();
+      ctx.rotate((i * Math.PI) / 3);
+      ctx.fillStyle = '#126e59';
+      ctx.beginPath();
+      ctx.ellipse(0, -8, 3.5, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Center gold pearl
+    ctx.fillStyle = '#ffd768';
+    ctx.beginPath();
+    ctx.arc(0, 0, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+  drawCornerRosette(48, 48);
+  drawCornerRosette(canvas.width - 48, 48);
+  drawCornerRosette(48, canvas.height - 48);
+  drawCornerRosette(canvas.width - 48, canvas.height - 48);
+
+  // 3. Arabic Header Calligraphy: Alf Mubarak!
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ffd055';
+  ctx.font = 'bold 38px "Traditional Arabic", "Amiri", Georgia, serif';
+  ctx.fillText('أَلْف مَبْرُوك', canvas.width / 2, 80);
+
+  // 4. Gold Crown & Heart Divider
+  ctx.strokeStyle = '#dfb86c';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(canvas.width / 2 - 130, 118);
+  ctx.lineTo(canvas.width / 2 + 130, 118);
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffd055';
+  ctx.font = '22px serif';
+  ctx.fillText('👑  ❤️  👰', canvas.width / 2, 118);
+
+  // 5. Bride and Groom Names — Grand Golden Serif Lettering with Gold Shimmer
+  ctx.shadowColor = 'rgba(255, 208, 85, 0.85)';
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 64px "Playfair Display", Georgia, serif';
+  const namesText = `${groom} & ${bride}`;
+  ctx.fillText(namesText, canvas.width / 2, 230, 860);
+
+  // Reset shadow
+  ctx.shadowBlur = 0;
+
+  // 6. Gold Embossed Subtitle
+  ctx.fillStyle = '#ffd055';
+  ctx.font = '600 22px "Cinzel", Georgia, serif';
+  ctx.letterSpacing = '6px';
+  ctx.fillText('TOGETHER FOREVER IN FAITH & LOVE', canvas.width / 2, 335);
+
+  ctx.fillStyle = '#eed28b';
+  ctx.font = 'italic 18px "Playfair Display", Georgia, serif';
+  ctx.fillText('Celebration of Holy Nikah', canvas.width / 2, 385);
+
+  // Bottom Floral Accents
+  ctx.fillStyle = '#ffd055';
+  ctx.font = '18px serif';
+  ctx.fillText('❖   ❦   ❀   ❦   ❖', canvas.width / 2, 440);
+
+  return new THREE.CanvasTexture(canvas);
+}
 
 /**
  * Royal Bride & Groom Twin High-Back Velvet & Gold Throne Armchairs
@@ -8,12 +139,20 @@ import { getMarbleTexture } from './ProceduralTextures';
 export const RoyalThroneChairs: React.FC<{ position: [number, number, number] }> = ({
   position,
 }) => {
+  const carpetTexture = useMemo(() => getRoyalCarpetTexture(), []);
+  const carpetNormal = useMemo(() => getRoyalCarpetNormalTexture(), []);
+
   return (
     <group position={position}>
       {/* Platform Rug under Thrones */}
       <mesh position={[0, 0.04, 0]} receiveShadow>
         <boxGeometry args={[4.2, 0.04, 2.2]} />
-        <meshStandardMaterial color="#0c5a4a" roughness={0.6} />
+        <meshStandardMaterial
+          map={carpetTexture}
+          normalMap={carpetNormal}
+          normalScale={new THREE.Vector2(0.5, 0.5)}
+          roughness={0.62}
+        />
       </mesh>
       {/* Gold Rug Fringe */}
       <mesh position={[0, 0.05, 1.1]}>
@@ -105,12 +244,86 @@ export const RoyalThroneChairs: React.FC<{ position: [number, number, number] }>
   );
 };
 
+function drawStageCountdownCanvas(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const t = getWeddingTimeRemaining(WEDDING_CONFIG.schedule.weddingDateTimeIso);
+  const pad = (n: number) => String(n).padStart(2, '0');
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
+  grad.addColorStop(0, '#04241d');
+  grad.addColorStop(0.5, '#094335');
+  grad.addColorStop(1, '#04241d');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = '#ffd055';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(6, 6, canvas.width - 12, canvas.height - 12);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ffd055';
+  ctx.font = 'bold 18px Georgia, serif';
+  ctx.fillText(`DEC 15, 2026 • MARRIAGE COUNTDOWN`, canvas.width / 2, 34);
+
+  ctx.fillStyle = '#fcfbf7';
+  ctx.font = 'bold 34px monospace';
+  const timerStr = t.isTodayOrPast
+    ? 'ALF MUBARAK • TODAY IS THE DAY!'
+    : `${t.days}D  :  ${pad(t.hours)}H  :  ${pad(t.minutes)}M  :  ${pad(t.seconds)}S`;
+  ctx.fillText(timerStr, canvas.width / 2, 86);
+}
+
+const StageCountdownPlaque: React.FC<{ position: [number, number, number] }> = ({ position }) => {
+  const { texture, canvas } = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 640;
+    c.height = 128;
+    drawStageCountdownCanvas(c);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return { texture: tex, canvas: c };
+  }, []);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      drawStageCountdownCanvas(canvas);
+      texture.needsUpdate = true;
+    }, 1000);
+    return () => {
+      window.clearInterval(id);
+      texture.dispose();
+    };
+  }, [canvas, texture]);
+
+  return (
+    <group position={position}>
+      <mesh castShadow>
+        <boxGeometry args={[3.6, 0.72, 0.08]} />
+        <meshStandardMaterial color="#ffd055" metalness={0.85} roughness={0.2} />
+      </mesh>
+      <mesh position={[0, 0, 0.045]}>
+        <planeGeometry args={[3.44, 0.6]} />
+        <meshBasicMaterial map={texture} />
+      </mesh>
+    </group>
+  );
+};
+
 /**
  * Grand Floral Wedding Stage Backdrop with Cascading Flowers & Fairy Lights
  */
 export const FloralStageBackdrop: React.FC<{ position: [number, number, number] }> = ({
   position,
 }) => {
+  const stageNameTexture = useMemo(
+    () => createStageNameSignTexture(WEDDING_CONFIG.couple.groom, WEDDING_CONFIG.couple.bride),
+    []
+  );
+
   return (
     <group position={position}>
       {/* Main Structural Back Wall Screen */}
@@ -144,6 +357,92 @@ export const FloralStageBackdrop: React.FC<{ position: [number, number, number] 
         </group>
       ))}
 
+      {/* Live 3D Stage Marriage Countdown Plaque */}
+      <StageCountdownPlaque position={[0, 2.95, 0.28]} />
+
+      {/* =========================================================================
+          GRAND ILLUMINATED STAGE NAME MARQUEE SIGN (BRIDE & GROOM)
+      ========================================================================== */}
+      <group position={[0, 4.85, 0.28]}>
+        {/* Outer Carved Gold Border Frame */}
+        <mesh castShadow>
+          <boxGeometry args={[5.2, 2.7, 0.1]} />
+          <meshStandardMaterial color="#ffd055" metalness={0.94} roughness={0.16} />
+        </mesh>
+
+        {/* Inner Gold Bevel Rim */}
+        <mesh position={[0, 0, 0.04]}>
+          <boxGeometry args={[5.0, 2.5, 0.04]} />
+          <meshStandardMaterial color="#dfb86c" metalness={0.9} roughness={0.25} />
+        </mesh>
+
+        {/* High-Resolution Printed Velvet Name Face */}
+        <mesh position={[0, 0, 0.065]}>
+          <planeGeometry args={[4.88, 2.38]} />
+          <meshStandardMaterial
+            map={stageNameTexture}
+            roughness={0.35}
+            metalness={0.12}
+            emissive="#0a3d31"
+            emissiveIntensity={0.2}
+          />
+        </mesh>
+
+        {/* Royal Arch Crest on Top of Frame */}
+        <group position={[0, 1.36, 0.04]}>
+          <mesh position={[0, 0.1, 0]}>
+            <cylinderGeometry args={[0.32, 0.32, 0.04, 16, 1, false, 0, Math.PI]} />
+            <meshStandardMaterial color="#ffd055" metalness={0.95} roughness={0.14} />
+          </mesh>
+          <mesh position={[0, 0.18, 0]}>
+            <sphereGeometry args={[0.05, 10, 10]} />
+            <meshStandardMaterial color="#ffe184" metalness={0.98} />
+          </mesh>
+          <mesh position={[0, 0.08, 0.04]}>
+            <octahedronGeometry args={[0.045]} />
+            <meshStandardMaterial color="#0c6351" roughness={0.1} metalness={0.8} />
+          </mesh>
+        </group>
+
+        {/* 4 Corner Floral Bouquets framing the Name Plaque */}
+        {[
+          [-2.42, 1.2],
+          [2.42, 1.2],
+          [-2.42, -1.2],
+          [2.42, -1.2],
+        ].map(([cx, cy], ci) => (
+          <group key={`corner-bouquet-${ci}`} position={[cx, cy, 0.1]}>
+            <mesh>
+              <sphereGeometry args={[0.22, 8, 8]} />
+              <meshStandardMaterial color="#1b5e20" roughness={0.7} />
+            </mesh>
+            {[-0.08, 0, 0.08].map((rx, ri) => (
+              <mesh key={`rose-${ri}`} position={[rx, ri % 2 === 0 ? 0.06 : -0.06, 0.08]}>
+                <sphereGeometry args={[0.09, 8, 8]} />
+                <meshStandardMaterial
+                  color={ri === 1 ? '#ffffff' : '#b7091e'}
+                  roughness={0.35}
+                />
+              </mesh>
+            ))}
+          </group>
+        ))}
+
+        {/* Warm Fairy Light Beads around Name Frame */}
+        {[-2.2, -1.5, -0.8, 0, 0.8, 1.5, 2.2].map((bx, bi) => (
+          <group key={`bulb-top-${bi}`} position={[bx, 1.34, 0.08]}>
+            <mesh>
+              <sphereGeometry args={[0.032, 6, 6]} />
+              <meshStandardMaterial
+                color="#fff8d4"
+                emissive="#ffd055"
+                emissiveIntensity={1.4}
+              />
+            </mesh>
+          </group>
+        ))}
+      </group>
+
       {/* Cascading Floral Header (White Hydrangeas, Roses, Wisteria) */}
       <mesh position={[0, 7.2, 0.4]} castShadow>
         <boxGeometry args={[14.2, 1.4, 0.8]} />
@@ -155,13 +454,6 @@ export const FloralStageBackdrop: React.FC<{ position: [number, number, number] 
         <meshStandardMaterial color="#197155" roughness={0.65} />
       </mesh>
 
-      {/* Cascading Flower Drops (Wisteria Vines) */}
-      {[-6.0, -4.5, -3.0, -1.5, 0, 1.5, 3.0, 4.5, 6.0].map((vx, vi) => (
-        <mesh key={`vine-${vi}`} position={[vx, 5.0, 0.55]} castShadow>
-          <coneGeometry args={[0.22, 2.8, 8]} />
-          <meshStandardMaterial color="#fffbe6" roughness={0.4} />
-        </mesh>
-      ))}
 
       {/* Warm Ambient Stage Lighting Glow */}
       <pointLight position={[0, 6.0, 2.5]} intensity={2.2} distance={14} color="#ffe8b8" />
@@ -175,6 +467,8 @@ export const FloralStageBackdrop: React.FC<{ position: [number, number, number] 
 export const RoundBanquetTable: React.FC<{ position: [number, number, number] }> = ({
   position,
 }) => {
+  const zellijTexture = useMemo(() => getEmeraldZellijTexture(), []);
+
   return (
     <group position={position}>
       {/* Tabletop with Draped Ivory Tablecloth */}
@@ -189,8 +483,8 @@ export const RoundBanquetTable: React.FC<{ position: [number, number, number] }>
       </mesh>
       {/* Emerald Satin Table Runner / Overlay */}
       <mesh position={[0, 0.81, 0]}>
-        <circleGeometry args={[1.2, 20]} />
-        <meshStandardMaterial color="#0d5747" roughness={0.3} />
+        <circleGeometry args={[1.2, 24]} />
+        <meshStandardMaterial map={zellijTexture} roughness={0.25} />
       </mesh>
 
       {/* Center 5-Branch Gold Candelabra & Floral Centerpiece */}
@@ -205,22 +499,21 @@ export const RoundBanquetTable: React.FC<{ position: [number, number, number] }>
           <cylinderGeometry args={[0.04, 0.08, 0.9, 10]} />
           <meshStandardMaterial color="#ffd055" metalness={0.92} />
         </mesh>
-        {/* Candle Glow Lights */}
+        {/* Candle Stems */}
         {[-0.22, 0.22].map((cx, ci) => (
           <group key={`candle-${ci}`} position={[cx, 0.9, 0]}>
             <mesh>
               <cylinderGeometry args={[0.02, 0.02, 0.25, 8]} />
-              <meshStandardMaterial color="#fffbe6" />
+              <meshStandardMaterial color="#fffbe6" emissive="#ffc666" emissiveIntensity={0.3} />
             </mesh>
-            <pointLight position={[0, 0.18, 0]} distance={3} intensity={0.65} color="#ffbe4d" />
           </group>
         ))}
-        {/* Center Candle */}
+        {/* Center Candle with Single Efficient Center Warm Light */}
         <mesh position={[0, 1.05, 0]}>
           <cylinderGeometry args={[0.02, 0.02, 0.25, 8]} />
-          <meshStandardMaterial color="#fffbe6" />
+          <meshStandardMaterial color="#fffbe6" emissive="#ffc666" emissiveIntensity={0.5} />
         </mesh>
-        <pointLight position={[0, 1.25, 0]} distance={3.5} intensity={0.8} color="#ffbe4d" />
+        <pointLight position={[0, 1.25, 0]} distance={3.2} intensity={0.75} color="#ffbe4d" />
       </group>
 
       {/* Place Settings (Gold Rim Plates) around Table */}

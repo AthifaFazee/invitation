@@ -3,6 +3,7 @@ import { X, Sparkles, Heart, Flower2, Camera } from 'lucide-react';
 import { WEDDING_CONFIG } from '../../config/wedding';
 import confetti from 'canvas-confetti';
 import { palaceAudio } from '../../game/audio/PalaceAudio';
+import { WeddingCountdown } from '../Countdown/WeddingCountdown';
 
 interface WeddingPosterModalProps {
   onClose: () => void;
@@ -29,8 +30,8 @@ export const WeddingPosterModal: React.FC<WeddingPosterModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in overflow-y-auto">
-      <div className="relative w-full max-w-2xl my-8 bg-gradient-to-b from-[#fdfbf7] to-[#f4eee1] rounded-3xl border-4 border-amber-400/80 shadow-[0_25px_60px_-15px_rgba(255,208,85,0.3)] p-6 sm:p-10 text-emerald-950 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in overflow-y-auto">
+      <div className="relative w-full max-w-2xl my-auto bg-gradient-to-b from-[#fdfbf7] to-[#f4eee1] rounded-3xl border-4 border-amber-400/80 shadow-[0_25px_60px_-15px_rgba(255,208,85,0.3)] p-5 sm:p-10 text-emerald-950 overflow-hidden">
         {/* Subtle Moroccan arabesque background watermark */}
         <div className="absolute inset-0 bg-[radial-gradient(#d4af37_1px,transparent_1px)] [background-size:24px_24px] opacity-15 pointer-events-none" />
 
@@ -81,7 +82,7 @@ export const WeddingPosterModal: React.FC<WeddingPosterModalProps> = ({
               <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-amber-100/90 shadow-md flex items-center justify-center border-2 border-amber-300 relative">
                 <span className="text-2xl sm:text-3xl">👳‍♂️</span>
               </div>
-              <span className="text-xs text-amber-200 font-serif mt-1 font-semibold">Groom</span>
+              <span className="text-[11px] text-amber-200 font-serif mt-1 font-semibold leading-tight max-w-[78px] truncate">{groomName}</span>
             </div>
 
             {/* Glowing Golden Heart Between Them */}
@@ -97,7 +98,7 @@ export const WeddingPosterModal: React.FC<WeddingPosterModalProps> = ({
               <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-800 shadow-md flex items-center justify-center border-2 border-amber-300 relative">
                 <span className="text-2xl sm:text-3xl">🧕</span>
               </div>
-              <span className="text-xs text-amber-200 font-serif mt-1 font-semibold">Bride</span>
+              <span className="text-[11px] text-amber-200 font-serif mt-1 font-semibold leading-tight max-w-[78px] truncate">{brideName}</span>
             </div>
           </div>
         </div>
@@ -126,11 +127,11 @@ export const WeddingPosterModal: React.FC<WeddingPosterModalProps> = ({
         </div>
 
         {/* Ceremony & Sanctuary Details Badge */}
-        <div className="text-center mb-6 text-xs text-emerald-900/80 space-y-0.5">
+        <div className="text-center mb-5 text-xs text-emerald-900/80 space-y-2 relative z-10">
           <p className="font-semibold text-emerald-950 uppercase tracking-wider text-[11px]">
             The Grand Crystal Palace • Royal Sanctuary
           </p>
-          <p>Together with their families, welcoming honored guests</p>
+          <WeddingCountdown variant="light" />
         </div>
 
         {/* Interactive Action Controls */}

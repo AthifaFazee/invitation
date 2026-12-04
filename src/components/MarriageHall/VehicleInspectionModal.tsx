@@ -22,8 +22,8 @@ export const VehicleInspectionModal: React.FC<VehicleInspectionModalProps> = ({
   const isCar = vehicleType === 'car';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-xl bg-gradient-to-b from-[#0b382f] to-[#041c17] rounded-3xl border border-amber-400/40 shadow-2xl p-6 sm:p-8 text-white overflow-hidden">
+    <div className="fixed inset-0 z-50 flex justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md animate-fade-in overflow-y-auto">
+      <div className="relative w-full max-w-xl my-auto bg-gradient-to-b from-[#0b382f] to-[#041c17] rounded-3xl border border-amber-400/40 shadow-2xl p-5 sm:p-8 text-white overflow-hidden">
         {/* Subtle Moroccan background pattern */}
         <div className="absolute inset-0 bg-[radial-gradient(#ffd055_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none" />
 

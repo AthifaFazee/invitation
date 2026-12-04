@@ -1,6 +1,6 @@
 import React from 'react';
 import { GalleryPhoto } from '../../types';
-import { X, ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Image as ImageIcon, Sparkles } from 'lucide-react';
 import { palaceAudio } from '../../game/audio/PalaceAudio';
 
 interface GalleryLightboxProps {
@@ -21,8 +21,8 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
   const nextPhoto = currentIndex < allPhotos.length - 1 ? allPhotos[currentIndex + 1] : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-2xl bg-gradient-to-b from-[#062c24] to-[#031311] border-2 border-palace-gold/50 rounded-3xl p-4 sm:p-6 shadow-gold-glow text-center">
+    <div className="fixed inset-0 z-50 flex justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in overflow-y-auto">
+      <div className="relative w-full max-w-2xl my-auto bg-gradient-to-b from-[#062c24] to-[#031311] border-2 border-palace-gold/50 rounded-3xl p-4 sm:p-6 shadow-gold-glow text-center">
         {/* Close button */}
         <button
           onClick={() => {
@@ -42,13 +42,20 @@ export const GalleryLightbox: React.FC<GalleryLightboxProps> = ({
           </span>
         </div>
 
-        {/* Framed Image Display */}
-        <div className="relative rounded-2xl overflow-hidden border-2 border-palace-gold/40 shadow-lg mb-4 bg-black">
-          <img
-            src={photo.image}
-            alt={photo.title}
-            className="w-full h-auto max-h-[50vh] object-contain mx-auto"
-          />
+        {/* Framed Image Display with Corner Gold Filigree */}
+        <div className="relative rounded-2xl overflow-hidden border-2 border-palace-gold/50 shadow-gold-glow mb-3 sm:mb-4 bg-[#031c17] p-1.5">
+          <div className="relative rounded-xl overflow-hidden border border-palace-gold/30">
+            <img
+              src={photo.image}
+              alt={photo.title}
+              className="w-full h-auto max-h-[45dvh] sm:max-h-[50dvh] object-contain mx-auto"
+            />
+          </div>
+          <div className="flex items-center justify-center gap-1.5 pt-1.5 text-[10px] font-display uppercase tracking-[0.2em] text-palace-gold/85">
+            <Sparkles className="w-3 h-3 text-palace-gold" />
+            <span>Bride &amp; Groom Keepsake</span>
+            <Sparkles className="w-3 h-3 text-palace-gold" />
+          </div>
         </div>
 
         {/* Photo Title & Caption */}

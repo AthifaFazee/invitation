@@ -1,10 +1,14 @@
 import React from 'react';
-import { GameSettings } from '../../types';
+import { GameSettings, TimeOfDay, WeddingTeam } from '../../types';
 import { X, Volume2, VolumeX, Eye, Sparkles, RefreshCw, UserCheck } from 'lucide-react';
 import { palaceAudio } from '../../game/audio/PalaceAudio';
 
 interface SettingsModalProps {
   settings: GameSettings;
+  timeOfDay?: TimeOfDay;
+  onSetTimeOfDay?: (mode: TimeOfDay) => void;
+  team?: WeddingTeam;
+  onSetTeam?: (team: WeddingTeam) => void;
   onUpdateSettings: (settings: Partial<GameSettings>) => void;
   onClose: () => void;
   onChangeCharacter: () => void;
@@ -13,14 +17,18 @@ interface SettingsModalProps {
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   settings,
+  timeOfDay = 'morning',
+  onSetTimeOfDay,
+  team = 'bride',
+  onSetTeam,
   onUpdateSettings,
   onClose,
   onChangeCharacter,
   onResetJourney,
 }) => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-md bg-gradient-to-b from-[#062c24] to-[#031311] border-2 border-palace-gold/50 rounded-3xl p-6 sm:p-8 shadow-gold-glow text-center">
+    <div className="fixed inset-0 z-50 flex justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in overflow-y-auto">
+      <div className="relative w-full max-w-md my-auto bg-gradient-to-b from-[#062c24] to-[#031311] border-2 border-palace-gold/50 rounded-3xl p-5 sm:p-8 shadow-gold-glow text-center">
         {/* Close Button */}
         <button
           onClick={() => {
@@ -112,6 +120,67 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {settings.reducedMotion ? 'On' : 'Off'}
             </button>
           </div>
+
+          {/* Time of Day Picker */}
+          {onSetTimeOfDay && (
+            <div className="p-3.5 rounded-xl bg-black/30 border border-palace-gold/20">
+              <div className="text-xs font-semibold text-palace-ivory mb-2">
+                Palace Time of Day Mood
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {(['morning', 'sunset', 'midnight'] as TimeOfDay[]).map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => {
+                      palaceAudio.playInteractionFeedback();
+                      onSetTimeOfDay(m);
+                    }}
+                    className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold border transition-all ${
+                      timeOfDay === m
+                        ? 'bg-palace-emerald border-palace-gold text-palace-gold'
+                        : 'bg-black/40 border-gray-700 text-palace-ivory-muted'
+                    }`}
+                  >
+                    {m === 'morning' ? '☀️ Morning' : m === 'sunset' ? '🌅 Sunset' : '🌙 Gala'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Team Allegiance Switcher */}
+          {onSetTeam && (
+            <div className="flex items-center justify-between p-3.5 rounded-xl bg-black/30 border border-palace-gold/20">
+              <div>
+                <div className="text-sm font-semibold text-palace-ivory">Wedding Squad</div>
+                <div className="text-[11px] text-palace-ivory-muted">
+                  Switch cheer allegiance anytime
+                </div>
+              </div>
+              <div className="flex gap-1.5">
+                <button
+                  onClick={() => onSetTeam('bride')}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                    team === 'bride'
+                      ? 'bg-pink-900/60 border-pink-400 text-pink-200'
+                      : 'bg-black/40 border-gray-700 text-gray-400'
+                  }`}
+                >
+                  🌸 Bride
+                </button>
+                <button
+                  onClick={() => onSetTeam('groom')}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                    team === 'groom'
+                      ? 'bg-amber-900/60 border-palace-gold text-palace-gold'
+                      : 'bg-black/40 border-gray-700 text-gray-400'
+                  }`}
+                >
+                  👑 Groom
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Change Avatar & Reset Buttons */}

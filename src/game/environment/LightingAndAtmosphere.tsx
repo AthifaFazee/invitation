@@ -1,24 +1,181 @@
 import React, { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { TimeOfDay } from '../../types';
+import { getSkyGradientTexture } from './ProceduralTextures';
 
 interface LightingProps {
   lowGraphics?: boolean;
+  timeOfDay?: TimeOfDay;
 }
 
-export const LightingAndAtmosphere: React.FC<LightingProps> = ({ lowGraphics = false }) => {
+interface AtmospherePreset {
+  bg: string;
+  fog: string;
+  fogNear: number;
+  fogFar: number;
+  domeColor: string;
+  horizonColor: string;
+  horizonOpacity: number;
+  hemiSky: string;
+  hemiGround: string;
+  hemiIntensity: number;
+  keyPos: [number, number, number];
+  keyColor: string;
+  keyIntensity: number;
+  fillPos: [number, number, number];
+  fillColor: string;
+  fillIntensity: number;
+  bounceColor: string;
+  bounceIntensity: number;
+  celestialPos: [number, number, number];
+  celestialCore: string;
+  celestialHalo: string;
+  celestialCorona: string;
+  celestialPointIntensity: number;
+  beamColor: string;
+  beamOpacity: number;
+  showBeams: boolean;
+  moteColor: string;
+  moteSize: number;
+  moteOpacity: number;
+  starOpacity: number;
+}
+
+const PRESETS: Record<TimeOfDay, AtmospherePreset> = {
+  morning: {
+    bg: '#a2d9f2',
+    fog: '#d0eefb',
+    fogNear: 45,
+    fogFar: 175,
+    domeColor: '#92cfed',
+    horizonColor: '#fde4b8',
+    horizonOpacity: 0.55,
+    hemiSky: '#c8effe',
+    hemiGround: '#f5eee3',
+    hemiIntensity: 1.25,
+    keyPos: [38, 65, -28],
+    keyColor: '#fff4dc',
+    keyIntensity: 2.6,
+    fillPos: [-32, 28, 32],
+    fillColor: '#ffe2ba',
+    fillIntensity: 0.7,
+    bounceColor: '#e8dcc4',
+    bounceIntensity: 0.25,
+    celestialPos: [52, 78, -58],
+    celestialCore: '#ffffff',
+    celestialHalo: '#ffeaae',
+    celestialCorona: '#ffd978',
+    celestialPointIntensity: 2.5,
+    beamColor: '#ffecc0',
+    beamOpacity: 0.075,
+    showBeams: true,
+    moteColor: '#ffd66b',
+    moteSize: 0.24,
+    moteOpacity: 0.75,
+    starOpacity: 0,
+  },
+  sunset: {
+    bg: '#e28670',
+    fog: '#eda17f',
+    fogNear: 42,
+    fogFar: 168,
+    domeColor: '#cb6f72',
+    horizonColor: '#ffb36b',
+    horizonOpacity: 0.78,
+    hemiSky: '#ffc299',
+    hemiGround: '#d4a38c',
+    hemiIntensity: 1.05,
+    keyPos: [58, 26, -42],
+    keyColor: '#ff9b54',
+    keyIntensity: 2.35,
+    fillPos: [-30, 26, 30],
+    fillColor: '#c38fd4',
+    fillIntensity: 0.65,
+    bounceColor: '#e5a07a',
+    bounceIntensity: 0.28,
+    celestialPos: [68, 30, -56],
+    celestialCore: '#fff3d1',
+    celestialHalo: '#ff944d',
+    celestialCorona: '#ff6f42',
+    celestialPointIntensity: 2.2,
+    beamColor: '#ffb36b',
+    beamOpacity: 0.095,
+    showBeams: true,
+    moteColor: '#ffc257',
+    moteSize: 0.28,
+    moteOpacity: 0.88,
+    starOpacity: 0.35,
+  },
+  midnight: {
+    bg: '#081326',
+    fog: '#0d1e3a',
+    fogNear: 42,
+    fogFar: 160,
+    domeColor: '#061124',
+    horizonColor: '#193b69',
+    horizonOpacity: 0.45,
+    hemiSky: '#3b64ab',
+    hemiGround: '#4a3820',
+    hemiIntensity: 0.92,
+    keyPos: [-35, 58, -32],
+    keyColor: '#b8d4ff',
+    keyIntensity: 1.4,
+    fillPos: [30, 25, 35],
+    fillColor: '#ffd080',
+    fillIntensity: 0.72,
+    bounceColor: '#56749e',
+    bounceIntensity: 0.28,
+    celestialPos: [-48, 72, -55],
+    celestialCore: '#f4f8ff',
+    celestialHalo: '#a3c6ff',
+    celestialCorona: '#73a6ff',
+    celestialPointIntensity: 1.7,
+    beamColor: '#a8cbff',
+    beamOpacity: 0.04,
+    showBeams: false,
+    moteColor: '#ffe073',
+    moteSize: 0.32,
+    moteOpacity: 0.92,
+    starOpacity: 0.95,
+  },
+};
+
+export const LightingAndAtmosphere: React.FC<LightingProps> = ({
+  lowGraphics = false,
+  timeOfDay = 'morning',
+}) => {
   const particlesRef = useRef<THREE.Points>(null);
+  const starsRef = useRef<THREE.Points>(null);
   const sunCoronaRef = useRef<THREE.Mesh>(null);
   const sunbeamsRef = useRef<THREE.Group>(null);
 
-  // Floating morning sun motes
+  const preset = PRESETS[timeOfDay];
+  const skyGradientTexture = useMemo(() => getSkyGradientTexture(timeOfDay), [timeOfDay]);
+
+  // Floating golden dust motes / evening fireflies
   const [particlePositions, particleCount] = useMemo(() => {
-    const count = lowGraphics ? 120 : 300;
+    const count = lowGraphics ? 50 : 120;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 80;
-      positions[i * 3 + 1] = Math.random() * 14 + 0.3;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 80;
+      positions[i * 3] = (Math.random() - 0.5) * 70;
+      positions[i * 3 + 1] = Math.random() * 12 + 0.3;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 70;
+    }
+    return [positions, count];
+  }, [lowGraphics]);
+
+  // Overhead Starfield for Sunset dusk & Midnight Gala sky dome
+  const [starPositions, starCount] = useMemo(() => {
+    const count = lowGraphics ? 90 : 240;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.random() * Math.PI * 0.42; // upper dome hemisphere
+      const r = 88;
+      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      positions[i * 3 + 1] = r * Math.cos(phi);
+      positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
     }
     return [positions, count];
   }, [lowGraphics]);
@@ -27,20 +184,26 @@ export const LightingAndAtmosphere: React.FC<LightingProps> = ({ lowGraphics = f
     const t = state.clock.getElapsedTime();
     if (particlesRef.current) {
       const positions = particlesRef.current.geometry.attributes.position.array as Float32Array;
+      const riseSpeed = timeOfDay === 'midnight' ? 0.22 : 0.32;
       for (let i = 0; i < particleCount; i++) {
-        positions[i * 3 + 1] += delta * 0.32;
-        positions[i * 3] += Math.sin(t * 0.35 + i) * delta * 0.14;
+        positions[i * 3 + 1] += delta * riseSpeed;
+        positions[i * 3] += Math.sin(t * 0.4 + i) * delta * 0.16;
         if (positions[i * 3 + 1] > 16) {
           positions[i * 3 + 1] = 0.3;
         }
       }
       particlesRef.current.geometry.attributes.position.needsUpdate = true;
     }
+
+    if (starsRef.current && preset.starOpacity > 0) {
+      starsRef.current.rotation.y = t * 0.004;
+    }
+
     if (sunCoronaRef.current) {
       sunCoronaRef.current.rotation.z = t * 0.04;
     }
+
     if (sunbeamsRef.current) {
-      // Gentle subtle breathing of morning sun shafts
       const beamScale = 1 + Math.sin(t * 0.8) * 0.03;
       sunbeamsRef.current.scale.set(beamScale, 1, beamScale);
     }
@@ -48,20 +211,18 @@ export const LightingAndAtmosphere: React.FC<LightingProps> = ({ lowGraphics = f
 
   return (
     <>
-      {/* Luminous Morning Sky & Atmospheric Haze */}
-      <color attach="background" args={['#a2d9f2']} />
-      <fog attach="fog" args={['#d0eefb', 45, 175]} />
+      {/* Dynamic Sky Color & Atmospheric Fog */}
+      <color attach="background" args={[preset.bg]} />
+      <fog attach="fog" args={[preset.fog, preset.fogNear, preset.fogFar]} />
 
-      {/* Radiant Hemisphere Light: Clear sky cyan above, warm ivory-marble bounce below */}
-      <hemisphereLight
-        args={['#c8effe', '#f5eee3', 1.25]}
-      />
+      {/* Hemisphere Light */}
+      <hemisphereLight args={[preset.hemiSky, preset.hemiGround, preset.hemiIntensity]} />
 
-      {/* Primary Morning Golden Sun Directional Light */}
+      {/* Primary Key Celestial Light (Sun or Moon) */}
       <directionalLight
-        position={[38, 65, -28]}
-        intensity={2.6}
-        color="#fff4dc"
+        position={preset.keyPos}
+        intensity={preset.keyIntensity}
+        color={preset.keyColor}
         castShadow={!lowGraphics}
         shadow-mapSize-width={lowGraphics ? 1024 : 2048}
         shadow-mapSize-height={lowGraphics ? 1024 : 2048}
@@ -71,86 +232,112 @@ export const LightingAndAtmosphere: React.FC<LightingProps> = ({ lowGraphics = f
         shadow-camera-right={45}
         shadow-camera-top={45}
         shadow-camera-bottom={-45}
-        shadow-bias={-0.0004}
+        shadow-bias={-0.00015}
       />
 
-      {/* Secondary Soft Fill from opposite side to eliminate pitch black shadows */}
+      {/* Secondary Fill Light */}
       <directionalLight
-        position={[-32, 28, 32]}
-        intensity={0.7}
-        color="#ffe2ba"
+        position={preset.fillPos}
+        intensity={preset.fillIntensity}
+        color={preset.fillColor}
       />
 
       {/* Ground Bounce Fill Light */}
       <directionalLight
         position={[0, -20, 0]}
-        intensity={0.25}
-        color="#e8dcc4"
+        intensity={preset.bounceIntensity}
+        color={preset.bounceColor}
       />
 
-      {/* Morning Sky Dome (Rich Sky Blue down to Warm Peach Horizon) */}
+      {/* Realistic Atmospheric Sky Dome with Rayleigh Gradient */}
       <mesh position={[0, 0, 0]}>
         <sphereGeometry args={[95, 32, 32]} />
-        <meshBasicMaterial
-          color="#92cfed"
-          side={THREE.BackSide}
-        />
+        <meshBasicMaterial map={skyGradientTexture} side={THREE.BackSide} />
       </mesh>
 
-      {/* Horizon Warm Morning Glow Ring */}
+      {/* Horizon Atmospheric Glow Ring */}
       <mesh position={[0, 8, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[82, 94, 32]} />
         <meshBasicMaterial
-          color="#fde4b8"
+          color={preset.horizonColor}
           side={THREE.DoubleSide}
           transparent
-          opacity={0.55}
+          opacity={preset.horizonOpacity}
         />
       </mesh>
 
-      {/* Radiant Morning Sun in the Sky */}
-      <group position={[52, 78, -58]}>
-        {/* Core Sun Disk */}
-        <mesh>
-          <sphereGeometry args={[6.0, 32, 32]} />
-          <meshBasicMaterial color="#ffffff" />
-        </mesh>
-        {/* Inner Sun Halo */}
-        <mesh>
-          <sphereGeometry args={[8.5, 24, 24]} />
-          <meshBasicMaterial
-            color="#ffeaae"
+      {/* Overhead Twinkling Starfield (Sunset dusk & Midnight Gala) */}
+      {preset.starOpacity > 0 && (
+        <points ref={starsRef}>
+          <bufferGeometry>
+            <bufferAttribute
+              attach="attributes-position"
+              count={starCount}
+              array={starPositions}
+              itemSize={3}
+            />
+          </bufferGeometry>
+          <pointsMaterial
+            size={lowGraphics ? 0.5 : 0.72}
+            color="#f5f8ff"
             transparent
-            opacity={0.5}
+            opacity={preset.starOpacity}
+            depthWrite={false}
+          />
+        </points>
+      )}
+
+      {/* Celestial Sun / Full Moon Disc */}
+      <group position={preset.celestialPos}>
+        {/* Core Disk */}
+        <mesh>
+          <sphereGeometry args={[timeOfDay === 'midnight' ? 5.2 : 6.0, 32, 32]} />
+          <meshBasicMaterial color={preset.celestialCore} />
+        </mesh>
+        {/* Inner Halo */}
+        <mesh>
+          <sphereGeometry args={[timeOfDay === 'midnight' ? 7.6 : 8.5, 24, 24]} />
+          <meshBasicMaterial
+            color={preset.celestialHalo}
+            transparent
+            opacity={0.48}
             blending={THREE.AdditiveBlending}
             depthWrite={false}
           />
         </mesh>
-        {/* Outer Radiant Corona */}
+        {/* Outer Corona */}
         <mesh ref={sunCoronaRef} position={[0, 0, -0.5]}>
           <planeGeometry args={[32, 32]} />
           <meshBasicMaterial
-            color="#ffd978"
+            color={preset.celestialCorona}
             transparent
-            opacity={0.35}
+            opacity={timeOfDay === 'midnight' ? 0.25 : 0.35}
             blending={THREE.AdditiveBlending}
             depthWrite={false}
           />
         </mesh>
-        {/* Direct Sun Aura */}
-        <pointLight intensity={2.5} distance={200} color="#fff1cc" />
+        {/* Celestial Light Aura */}
+        <pointLight
+          intensity={preset.celestialPointIntensity}
+          distance={200}
+          color={preset.celestialHalo}
+        />
       </group>
 
-      {/* Volumetric Morning Sunbeams / Sun Shafts */}
-      {!lowGraphics && (
-        <group ref={sunbeamsRef} position={[25, 45, -20]} rotation={[0.45, -0.6, 0.2]}>
+      {/* Volumetric Sunbeams / Sun Shafts */}
+      {!lowGraphics && preset.showBeams && (
+        <group
+          ref={sunbeamsRef}
+          position={timeOfDay === 'sunset' ? [34, 28, -28] : [25, 45, -20]}
+          rotation={timeOfDay === 'sunset' ? [0.65, -0.75, 0.32] : [0.45, -0.6, 0.2]}
+        >
           {[-12, -4, 4, 12].map((xOffset, i) => (
-            <mesh key={`sunbeam-${i}`} position={[xOffset, 0, 0]} rotation={[0, 0, 0]}>
+            <mesh key={`sunbeam-${i}`} position={[xOffset, 0, 0]}>
               <cylinderGeometry args={[1.5, 9.0, 65, 12, 1, true]} />
               <meshBasicMaterial
-                color="#ffecc0"
+                color={preset.beamColor}
                 transparent
-                opacity={0.075}
+                opacity={preset.beamOpacity}
                 blending={THREE.AdditiveBlending}
                 side={THREE.DoubleSide}
                 depthWrite={false}
@@ -160,7 +347,7 @@ export const LightingAndAtmosphere: React.FC<LightingProps> = ({ lowGraphics = f
         </group>
       )}
 
-      {/* Floating Golden Morning Light Dust Motes */}
+      {/* Floating Sun Motes / Midnight Gala Fireflies */}
       <points ref={particlesRef}>
         <bufferGeometry>
           <bufferAttribute
@@ -171,10 +358,10 @@ export const LightingAndAtmosphere: React.FC<LightingProps> = ({ lowGraphics = f
           />
         </bufferGeometry>
         <pointsMaterial
-          size={lowGraphics ? 0.15 : 0.24}
-          color="#ffd66b"
+          size={lowGraphics ? preset.moteSize * 0.7 : preset.moteSize}
+          color={preset.moteColor}
           transparent
-          opacity={0.75}
+          opacity={preset.moteOpacity}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
         />

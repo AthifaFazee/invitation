@@ -1,134 +1,411 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { WEDDING_CONFIG } from '../../config/wedding';
-import { X, Calendar, Clock, MapPin, Sparkles, Navigation, Send } from 'lucide-react';
+import { X, Calendar, Clock, MapPin, Sparkles, Navigation, Heart, Award } from 'lucide-react';
+import confetti from 'canvas-confetti';
 import { palaceAudio } from '../../game/audio/PalaceAudio';
+import { WeddingCountdown } from '../Countdown/WeddingCountdown';
 
 interface WeddingInfoModalProps {
   onClose: () => void;
-  onOpenRSVP: () => void;
 }
 
-export const WeddingInfoModal: React.FC<WeddingInfoModalProps> = ({ onClose, onOpenRSVP }) => {
+export const WeddingInfoModal: React.FC<WeddingInfoModalProps> = ({ onClose }) => {
+  const [posterTheme, setPosterTheme] = useState<'champagne' | 'emerald'>('champagne');
+
+  const groomName = WEDDING_CONFIG.couple.groom;
+  const brideName = WEDDING_CONFIG.couple.bride;
+
+  const handleShowerBlessings = () => {
+    palaceAudio.playRandomChime();
+    confetti({
+      particleCount: 120,
+      spread: 90,
+      origin: { y: 0.6 },
+      colors: ['#ffd055', '#e63946', '#ffffff', '#2a9d8f', '#edd28c'],
+    });
+  };
+
+  const isChampagne = posterTheme === 'champagne';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-gradient-to-b from-[#062c24] via-[#07241e] to-[#031311] border-2 border-palace-gold/50 rounded-3xl p-6 sm:p-10 shadow-gold-glow text-center my-8">
+    <div className="fixed inset-0 z-50 flex justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-fade-in overflow-y-auto">
+      {/* Outer Poster Shadow & Wrapper */}
+      <div className="relative w-full max-w-xl my-auto py-2">
         {/* Close Button */}
         <button
           onClick={() => {
             palaceAudio.playInteractionFeedback();
             onClose();
           }}
-          className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 border border-palace-gold/30 flex items-center justify-center text-palace-ivory hover:text-palace-gold"
+          className="absolute -top-1 -right-1 z-30 w-10 h-10 rounded-full bg-black/70 border-2 border-palace-gold text-palace-ivory hover:text-palace-gold hover:scale-105 transition-all flex items-center justify-center shadow-lg"
+          aria-label="Close Poster"
         >
           <X className="w-5 h-5" />
         </button>
 
-        {/* Islamic Greeting & Bismillah */}
-        <div className="mb-4">
-          <div className="flex items-center justify-center gap-2 mb-2 text-palace-gold">
-            <Sparkles className="w-4 h-4 animate-pulse" />
-            <span className="text-xs uppercase tracking-[0.25em] font-semibold">
-              The Royal Nikah Invitation
-            </span>
-            <Sparkles className="w-4 h-4 animate-pulse" />
-          </div>
-          <p className="font-serif italic text-sm sm:text-base text-palace-gold-light max-w-lg mx-auto">
-            "{WEDDING_CONFIG.couple.welcomeGreeting}"
-          </p>
+        {/* Theme Quick Toggle (Champagne Gold / Imperial Emerald) */}
+        <div className="absolute top-3 left-4 z-20 flex items-center gap-1.5 bg-black/40 backdrop-blur-sm p-1 rounded-full border border-palace-gold/40 text-[10px] font-semibold">
+          <button
+            onClick={() => {
+              palaceAudio.playInteractionFeedback();
+              setPosterTheme('champagne');
+            }}
+            className={`px-2.5 py-1 rounded-full transition-all ${
+              isChampagne
+                ? 'bg-gradient-to-r from-[#eed28b] to-[#dfb15b] text-[#062c24] font-bold shadow-sm'
+                : 'text-palace-ivory/80 hover:text-palace-gold'
+            }`}
+          >
+            Champagne Gold
+          </button>
+          <button
+            onClick={() => {
+              palaceAudio.playInteractionFeedback();
+              setPosterTheme('emerald');
+            }}
+            className={`px-2.5 py-1 rounded-full transition-all ${
+              !isChampagne
+                ? 'bg-gradient-to-r from-[#0d4738] to-[#062c24] text-[#ffd055] font-bold border border-palace-gold/50 shadow-sm'
+                : 'text-palace-ivory/80 hover:text-palace-gold'
+            }`}
+          >
+            Imperial Emerald
+          </button>
         </div>
 
-        {/* Couple Names */}
-        <h1 className="font-serif text-3xl sm:text-5xl font-bold text-palace-ivory tracking-wide mb-1">
-          {WEDDING_CONFIG.couple.groom} & {WEDDING_CONFIG.couple.bride}
-        </h1>
-        <p className="font-display text-xs sm:text-sm text-palace-gold uppercase tracking-[0.2em] mb-6">
-          {WEDDING_CONFIG.couple.tagline}
-        </p>
+        {/* =========================================================================
+            THE ROYAL INVITATION POSTER CARD
+        ========================================================================== */}
+        <div
+          className={`relative w-full rounded-2xl sm:rounded-3xl p-6 sm:p-10 shadow-[0_25px_65px_-12px_rgba(0,0,0,0.85)] border-4 transition-colors duration-500 overflow-hidden select-text ${
+            isChampagne
+              ? 'bg-gradient-to-b from-[#fdfbf7] via-[#f7f2e7] to-[#ede3d0] border-[#cda250] text-[#08352b]'
+              : 'bg-gradient-to-b from-[#062c24] via-[#08392f] to-[#031914] border-[#dfb15b] text-[#fcfbf7]'
+          }`}
+        >
+          {/* Subtle Linen & Arabesque Background Watermark */}
+          <div
+            className={`absolute inset-0 opacity-[0.06] pointer-events-none ${
+              isChampagne
+                ? 'bg-[radial-gradient(#08352b_1.2px,transparent_1.2px)] [background-size:22px_22px]'
+                : 'bg-[radial-gradient(#dfb15b_1.2px,transparent_1.2px)] [background-size:22px_22px]'
+            }`}
+          />
 
-        {/* Invitation Text */}
-        <p className="text-xs sm:text-sm text-palace-ivory-muted max-w-md mx-auto mb-8 font-light leading-relaxed">
-          {WEDDING_CONFIG.couple.subheading}
-        </p>
+          {/* Intricate Multi-Layered Gold Filigree Foil Borders */}
+          <div
+            className={`absolute inset-2 sm:inset-3 rounded-xl sm:rounded-2xl border-2 pointer-events-none transition-colors ${
+              isChampagne ? 'border-[#cda250]/80' : 'border-[#dfb15b]/80'
+            }`}
+          />
+          <div
+            className={`absolute inset-3 sm:inset-4 rounded-lg sm:rounded-xl border pointer-events-none transition-colors ${
+              isChampagne ? 'border-[#0d4738]/25' : 'border-[#ffd055]/30'
+            }`}
+          />
 
-        {/* Ceremony Details Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8 text-left">
-          {/* Date & Time */}
-          <div className="p-4 rounded-2xl bg-black/30 border border-palace-gold/30">
-            <div className="flex items-center gap-2 text-palace-gold mb-2 font-display text-sm font-semibold">
-              <Calendar className="w-4 h-4" />
-              <span>Wedding Date</span>
-            </div>
-            <p className="text-sm sm:text-base font-bold text-palace-ivory mb-1">
-              {WEDDING_CONFIG.schedule.weddingDate}
-            </p>
-            <div className="flex items-center gap-1.5 text-xs text-palace-gold-light">
-              <Clock className="w-3.5 h-3.5" />
-              <span>Nikah Ceremony: {WEDDING_CONFIG.schedule.nikahTime}</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-xs text-palace-gold-light mt-1">
-              <Clock className="w-3.5 h-3.5" />
-              <span>Reception Feast: {WEDDING_CONFIG.schedule.receptionTime}</span>
-            </div>
-          </div>
-
-          {/* Venue & Location */}
-          <div className="p-4 rounded-2xl bg-black/30 border border-palace-gold/30">
-            <div className="flex items-center gap-2 text-palace-gold mb-2 font-display text-sm font-semibold">
-              <MapPin className="w-4 h-4" />
-              <span>Ceremony Venue</span>
-            </div>
-            <p className="text-sm sm:text-base font-bold text-palace-ivory mb-1">
-              {WEDDING_CONFIG.venue.name}
-            </p>
-            <p className="text-xs text-palace-ivory-muted mb-2">
-              {WEDDING_CONFIG.venue.address}, {WEDDING_CONFIG.venue.cityAndCountry}
-            </p>
-            <a
-              href={WEDDING_CONFIG.venue.googleMapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-palace-gold hover:underline"
+          {/* Corner Floral Filigree Ring Medallions */}
+          {[
+            'bottom-4 left-4 sm:bottom-5 sm:left-5',
+            'bottom-4 right-4 sm:bottom-5 sm:right-5',
+          ].map((pos, ci) => (
+            <div
+              key={`medallion-${ci}`}
+              className={`absolute ${pos} w-6 h-6 sm:w-7 sm:h-7 pointer-events-none flex items-center justify-center opacity-90`}
             >
-              <Navigation className="w-3 h-3" />
-              <span>Open in Google Maps</span>
-            </a>
+              <div
+                className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
+                  isChampagne
+                    ? 'border-[#cda250] bg-[#f7f2e7]'
+                    : 'border-[#dfb15b] bg-[#062c24]'
+                }`}
+              >
+                <div
+                  className={`w-2 h-2 rounded-full ${
+                    isChampagne ? 'bg-[#0d4738]' : 'bg-[#ffd055]'
+                  }`}
+                />
+              </div>
+            </div>
+          ))}
+
+          {/* Decorative Corner Floral Garlands */}
+          <div className="absolute top-3 left-3 sm:top-4 sm:left-4 pointer-events-none text-xl sm:text-2xl opacity-80 select-none">
+            🌺🍃
           </div>
-        </div>
+          <div className="absolute top-3 right-3 sm:top-4 sm:right-4 pointer-events-none text-xl sm:text-2xl opacity-80 select-none transform scale-x-[-1]">
+            🌺🍃
+          </div>
 
-        {/* Dress Code & Notes */}
-        <div className="p-4 rounded-2xl bg-palace-emerald/40 border border-palace-gold/20 text-xs text-palace-ivory-muted text-left mb-8 space-y-1.5">
-          <p>
-            <strong className="text-palace-gold font-display">Dress Code: </strong>
-            {WEDDING_CONFIG.ceremony.dressCode}
-          </p>
-          <p>
-            <strong className="text-palace-gold font-display">Respectful Etiquette: </strong>
-            {WEDDING_CONFIG.ceremony.photographyNote}
-          </p>
-        </div>
+          {/* =========================================================================
+              1. POSTER HEADER: BISMILLAH & SACRED CALLIGRAPHY
+          ========================================================================== */}
+          <div className="text-center pt-2 mb-4 relative z-10">
+            {/* Arabic Bismillah Calligraphy */}
+            <p
+              className={`font-serif text-2xl sm:text-3xl font-bold tracking-wider leading-relaxed ${
+                isChampagne ? 'text-[#a37526]' : 'text-[#ffd055]'
+              }`}
+              style={{ fontFamily: '"Traditional Arabic", "Amiri", "Scheherazade", serif' }}
+            >
+              بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+            </p>
 
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <button
-            onClick={() => {
-              palaceAudio.playInteractionFeedback();
-              onOpenRSVP();
-            }}
-            className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-gradient-to-r from-palace-gold to-[#edd28c] text-palace-dark font-display font-bold text-sm tracking-wide shadow-gold-glow hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2"
-          >
-            <Send className="w-4 h-4" />
-            <span>Respond to RSVP</span>
-          </button>
+            <p
+              className={`font-display text-[9px] sm:text-[10px] uppercase tracking-[0.25em] font-semibold mt-1 ${
+                isChampagne ? 'text-[#0d4738]/90' : 'text-[#f5e3ad]'
+              }`}
+            >
+              IN THE NAME OF ALLAH, MOST GRACIOUS, MOST MERCIFUL
+            </p>
 
-          <button
-            onClick={() => {
-              palaceAudio.playInteractionFeedback();
-              onClose();
-            }}
-            className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-transparent border border-palace-gold/40 text-palace-ivory hover:border-palace-gold text-sm font-medium transition-all"
-          >
-            Back to Palace
-          </button>
+            {/* Gold Filigree Divider */}
+            <div className="flex items-center justify-center gap-2 mt-2">
+              <span className={`h-[1px] w-12 sm:w-16 ${isChampagne ? 'bg-[#cda250]/70' : 'bg-[#dfb15b]/70'}`} />
+              <Sparkles className={`w-3.5 h-3.5 ${isChampagne ? 'text-[#cda250]' : 'text-[#ffd055]'}`} />
+              <span className={`h-[1px] w-12 sm:w-16 ${isChampagne ? 'bg-[#cda250]/70' : 'bg-[#dfb15b]/70'}`} />
+            </div>
+          </div>
+
+          {/* =========================================================================
+              2. INVITATION PROCLAMATION & ROYAL COUPLE MONOGRAM
+          ========================================================================== */}
+          <div className="text-center mb-5 relative z-10">
+            <p
+              className={`font-display text-[9px] sm:text-[11px] uppercase tracking-[0.22em] font-medium mb-2 ${
+                isChampagne ? 'text-[#0d4738]/80' : 'text-[#e6e2d8]/90'
+              }`}
+            >
+              WITH THE BLESSINGS OF ALLAH & OUR FAMILIES
+            </p>
+
+            {/* Royal Gold Laurel Monogram Medallion */}
+            <div className="relative mx-auto w-20 h-20 sm:w-24 sm:h-24 my-2 flex items-center justify-center">
+              {/* Outer Laurel Ring */}
+              <div
+                className={`absolute inset-0 rounded-full border-2 border-dashed transition-colors ${
+                  isChampagne ? 'border-[#cda250]' : 'border-[#dfb15b]'
+                }`}
+              />
+              <div
+                className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full flex flex-col items-center justify-center shadow-md transition-colors ${
+                  isChampagne
+                    ? 'bg-gradient-to-b from-[#0d4738] to-[#062c24] text-[#ffd055] border-2 border-[#cda250]'
+                    : 'bg-gradient-to-b from-[#faf7f0] to-[#ecdcb3] text-[#062c24] border-2 border-[#ffd055]'
+                }`}
+              >
+                <div className="flex items-center gap-1 text-sm sm:text-base font-serif font-black tracking-widest">
+                  <span>👑</span>
+                  <span>❤️</span>
+                  <span>👰</span>
+                </div>
+                <span className="text-[9px] font-display uppercase tracking-widest font-bold mt-0.5">
+                  NIKAH
+                </span>
+              </div>
+            </div>
+
+            {/* Couple Names — Grand Regal Display Calligraphy */}
+            <h1
+              className={`font-serif text-3xl sm:text-5xl font-extrabold tracking-wide my-2 drop-shadow-sm ${
+                isChampagne ? 'text-[#062c24]' : 'text-[#fcfbf7]'
+              }`}
+            >
+              <span>{groomName}</span>
+              <span className={`mx-2 italic font-serif font-normal ${isChampagne ? 'text-[#a37526]' : 'text-[#ffd055]'}`}>
+                &
+              </span>
+              <span>{brideName}</span>
+            </h1>
+
+            {/* Romantic Sacred Tagline */}
+            <p
+              className={`font-display text-[10px] sm:text-xs uppercase tracking-[0.22em] font-semibold ${
+                isChampagne ? 'text-[#a37526]' : 'text-[#ffd055]'
+              }`}
+            >
+              {WEDDING_CONFIG.couple.tagline}
+            </p>
+
+            {/* Invitation Subheading */}
+            <p
+              className={`font-serif italic text-xs sm:text-sm max-w-md mx-auto mt-2 leading-relaxed ${
+                isChampagne ? 'text-[#08352b]/85' : 'text-[#e6e2d8]/85'
+              }`}
+            >
+              "{WEDDING_CONFIG.couple.subheading}"
+            </p>
+          </div>
+
+          {/* =========================================================================
+              3. BESPOKE WEDDING POSTER DETAILS (DATE, SCHEDULE & VENUE)
+          ========================================================================== */}
+          <div className="relative z-10 my-4 sm:my-6">
+            {/* Center Decorative Divider */}
+            <div className="flex items-center justify-center gap-3 mb-4">
+              <span className={`h-[1px] flex-1 ${isChampagne ? 'bg-[#cda250]/40' : 'bg-[#dfb15b]/40'}`} />
+              <span
+                className={`font-display text-[10px] sm:text-xs uppercase tracking-[0.25em] font-bold ${
+                  isChampagne ? 'text-[#0d4738]' : 'text-[#ffd055]'
+                }`}
+              >
+                ❖ CEREMONY & CELEBRATION ❖
+              </span>
+              <span className={`h-[1px] flex-1 ${isChampagne ? 'bg-[#cda250]/40' : 'bg-[#dfb15b]/40'}`} />
+            </div>
+
+            {/* Poster Schedule & Venue Columns (Presented as Classic Invitation Lettering) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-center sm:text-left">
+              {/* Left Column: Date & Program */}
+              <div
+                className={`p-4 rounded-xl border transition-colors ${
+                  isChampagne
+                    ? 'bg-[#ffffff]/60 border-[#cda250]/50 shadow-sm'
+                    : 'bg-black/35 border-[#dfb15b]/35 shadow-inner'
+                }`}
+              >
+                <div className="flex items-center justify-center sm:justify-start gap-1.5 mb-1.5">
+                  <Calendar className={`w-4 h-4 ${isChampagne ? 'text-[#a37526]' : 'text-[#ffd055]'}`} />
+                  <span
+                    className={`font-display text-[11px] uppercase tracking-wider font-bold ${
+                      isChampagne ? 'text-[#a37526]' : 'text-[#ffd055]'
+                    }`}
+                  >
+                    THE WEDDING DATE
+                  </span>
+                </div>
+
+                <p
+                  className={`font-serif text-base sm:text-lg font-bold leading-tight ${
+                    isChampagne ? 'text-[#062c24]' : 'text-[#fcfbf7]'
+                  }`}
+                >
+                  {WEDDING_CONFIG.schedule.weddingDate}
+                </p>
+
+                <div className="mt-2.5 space-y-1 text-xs">
+                  <div className="flex items-center justify-center sm:justify-start gap-1.5">
+                    <Clock className="w-3.5 h-3.5 opacity-70" />
+                    <span>Nikah Ceremony: {WEDDING_CONFIG.schedule.nikahTime}</span>
+                  </div>
+                  <div className="flex items-center justify-center sm:justify-start gap-1.5">
+                    <Clock className="w-3.5 h-3.5 opacity-70" />
+                    <span>Celebration: {WEDDING_CONFIG.schedule.receptionTime}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Palace Venue */}
+              <div
+                className={`p-4 rounded-xl border transition-colors ${
+                  isChampagne
+                    ? 'bg-[#ffffff]/60 border-[#cda250]/50 shadow-sm'
+                    : 'bg-black/35 border-[#dfb15b]/35 shadow-inner'
+                }`}
+              >
+                <div className="flex items-center justify-center sm:justify-start gap-1.5 mb-1.5">
+                  <MapPin className={`w-4 h-4 ${isChampagne ? 'text-[#a37526]' : 'text-[#ffd055]'}`} />
+                  <span
+                    className={`font-display text-[11px] uppercase tracking-wider font-bold ${
+                      isChampagne ? 'text-[#a37526]' : 'text-[#ffd055]'
+                    }`}
+                  >
+                    ROYAL VENUE
+                  </span>
+                </div>
+
+                <p
+                  className={`font-serif text-base sm:text-lg font-bold leading-tight ${
+                    isChampagne ? 'text-[#062c24]' : 'text-[#fcfbf7]'
+                  }`}
+                >
+                  {WEDDING_CONFIG.venue.name}
+                </p>
+
+                <p className="mt-1 text-xs opacity-85 leading-snug">
+                  {WEDDING_CONFIG.venue.address}, {WEDDING_CONFIG.venue.cityAndCountry}
+                </p>
+
+                <a
+                  href={WEDDING_CONFIG.venue.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center gap-1 text-[11px] font-semibold mt-2 hover:underline ${
+                    isChampagne ? 'text-[#a37526]' : 'text-[#ffd055]'
+                  }`}
+                >
+                  <Navigation className="w-3 h-3" />
+                  <span>Open in Google Maps</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Live Marriage Countdown */}
+            <div className="mt-4">
+              <WeddingCountdown variant={isChampagne ? 'light' : 'card'} />
+            </div>
+
+            {/* Poster Etiquette & Dress Code Ribbon */}
+            <div
+              className={`mt-4 p-3.5 rounded-xl border text-center text-xs leading-relaxed transition-colors ${
+                isChampagne
+                  ? 'bg-[#f4ebe0] border-[#cda250]/40 text-[#0d4738]'
+                  : 'bg-[#04241d]/80 border-[#dfb15b]/30 text-[#e6e2d8]'
+              }`}
+            >
+              <p>
+                <strong className={`font-display uppercase tracking-wider text-[11px] ${isChampagne ? 'text-[#a37526]' : 'text-[#ffd055]'}`}>
+                  Dress Code:
+                </strong>{' '}
+                {WEDDING_CONFIG.ceremony.dressCode}
+              </p>
+              <p className="mt-1 text-[11px] opacity-80 italic">
+                {WEDDING_CONFIG.ceremony.photographyNote}
+              </p>
+            </div>
+          </div>
+
+          {/* =========================================================================
+              4. ROYAL WAX SEAL EMBLEM & ACTION BUTTONS
+          ========================================================================== */}
+          <div className="relative z-10 pt-4 border-t border-[#cda250]/40 flex flex-col items-center">
+            {/* Gold Wax Seal Medallion */}
+            <div className="flex items-center justify-center gap-2 mb-4 text-[10px] font-display uppercase tracking-[0.25em] opacity-80 font-bold">
+              <span>❀</span>
+              <span>OFFICIAL ROYAL WEDDING INVITATION</span>
+              <span>❀</span>
+            </div>
+
+            <div className="w-full flex flex-col sm:flex-row items-center justify-center gap-3">
+              {/* Shower Rose Petals Button */}
+              <button
+                onClick={handleShowerBlessings}
+                className={`w-full sm:w-auto px-7 py-3 rounded-full text-xs font-display font-bold uppercase tracking-wider shadow-lg hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-1.5 border ${
+                  isChampagne
+                    ? 'bg-gradient-to-r from-[#0d4738] to-[#062c24] text-[#ffd055] border-[#cda250] hover:brightness-110'
+                    : 'bg-gradient-to-r from-[#ffd055] to-[#dfb15b] text-[#062c24] border-[#ffd055] hover:brightness-110 shadow-gold-glow'
+                }`}
+              >
+                <span>🌹</span>
+                <span>Shower Blessings</span>
+              </button>
+
+              {/* Back to Palace Button */}
+              <button
+                onClick={() => {
+                  palaceAudio.playInteractionFeedback();
+                  onClose();
+                }}
+                className={`w-full sm:w-auto px-6 py-3 rounded-full text-xs font-medium border transition-colors ${
+                  isChampagne
+                    ? 'border-[#0d4738]/30 hover:border-[#0d4738] text-[#0d4738]'
+                    : 'border-[#dfb15b]/30 hover:border-[#dfb15b] text-[#e6e2d8]'
+                }`}
+              >
+                Return to Palace
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

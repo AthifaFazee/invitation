@@ -25,7 +25,7 @@ const DESTINATIONS: {
   {
     id: 'celebration',
     name: 'Royal Celebration',
-    subtitle: 'Dining Banquet & RSVP',
+    subtitle: 'Dining Banquet & Kahwah',
     mapX: 50,
     mapY: 76,
   },
@@ -81,35 +81,35 @@ export const MiniMap: React.FC<MiniMapProps> = ({ playerPosition, onFastTravel }
           setIsOpen(!isOpen);
         }}
         title="Open Palace Map / Fast Travel"
-        className="w-10 h-10 rounded-full bg-palace-dark/80 backdrop-blur-md border border-palace-gold/40 flex items-center justify-center text-palace-gold shadow-lg hover:border-palace-gold transition-all"
+        className="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-palace-dark/80 backdrop-blur-md border border-palace-gold/40 flex items-center justify-center text-palace-gold shadow-lg hover:border-palace-gold transition-all"
       >
-        <Map className="w-5 h-5" />
+        <Map className="w-4 h-4 lg:w-5 lg:h-5" />
       </button>
 
       {/* Full Interactive Palace Map Modal */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-          <div className="relative w-full max-w-xl bg-gradient-to-b from-[#062c24] to-[#031311] border-2 border-palace-gold/50 rounded-3xl p-6 shadow-gold-glow text-center">
+        <div className="fixed inset-0 z-50 flex justify-center overflow-y-auto p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in">
+          <div className="relative w-full max-w-xl my-auto bg-gradient-to-b from-[#062c24] to-[#031311] border-2 border-palace-gold/50 rounded-3xl p-4 sm:p-6 shadow-gold-glow text-center">
             {/* Close button */}
             <button
               onClick={() => setIsOpen(false)}
-              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 border border-palace-gold/30 flex items-center justify-center text-palace-ivory hover:text-palace-gold"
+              className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 w-9 h-9 rounded-full bg-black/40 border border-palace-gold/30 flex items-center justify-center text-palace-ivory hover:text-palace-gold z-20"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="flex items-center justify-center gap-2 mb-1">
               <Compass className="w-5 h-5 text-palace-gold animate-spin-slow" />
-              <h3 className="font-display text-xl sm:text-2xl font-bold text-palace-ivory">
+              <h3 className="font-display text-lg sm:text-2xl font-bold text-palace-ivory">
                 Palace Map & Fast Travel
               </h3>
             </div>
-            <p className="text-xs sm:text-sm text-palace-ivory-muted mb-6">
+            <p className="text-xs sm:text-sm text-palace-ivory-muted mb-3 sm:mb-5">
               Click any pavilion, courtyard, or arrival gate to travel immediately.
             </p>
 
             {/* Visual 2D Palace Map Canvas */}
-            <div className="relative w-full aspect-square max-w-sm mx-auto bg-[#041c17] border-2 border-palace-gold/40 rounded-2xl overflow-hidden shadow-inner p-3">
+            <div className="relative w-full aspect-square max-w-[min(24rem,56dvh)] mx-auto bg-[#041c17] border-2 border-palace-gold/40 rounded-2xl overflow-hidden shadow-inner p-3">
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-15">
                 <div className="w-48 h-48 rounded-full border-2 border-dashed border-palace-gold" />
                 <div className="absolute w-60 h-0.5 bg-palace-gold" />

@@ -31,17 +31,30 @@ export const INITIAL_QUESTS: Quest[] = [
     },
   },
   {
-    id: 'quest-nikah',
-    title: 'Visit the Grand Nikah Hall',
-    description: 'Ascend to the grand sanctuary to view the sacred ceremony details.',
-    targetLocation: 'nikah',
+    id: 'quest-joota',
+    title: "Joota Chupai: Find Groom's Shoes",
+    description:
+      'Search behind the northwest palm trees in the Moonlight Garden to find the hidden golden Jooti shoes!',
+    targetLocation: 'garden',
     completed: false,
   },
   {
-    id: 'quest-rsvp',
-    title: 'Complete the RSVP',
-    description: 'Enter the Royal Celebration hall and respond to the invitation.',
+    id: 'quest-friends',
+    title: "Bride's Friends & Family Wishes",
+    description:
+      "Talk with the Bride's Friends (Sai, Mufi, Alru, Rukku) and Family (Asi, Thasni, Safri, Kuttapa, Rafeek, Mansoor, Syed, Ameen) to hear their heartfelt wishes!",
     targetLocation: 'celebration',
+    completed: false,
+    progress: {
+      current: 0,
+      total: 2,
+    },
+  },
+  {
+    id: 'quest-nikah',
+    title: 'Royal Stage Audience with Couple',
+    description: 'Complete the fun wedding games to unlock the stage audience with the Bride & Groom!',
+    targetLocation: 'nikah',
     completed: false,
   },
 ];

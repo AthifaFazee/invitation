@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import * as THREE from 'three';
+import { getRoyalCarpetTexture, getRoyalCarpetNormalTexture } from './ProceduralTextures';
 
 interface GrandEntranceStairsProps {
   marbleTexture?: THREE.Texture | null;
@@ -17,6 +18,9 @@ export const GrandEntranceStairs: React.FC<GrandEntranceStairsProps> = ({ marble
   const runnerLength = 25.0; // from z=47.0 down to z=22.0
   const runnerCenterZ = 34.5; // (47 + 22) / 2
 
+  const carpetTexture = useMemo(() => getRoyalCarpetTexture(), []);
+  const carpetNormal = useMemo(() => getRoyalCarpetNormalTexture(), []);
+
   // Stanchion posts along both flanks of the red carpet
   const stanchionZPositions = [45.0, 40.5, 36.5, 32.5, 28.5, 24.5];
   const stanchionX = 3.1; // wide 6.2m open corridor
@@ -33,7 +37,12 @@ export const GrandEntranceStairs: React.FC<GrandEntranceStairsProps> = ({ marble
         receiveShadow
       >
         <planeGeometry args={[carpetWidth, runnerLength]} />
-        <meshStandardMaterial color="#8b1420" roughness={0.7} />
+        <meshStandardMaterial
+          map={carpetTexture}
+          normalMap={carpetNormal}
+          normalScale={new THREE.Vector2(0.6, 0.6)}
+          roughness={0.62}
+        />
       </mesh>
 
       {/* Gold Bullion Piping / Border Fringe on Left and Right Edges */}

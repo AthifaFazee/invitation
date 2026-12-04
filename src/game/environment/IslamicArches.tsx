@@ -1,6 +1,11 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { getMarbleTexture, getEmeraldZellijTexture } from './ProceduralTextures';
+import {
+  getMarbleTexture,
+  getMarbleNormalTexture,
+  getMarbleRoughnessTexture,
+  getEmeraldZellijTexture,
+} from './ProceduralTextures';
 
 interface ArchProps {
   position: [number, number, number];
@@ -20,6 +25,8 @@ export const GrandIslamicArch: React.FC<ArchProps> = ({
   const pillarRadius = 0.44;
   const halfWidth = width / 2;
   const marbleTexture = useMemo(() => getMarbleTexture(), []);
+  const marbleNormal = useMemo(() => getMarbleNormalTexture(), []);
+  const marbleRoughness = useMemo(() => getMarbleRoughnessTexture(), []);
   const zellijTexture = useMemo(() => getEmeraldZellijTexture(), []);
 
   return (
@@ -29,9 +36,12 @@ export const GrandIslamicArch: React.FC<ArchProps> = ({
         <cylinderGeometry args={[pillarRadius, pillarRadius * 1.12, height, 18]} />
         <meshStandardMaterial
           map={marbleTexture}
+          normalMap={marbleNormal}
+          normalScale={new THREE.Vector2(0.35, 0.35)}
+          roughnessMap={marbleRoughness}
           color={emeraldAccent ? '#e8f2ef' : '#fcfaf5'}
-          roughness={0.25}
-          metalness={0.08}
+          roughness={0.2}
+          metalness={0.06}
         />
       </mesh>
       {/* Left Base Pedestal */}
@@ -50,9 +60,12 @@ export const GrandIslamicArch: React.FC<ArchProps> = ({
         <cylinderGeometry args={[pillarRadius, pillarRadius * 1.12, height, 18]} />
         <meshStandardMaterial
           map={marbleTexture}
+          normalMap={marbleNormal}
+          normalScale={new THREE.Vector2(0.35, 0.35)}
+          roughnessMap={marbleRoughness}
           color={emeraldAccent ? '#e8f2ef' : '#fcfaf5'}
-          roughness={0.25}
-          metalness={0.08}
+          roughness={0.2}
+          metalness={0.06}
         />
       </mesh>
       {/* Right Base Pedestal */}

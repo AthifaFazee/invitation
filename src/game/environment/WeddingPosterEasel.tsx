@@ -52,7 +52,7 @@ function createWeddingPosterTexture(): THREE.CanvasTexture {
   ctx.lineWidth = 2;
   ctx.strokeRect(58, 58, canvas.width - 116, canvas.height - 116);
 
-  // Corner 8-Point Islamic Star / Arabesque Flourishes
+  // Corner Botanical Lotus Rosette Flourishes
   const drawCornerFlourish = (cx: number, cy: number) => {
     ctx.save();
     ctx.translate(cx, cy);
@@ -62,17 +62,22 @@ function createWeddingPosterTexture(): THREE.CanvasTexture {
     ctx.arc(0, 0, 24, 0, Math.PI * 2);
     ctx.stroke();
 
+    // 6 Rounded Emerald Floral Petals
     ctx.fillStyle = '#0d4738';
-    ctx.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const angle = (i * Math.PI) / 4;
-      const r = i % 2 === 0 ? 20 : 10;
-      const px = Math.cos(angle) * r;
-      const py = Math.sin(angle) * r;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
+    for (let i = 0; i < 6; i++) {
+      ctx.save();
+      ctx.rotate((i * Math.PI) / 3);
+      ctx.beginPath();
+      ctx.ellipse(0, -11, 5.5, 9.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
     }
-    ctx.closePath();
+
+    // Center gold medallion pearl
+    ctx.fillStyle = '#cda250';
+    ctx.beginPath();
+    ctx.arc(0, 0, 6, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   };
@@ -95,7 +100,7 @@ function createWeddingPosterTexture(): THREE.CanvasTexture {
   ctx.letterSpacing = '6px';
   ctx.fillText('IN THE NAME OF ALLAH, MOST GRACIOUS, MOST MERCIFUL', canvas.width / 2, 175);
 
-  // Thin Gold Divider with Star
+  // Thin Gold Divider with Floral Ornament
   ctx.strokeStyle = '#cda250';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -105,7 +110,7 @@ function createWeddingPosterTexture(): THREE.CanvasTexture {
 
   ctx.fillStyle = '#cda250';
   ctx.font = '22px serif';
-  ctx.fillText('✦ ❖ ✦', canvas.width / 2, 215);
+  ctx.fillText('❀  ❖  ❀', canvas.width / 2, 215);
 
   // 4. Welcome Text
   ctx.fillStyle = '#4a3b2c';
@@ -213,8 +218,8 @@ function createWeddingPosterTexture(): THREE.CanvasTexture {
   const brideName = WEDDING_CONFIG.couple.bride || 'Bride';
 
   ctx.fillStyle = '#0d4738';
-  ctx.font = 'bold 74px "Playfair Display", "Cinzel", Georgia, serif';
-  ctx.fillText(`${groomName}  &  ${brideName}`, canvas.width / 2, 875);
+  ctx.font = 'bold 64px "Playfair Display", "Cinzel", Georgia, serif';
+  ctx.fillText(`${groomName}  &  ${brideName}`, canvas.width / 2, 875, 840);
 
   // Gold flourishing underline
   ctx.strokeStyle = '#cda250';
@@ -254,7 +259,7 @@ function createWeddingPosterTexture(): THREE.CanvasTexture {
   // Bottom Floral Crest
   ctx.fillStyle = '#cda250';
   ctx.font = '26px serif';
-  ctx.fillText('❖  ✦  ❖', canvas.width / 2, 1335);
+  ctx.fillText('❖  ❀  ❖', canvas.width / 2, 1335);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -496,13 +501,14 @@ export const WeddingPosterEasel: React.FC<WeddingPosterEaselProps> = ({
         {/* Glowing Candle Flame */}
         <mesh position={[0, 0.12, 0]}>
           <sphereGeometry args={[0.025, 8, 8]} />
-          <meshStandardMaterial color="#fff3cc" emissive="#ffc107" emissiveIntensity={1.4} />
+          <meshStandardMaterial color="#fff3cc" emissive="#ffc107" emissiveIntensity={1.8} />
         </mesh>
-        <pointLight color="#ffe082" intensity={0.9} distance={3.5} />
       </group>
 
-      {/* Warm Ambient Spotlight casting glow on the Welcome Poster */}
-      <pointLight position={[0, 2.2, 0.8]} intensity={1.2} distance={5} color="#fff6e0" />
+      {/* Warm Ambient Spotlight casting glow on the Welcome Poster when approached */}
+      {isNearby && (
+        <pointLight position={[0, 2.2, 0.8]} intensity={1.4} distance={3.8} color="#fff6e0" />
+      )}
 
       {/* Interactive Floating Halo Indicator */}
       {isNearby && (

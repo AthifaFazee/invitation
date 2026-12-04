@@ -86,23 +86,6 @@ export const PALACE_COLLIDERS: Collider[] = [
   { type: 'circle', x: 3.1, z: 28.5, radius: 0.3, name: 'Stanchion R5' },
   { type: 'circle', x: 3.1, z: 24.5, radius: 0.3, name: 'Stanchion R6' },
 
-  // =========================================================================
-  // BRIDE'S FRIENDS GANG (BRIDE SQUAD - 5 Friends on Left Flank)
-  // =========================================================================
-  { type: 'circle', x: -3.4, z: 32.5, radius: 0.52, name: "Zainab (Maid of Honor)" },
-  { type: 'circle', x: -4.3, z: 33.3, radius: 0.52, name: "Aisha (Henna Artist)" },
-  { type: 'circle', x: -3.6, z: 34.3, radius: 0.52, name: "Fatima (Banter Queen)" },
-  { type: 'circle', x: -4.9, z: 32.2, radius: 0.52, name: "Maryam (Poet Cousin)" },
-  { type: 'circle', x: -5.1, z: 34.1, radius: 0.52, name: "Sana (Photographer)" },
-
-  // =========================================================================
-  // GROOM'S FRIENDS GANG (GROOM SQUAD - 5 Friends on Right Flank)
-  // =========================================================================
-  { type: 'circle', x: 3.4, z: 32.5, radius: 0.52, name: "Farhan (Best Man)" },
-  { type: 'circle', x: 4.2, z: 33.3, radius: 0.52, name: "Tariq (Hype Man)" },
-  { type: 'circle', x: 3.6, z: 34.3, radius: 0.52, name: "Bilal (Attar Specialist)" },
-  { type: 'circle', x: 4.9, z: 32.2, radius: 0.52, name: "Omar (Cruiser Enthusiast)" },
-  { type: 'circle', x: 5.1, z: 34.1, radius: 0.52, name: "Zayd (Feast Mastermind)" },
 
   // =========================================================================
   // CENTRAL COURTYARD PROPS
@@ -170,6 +153,8 @@ export const PALACE_COLLIDERS: Collider[] = [
   { type: 'circle', x: -28, z: 0, radius: 0.65 },
   { type: 'circle', x: -22, z: -12, radius: 0.65 },
   { type: 'circle', x: -16, z: -6, radius: 0.65 },
+  // Joota Chupai Hidden Shoes Cushion
+  { type: 'circle', x: -31.5, z: -13.5, radius: 0.45, name: 'Hidden Jooti Cushion' },
 
   // 8. GRAND MARRIAGE HALL (North Sanctuary)
   // Welcome Easel Board
@@ -187,16 +172,36 @@ export const PALACE_COLLIDERS: Collider[] = [
   { type: 'circle', x: 3.8, z: -25, radius: 0.65, name: 'Petal Station' },
 
   // 9. ROYAL CELEBRATION & BANQUET DINING (South Pavilion)
-  { type: 'circle', x: -6.5, z: 20, radius: 2.1, name: 'Banquet Table NW' },
-  { type: 'circle', x: 6.5, z: 20, radius: 2.1, name: 'Banquet Table NE' },
-  { type: 'circle', x: -6.5, z: 28, radius: 2.1, name: 'Banquet Table SW' },
-  { type: 'circle', x: 6.5, z: 28, radius: 2.1, name: 'Banquet Table SE' },
+  { type: 'circle', x: -6.5, z: 20, radius: 1.8, name: 'Banquet Table NW' },
+  { type: 'circle', x: 6.5, z: 20, radius: 1.8, name: 'Banquet Table NE' },
+  { type: 'circle', x: -6.5, z: 27, radius: 1.8, name: 'Banquet Table SW' },
+  { type: 'circle', x: 6.5, z: 27, radius: 1.8, name: 'Banquet Table SE' },
+
+  // Bride's Friends Seated at Dining Table (-6.5, 20)
+  { type: 'circle', x: -8.3, z: 20.0, radius: 0.52, name: 'Dining Sai' },
+  { type: 'circle', x: -6.5, z: 18.2, radius: 0.52, name: 'Dining Mufi' },
+  { type: 'circle', x: -4.7, z: 20.0, radius: 0.52, name: 'Dining Alru' },
+  { type: 'circle', x: -6.5, z: 21.8, radius: 0.52, name: 'Dining Rukku' },
+
+  // Bride's Family Seated at Dining Table 1 (6.5, 20): Sisters & Cousin
+  { type: 'circle', x: 4.7, z: 20.0, radius: 0.52, name: 'Dining Asi' },
+  { type: 'circle', x: 6.5, z: 18.2, radius: 0.52, name: 'Dining Thasni' },
+  { type: 'circle', x: 8.3, z: 20.0, radius: 0.52, name: 'Dining Safri' },
+  { type: 'circle', x: 6.5, z: 21.8, radius: 0.52, name: 'Dining Syed' },
+
+  // Bride's Family Seated at Dining Table 2 (6.5, 27): Brothers & Uncles
+  { type: 'circle', x: 4.7, z: 27.0, radius: 0.52, name: 'Dining Kuttapa' },
+  { type: 'circle', x: 6.5, z: 25.2, radius: 0.52, name: 'Dining Rafeek' },
+  { type: 'circle', x: 8.3, z: 27.0, radius: 0.52, name: 'Dining Mansoor' },
+  { type: 'circle', x: 6.5, z: 28.8, radius: 0.52, name: 'Dining Ameen' },
+
   // Royal Kahwah Cart
-  { type: 'box', minX: -8.6, maxX: -6.4, minZ: 20.3, maxZ: 21.7, name: 'Kahwah Cart' },
-  // Banquet Menu Tasting Podium
-  { type: 'circle', x: 0, z: 21, radius: 0.65, name: 'Menu Podium' },
-  // RSVP Desk
-  { type: 'circle', x: 0, z: 26, radius: 0.75, name: 'RSVP Desk' },
+  { type: 'box', minX: -11.9, maxX: -9.7, minZ: 22.8, maxZ: 24.2, name: 'Kahwah Cart' },
+
+  // Directional Palace Wayfinder Handboards
+  { type: 'circle', x: 3.8, z: 41.8, radius: 0.42, name: 'Forecourt Handboard' },
+  { type: 'circle', x: 3.2, z: 8.2, radius: 0.42, name: 'Courtyard Handboard' },
+  { type: 'circle', x: 3.6, z: 16.5, radius: 0.42, name: 'Pavilion Handboard' },
 ];
 
 /**

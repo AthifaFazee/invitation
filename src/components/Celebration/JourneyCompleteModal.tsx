@@ -23,8 +23,8 @@ export const JourneyCompleteModal: React.FC<JourneyCompleteModalProps> = ({
   }, []);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-lg bg-gradient-to-b from-[#062c24] via-[#07241e] to-[#031311] border-2 border-palace-gold/60 rounded-3xl p-6 sm:p-10 shadow-gold-glow text-center">
+    <div className="fixed inset-0 z-50 flex justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in overflow-y-auto">
+      <div className="relative w-full max-w-lg my-auto bg-gradient-to-b from-[#062c24] via-[#07241e] to-[#031311] border-2 border-palace-gold/60 rounded-3xl p-5 sm:p-10 shadow-gold-glow text-center">
         {/* Close button */}
         <button
           onClick={() => {

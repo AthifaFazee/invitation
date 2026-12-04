@@ -1,5 +1,23 @@
 export type CharacterGender = 'male' | 'female';
 
+export type WeddingTeam = 'bride' | 'groom';
+
+export type TimeOfDay = 'morning' | 'sunset' | 'midnight';
+
+export interface WishLanternItem {
+  id: string;
+  author: string;
+  text: string;
+  seed: number;
+  spawnedAt: number;
+  team?: WeddingTeam;
+}
+
+export interface TeamScores {
+  bride: number;
+  groom: number;
+}
+
 export interface CharacterConfig {
   id: CharacterGender;
   title: string;
@@ -63,17 +81,22 @@ export interface MemoryToken {
   collected: boolean;
 }
 
-export interface RSVPFormData {
-  fullName: string;
-  emailOrPhone: string;
-  attendeesCount: number;
-  status: 'attending' | 'declined';
-  dietaryOrNotes: string;
-}
-
 export interface GameSettings {
   soundEnabled: boolean;
   volume: number;
   lowGraphics: boolean;
   reducedMotion: boolean;
+}
+
+export interface ActiveClue {
+  id: string;
+  taskTitle: string;
+  clueText: string;
+  locationName: string;
+  sceneLocation: SceneLocation;
+  coords: [number, number, number];
+  icon: string;
+  completed: boolean;
+  stepNumber: number;
+  totalSteps: number;
 }

@@ -8,20 +8,20 @@
 export const WEDDING_CONFIG = {
   // Couple Information
   couple: {
-    groom: "Groom",
-    bride: "Bride",
-    combinedTitle: "Bride & Groom",
+    groom: "Mohamed Faizee",
+    bride: "Athiba Nasreen",
+    combinedTitle: "Athiba Nasreen & Mohamed Faizee",
     tagline: "Together Forever in Faith, Love & Light",
     welcomeGreeting: "In the name of Allah, the Most Gracious, the Most Merciful",
     subheading: "Request the honour of your presence at the celebration of their holy union",
   },
 
-  // Key Dates and Times (Placeholders as specified)
+  // Key Dates and Times
   schedule: {
-    weddingDate: "DATE TO BE ANNOUNCED",
+    weddingDate: "December 15, 2026",
+    weddingDateTimeIso: "2026-12-15T00:00:00",
     nikahTime: "TIME TO BE ANNOUNCED",
     receptionTime: "TIME TO BE ANNOUNCED",
-    rsvpDeadline: "RSVP DEADLINE TO BE ANNOUNCED",
   },
 
   // Venue Details
@@ -48,16 +48,6 @@ export const WEDDING_CONFIG = {
     title: "Royal Banquet & Celebration",
     description:
       "An enchanting celebration of heartfelt du'as, exquisite culinary banquet, and celebration in our sunlit royal palace.",
-  },
-
-  // RSVP Configuration
-  rsvp: {
-    // Set to true if a Supabase or Firebase backend is hooked up
-    isBackendConnected: false,
-    backendProvider: "Demo Front-end (Local Session Only)" as "Demo Front-end (Local Session Only)" | "Firebase" | "Supabase",
-    // Leave blank or false if not yet provided
-    whatsappPhoneNumber: "", // e.g. "+1234567890" (hidden if empty)
-    maxGuestsPerParty: 6,
   },
 
   // Contact & Social

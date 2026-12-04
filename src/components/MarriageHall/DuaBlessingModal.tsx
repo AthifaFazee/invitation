@@ -7,6 +7,7 @@ import { palaceAudio } from '../../game/audio/PalaceAudio';
 interface DuaBlessingModalProps {
   onClose: () => void;
   onDuaSubmitted: (duaText: string, authorName: string) => void;
+  releasedLanternCount?: number;
 }
 
 const PRESET_DUAS = [
@@ -33,7 +34,11 @@ const PRESET_DUAS = [
   },
 ];
 
-export const DuaBlessingModal: React.FC<DuaBlessingModalProps> = ({ onClose, onDuaSubmitted }) => {
+export const DuaBlessingModal: React.FC<DuaBlessingModalProps> = ({
+  onClose,
+  onDuaSubmitted,
+  releasedLanternCount = 0,
+}) => {
   const [selectedPresetIndex, setSelectedPresetIndex] = useState(0);
   const [customAuthor, setCustomAuthor] = useState('');
   const [customMessage, setCustomMessage] = useState('');
@@ -61,8 +66,8 @@ export const DuaBlessingModal: React.FC<DuaBlessingModalProps> = ({ onClose, onD
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in overflow-y-auto">
-      <div className="relative w-full max-w-xl bg-gradient-to-b from-[#062c24] via-[#08382e] to-[#031311] border-2 border-palace-gold/60 rounded-3xl p-6 sm:p-8 shadow-gold-glow text-center my-6">
+    <div className="fixed inset-0 z-50 flex justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in overflow-y-auto">
+      <div className="relative w-full max-w-xl bg-gradient-to-b from-[#062c24] via-[#08382e] to-[#031311] border-2 border-palace-gold/60 rounded-3xl p-5 sm:p-8 shadow-gold-glow text-center my-auto">
         {/* Close Button */}
         <button
           onClick={() => {
@@ -161,8 +166,13 @@ export const DuaBlessingModal: React.FC<DuaBlessingModalProps> = ({ onClose, onD
                 className="w-full py-3.5 rounded-full bg-gradient-to-r from-palace-gold to-[#edd28c] text-palace-dark font-display font-bold text-xs tracking-wider shadow-gold-glow hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2"
               >
                 <Send className="w-4 h-4" />
-                <span>Bestow This Du’a Upon The Couple</span>
+                <span>Release Du’a &amp; Sky Wish Lantern 🏮</span>
               </button>
+              {releasedLanternCount > 0 && (
+                <div className="text-center text-[11px] text-palace-gold/80 pt-1">
+                  🏮 {releasedLanternCount} blessed wish {releasedLanternCount === 1 ? 'lantern is' : 'lanterns are'} currently glowing in the sky
+                </div>
+              )}
             </form>
           </>
         ) : (
@@ -173,10 +183,10 @@ export const DuaBlessingModal: React.FC<DuaBlessingModalProps> = ({ onClose, onD
             </div>
 
             <h4 className="font-display text-2xl font-bold text-palace-ivory mb-2">
-              Ameen Ya Rabb!
+              Ameen Ya Rabb! 🏮
             </h4>
             <p className="font-serif italic text-sm text-palace-gold-light mb-4">
-              Your du’a has been recorded with love on the Royal Blessing Wall.
+              Your du’a wish lantern has been ignited and released into the palace sky! Look up above the Nikah stage to see it soaring.
             </p>
 
             <button
