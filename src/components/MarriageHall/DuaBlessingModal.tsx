@@ -1,15 +1,11 @@
 import React, { useState } from 'react';
 import { WEDDING_CONFIG } from '../../config/wedding';
-import { GuestSharedMember } from '../../config/brideSidePeople';
-import { DuaWishExportRow } from '../../utils/excelExport';
-import { downloadWeddingExcelSheet } from '../../utils/weddingExcelWorkbook';
 import {
   X,
   Heart,
   Sparkles,
   Send,
   CheckCircle2,
-  FileSpreadsheet,
   MessageCircle,
   Mail,
   PlusCircle,
@@ -28,8 +24,6 @@ interface DuaBlessingModalProps {
   onClose: () => void;
   onDuaSubmitted: (payload: SubmittedDuaPayload) => void;
   releasedLanternCount?: number;
-  duaEntries?: DuaWishExportRow[];
-  sharedGuestMembers?: GuestSharedMember[];
 }
 
 const PRESET_DUAS = [
@@ -61,8 +55,6 @@ export const DuaBlessingModal: React.FC<DuaBlessingModalProps> = ({
   onClose,
   onDuaSubmitted,
   releasedLanternCount = 0,
-  duaEntries = [],
-  sharedGuestMembers = [],
 }) => {
   const [selectedPresetIndex, setSelectedPresetIndex] = useState(0);
   const [customAuthor, setCustomAuthor] = useState('');
@@ -96,11 +88,6 @@ export const DuaBlessingModal: React.FC<DuaBlessingModalProps> = ({
     onDuaSubmitted(payload);
     setLastSubmitted(payload);
     setIsSubmitted(true);
-  };
-
-  const handleDownloadExcel = () => {
-    palaceAudio.playInteractionFeedback();
-    downloadWeddingExcelSheet(duaEntries, sharedGuestMembers);
   };
 
   const buildShareText = () => {
@@ -151,7 +138,7 @@ export const DuaBlessingModal: React.FC<DuaBlessingModalProps> = ({
               Offer a Holy Du’a &amp; Blessing
             </h3>
             <p className="text-xs text-palace-ivory-muted max-w-md mx-auto mb-5">
-              Send your prayers and personal message for {groomName} &amp; {brideName}, and download the collected Excel sheet anytime.
+              Send your prayers and heartfelt personal message for {groomName} &amp; {brideName}.
             </p>
 
             {/* Preset Du'a Tabs */}
@@ -227,22 +214,8 @@ export const DuaBlessingModal: React.FC<DuaBlessingModalProps> = ({
                 className="w-full py-3 rounded-full bg-gradient-to-r from-palace-gold to-[#edd28c] text-palace-dark font-display font-bold text-xs tracking-wider shadow-gold-glow hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2"
               >
                 <Send className="w-4 h-4" />
-                <span>Release Du’a, Save to Sheet &amp; Launch Lantern 🏮</span>
+                <span>Release Du’a &amp; Sky Wish Lantern 🏮</span>
               </button>
-
-              {/* Quick Excel Download Button */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={handleDownloadExcel}
-                  className="w-full sm:w-auto flex-1 py-2 px-4 rounded-xl bg-emerald-900/60 hover:bg-emerald-800/75 border border-emerald-400/40 text-emerald-200 font-display font-bold text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all"
-                >
-                  <FileSpreadsheet className="w-4 h-4 text-emerald-300" />
-                  <span>
-                    Download Excel Sheet (.xlsx) ({duaEntries.length + sharedGuestMembers.length})
-                  </span>
-                </button>
-              </div>
 
               {releasedLanternCount > 0 && (
                 <div className="text-center text-[11px] text-palace-gold/80">
@@ -253,7 +226,7 @@ export const DuaBlessingModal: React.FC<DuaBlessingModalProps> = ({
             </form>
           </>
         ) : (
-          /* Success Screen with Excel Download & Send Actions */
+          /* Success Screen with Send Actions */
           <div className="py-4 animate-fade-in text-center">
             <div className="w-16 h-16 rounded-full bg-palace-emerald border-2 border-palace-gold text-palace-gold flex items-center justify-center mx-auto mb-3 shadow-gold-glow">
               <CheckCircle2 className="w-8 h-8" />
@@ -262,39 +235,28 @@ export const DuaBlessingModal: React.FC<DuaBlessingModalProps> = ({
             <h4 className="font-display text-2xl font-bold text-palace-ivory mb-1">
               Ameen Ya Rabb! 🏮
             </h4>
-            <p className="font-serif italic text-xs sm:text-sm text-palace-gold-light mb-4 max-w-md mx-auto">
-              Your du’a &amp; personal message for {brideName} &amp; {groomName} have been added to the Excel sheet and released as a sky wish lantern!
+            <p className="font-serif italic text-xs sm:text-sm text-palace-gold-light mb-5 max-w-md mx-auto">
+              Your du’a wish lantern has been ignited and released into the palace sky! You can also send your message directly to {brideName} &amp; {groomName}.
             </p>
 
-            {/* Primary Download Excel Sheet Button */}
-            <div className="space-y-2.5 max-w-md mx-auto mb-5">
-              <button
-                onClick={handleDownloadExcel}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:brightness-110 text-white font-display font-bold text-xs sm:text-sm uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 transition-all"
+            {/* Direct Send Options for User */}
+            <div className="grid grid-cols-2 gap-2 max-w-md mx-auto mb-5">
+              <a
+                href={whatsappShareUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="py-2.5 px-3 rounded-xl bg-black/45 hover:bg-emerald-950/80 border border-emerald-400/40 text-emerald-200 font-display font-bold text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all"
               >
-                <FileSpreadsheet className="w-4 h-4" />
-                <span>Download Excel Sheet (.xlsx) to Send</span>
-              </button>
-
-              {/* Direct Send Options for User */}
-              <div className="grid grid-cols-2 gap-2">
-                <a
-                  href={whatsappShareUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="py-2.5 px-3 rounded-xl bg-black/45 hover:bg-emerald-950/80 border border-emerald-400/40 text-emerald-200 font-display font-bold text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all"
-                >
-                  <MessageCircle className="w-4 h-4 text-emerald-300" />
-                  <span>Send on WhatsApp</span>
-                </a>
-                <a
-                  href={mailtoShareUrl}
-                  className="py-2.5 px-3 rounded-xl bg-black/45 hover:bg-palace-gold/20 border border-palace-gold/40 text-palace-gold font-display font-bold text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all"
-                >
-                  <Mail className="w-4 h-4 text-palace-gold" />
-                  <span>Send via Email</span>
-                </a>
-              </div>
+                <MessageCircle className="w-4 h-4 text-emerald-300" />
+                <span>Send on WhatsApp</span>
+              </a>
+              <a
+                href={mailtoShareUrl}
+                className="py-2.5 px-3 rounded-xl bg-black/45 hover:bg-palace-gold/20 border border-palace-gold/40 text-palace-gold font-display font-bold text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all"
+              >
+                <Mail className="w-4 h-4 text-palace-gold" />
+                <span>Send via Email</span>
+              </a>
             </div>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-2">

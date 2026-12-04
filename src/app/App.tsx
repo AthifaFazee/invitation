@@ -1182,8 +1182,6 @@ export const App: React.FC = () => {
         <DuaBlessingModal
           onClose={() => setActiveModal(null)}
           releasedLanternCount={wishLanterns.length}
-          duaEntries={duaEntries}
-          sharedGuestMembers={sharedGuestMembers}
           onDuaSubmitted={({ author, duaTitle, duaText, message }) => {
             const lanternDisplay = message ? `${message} (${duaText})` : duaText;
             const newLantern: WishLanternItem = {
@@ -1207,7 +1205,7 @@ export const App: React.FC = () => {
             setDuaEntries((prev) => [...prev, newEntry]);
             awardTeamPoints(40);
             showCelebrationToast(
-              `🏮 Du'a & message saved for ${author}! Ready to download in Excel (+40 Pts)`
+              `🏮 Wish Lantern released for ${author}! Look up above the courtyard! (+40 Pts)`
             );
           }}
         />
