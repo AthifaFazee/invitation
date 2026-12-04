@@ -4,6 +4,7 @@ import { WEDDING_CONFIG } from '../../config/wedding';
 import confetti from 'canvas-confetti';
 import { palaceAudio } from '../../game/audio/PalaceAudio';
 import { WeddingCountdown } from '../Countdown/WeddingCountdown';
+import { VenueMapCard } from '../VenueMap/VenueMapCard';
 
 interface WeddingPosterModalProps {
   onClose: () => void;
@@ -133,11 +134,15 @@ export const WeddingPosterModal: React.FC<WeddingPosterModalProps> = ({
         </div>
 
         {/* Ceremony & Sanctuary Details Badge */}
-        <div className="text-center mb-5 text-xs text-emerald-900/80 space-y-2 relative z-10">
-          <p className="font-semibold text-emerald-950 uppercase tracking-[0.18em] text-[11px]">
-            The Grand Crystal Palace • Royal Sanctuary
+        <div className="text-center mb-4 text-xs text-emerald-900/80 space-y-2.5 relative z-10">
+          <p className="font-semibold text-emerald-950 uppercase tracking-[0.16em] text-[11px]">
+            {WEDDING_CONFIG.venue.name} • {WEDDING_CONFIG.venue.address}
+          </p>
+          <p className="text-xs font-serif font-semibold text-amber-800">
+            {WEDDING_CONFIG.schedule.weddingDate} • Nikah at {WEDDING_CONFIG.schedule.nikahTime}
           </p>
           <WeddingCountdown variant="light" />
+          <VenueMapCard variant="light" compact />
         </div>
 
         {/* Interactive Action Controls */}

@@ -18,19 +18,26 @@ export const WEDDING_CONFIG = {
 
   // Key Dates and Times
   schedule: {
-    weddingDate: "December 15, 2026",
-    weddingDateTimeIso: "2026-12-15T00:00:00",
-    nikahTime: "TIME TO BE ANNOUNCED",
-    receptionTime: "TIME TO BE ANNOUNCED",
+    weddingDate: "December 13, 2026",
+    shortDate: "Dec 13",
+    weddingDateTimeIso: "2026-12-13T15:00:00+05:30",
+    nikahTime: "3:00 PM",
+    receptionTime: "Following Nikah • 3:00 PM Onwards",
   },
 
   // Venue Details
   venue: {
-    name: "VENUE TO BE ANNOUNCED",
-    hallName: "The Royal Crystal Palace",
-    address: "PALACE ADDRESS TO BE ANNOUNCED",
-    cityAndCountry: "CITY, COUNTRY",
-    googleMapsUrl: "https://maps.google.com",
+    name: "Periya Pallivasal Mahal",
+    hallName: "Periya Pallivasal Mahal",
+    address: "Vadakarai (Keezhpadugai), Tenkasi",
+    cityAndCountry: "Tamil Nadu 627812, India",
+    coordinatesLabel: "9.0419° N, 77.2714° E",
+    googleMapsUrl:
+      "https://www.google.com/maps/search/?api=1&query=Periya+Pallivasal+Vadakarai+Tenkasi+Tamil+Nadu+627812",
+    googleMapsEmbedUrl:
+      "https://maps.google.com/maps?q=Periya+Pallivasal+Vadakarai+Tenkasi+627812&t=&z=16&ie=UTF8&iwloc=&output=embed",
+    directionsUrl:
+      "https://www.google.com/maps/dir/?api=1&destination=9.0419,77.2714",
     valetParkingAvailable: true,
   },
 

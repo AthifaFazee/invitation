@@ -80,7 +80,7 @@ export function buildWeddingWishesSheets(
                 'Sample Entry',
                 'Sunnah Nikah Blessing',
                 "BarakAllahu laka wa baraka 'alayka wa jama'a baynakuma fee khayr",
-                `Warmest du'as and blessings for ${bride} & ${groom} on December 15, 2026!`,
+                `Warmest du'as and blessings for ${bride} & ${groom} on December 13, 2026!`,
                 'Template',
               ],
             ],

@@ -58,7 +58,7 @@ export const WeddingCountdown: React.FC<WeddingCountdownProps> = ({ variant = 'c
           <span className="w-1.5 h-1.5 lg:w-2 lg:h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
           <CalendarHeart className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-palace-gold shrink-0" />
           <span className="font-display font-bold text-[9px] sm:text-[10px] lg:text-[11px] text-palace-gold uppercase tracking-wider whitespace-nowrap">
-            Dec 15
+            {WEDDING_CONFIG.schedule.shortDate}
           </span>
         </div>
 
@@ -104,7 +104,7 @@ export const WeddingCountdown: React.FC<WeddingCountdownProps> = ({ variant = 'c
       >
         <CalendarHeart className="w-3.5 h-3.5 text-palace-gold shrink-0" />
         <span className="font-display font-bold text-palace-gold uppercase tracking-wider">
-          Dec 15
+          {WEDDING_CONFIG.schedule.shortDate}
         </span>
         <span className="text-palace-gold/50">•</span>
         {timeLeft.isTodayOrPast ? (

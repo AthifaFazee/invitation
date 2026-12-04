@@ -4,6 +4,7 @@ import { X, Calendar, Clock, MapPin, Sparkles, Navigation, Heart, Award } from '
 import confetti from 'canvas-confetti';
 import { palaceAudio } from '../../game/audio/PalaceAudio';
 import { WeddingCountdown } from '../Countdown/WeddingCountdown';
+import { VenueMapCard } from '../VenueMap/VenueMapCard';
 
 interface WeddingInfoModalProps {
   onClose: () => void;
@@ -365,6 +366,11 @@ export const WeddingInfoModal: React.FC<WeddingInfoModalProps> = ({ onClose }) =
             {/* Live Marriage Countdown */}
             <div className="mt-4">
               <WeddingCountdown variant={isChampagne ? 'light' : 'card'} />
+            </div>
+
+            {/* Interactive Venue Location Map (Periya Pallivasal Mahal, Vadakarai, Tenkasi) */}
+            <div className="mt-4">
+              <VenueMapCard variant={isChampagne ? 'light' : 'dark'} compact />
             </div>
 
             {/* Poster Etiquette & Dress Code Ribbon */}

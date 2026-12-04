@@ -93,10 +93,10 @@ export const DuaBlessingModal: React.FC<DuaBlessingModalProps> = ({
   const buildShareText = () => {
     const entry = lastSubmitted;
     if (!entry) {
-      return `Heartfelt Du'as & Wedding Wishes for ${brideName} & ${groomName} (December 15, 2026)!`;
+      return `Heartfelt Du'as & Wedding Wishes for ${brideName} & ${groomName} (December 13, 2026 at 3:00 PM)!`;
     }
     return [
-      `🤲 Wedding Du'a & Message for ${brideName} & ${groomName} (Dec 15, 2026)`,
+      `🤲 Wedding Du'a & Message for ${brideName} & ${groomName} (Dec 13, 2026 • 3:00 PM)`,
       `From: ${entry.author}`,
       `Du'a: ${entry.duaTitle} — "${entry.duaText}"`,
       entry.message ? `Message: "${entry.message}"` : '',

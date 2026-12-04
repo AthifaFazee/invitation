@@ -269,7 +269,7 @@ function drawStageCountdownCanvas(canvas: HTMLCanvasElement) {
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ffd055';
   ctx.font = 'bold 18px Georgia, serif';
-  ctx.fillText(`DEC 15, 2026 • MARRIAGE COUNTDOWN`, canvas.width / 2, 34);
+  ctx.fillText(`DEC 13, 2026 • 3:00 PM • NIKAH COUNTDOWN`, canvas.width / 2, 34);
 
   ctx.fillStyle = '#fcfbf7';
   ctx.font = 'bold 34px monospace';

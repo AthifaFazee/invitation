@@ -32,7 +32,7 @@ export const STORY_CARDS: StoryCard[] = [
     id: 'story-4',
     chapter: 'Chapter IV',
     title: 'A New Chapter',
-    datePlaceholder: 'December 15, 2026 • Forever Begins',
+    datePlaceholder: 'December 13, 2026 • 3:00 PM • Forever Begins',
     description:
       'Stepping forward into marriage hand in hand, carrying endless love, patience, and joy — seeking Allah’s boundless mercy, barakah, and peace for every tomorrow.',
     position: [-16, 1.2, -6],

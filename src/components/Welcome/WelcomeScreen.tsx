@@ -53,7 +53,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
           Explore our sunlit royal palace grounds, uncover cherished moments, and join us in celebrating our sacred union.
         </p>
 
-        {/* Live Marriage Countdown (December 15, 2026) */}
+        {/* Live Marriage Countdown (December 13, 2026 • 3:00 PM) */}
         <div className="mb-2.5 [@media(min-height:540px)]:mb-4">
           <WeddingCountdown variant="card" />
         </div>
@@ -80,7 +80,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
 
       {/* Bottom Footer Note */}
       <div className="hidden [@media(min-height:420px)]:block pointer-events-auto text-[10px] text-palace-ivory-muted/90 bg-[#062c24]/65 px-3 py-0.5 rounded-full border border-palace-gold/20 backdrop-blur-sm tracking-wider shrink-0">
-        Playable on Desktop &amp; Mobile Landscape • {WEDDING_CONFIG.schedule.weddingDate}
+        {WEDDING_CONFIG.schedule.weddingDate} at {WEDDING_CONFIG.schedule.nikahTime} • {WEDDING_CONFIG.venue.name}, Vadakarai, Tenkasi
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import React from 'react';
 import { SceneLocation } from '../../types';
 import { X, Compass, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Signpost, MapPin } from 'lucide-react';
 import { palaceAudio } from '../../game/audio/PalaceAudio';
+import { VenueMapCard } from '../VenueMap/VenueMapCard';
 
 interface HandboardDirectionsModalProps {
   playerPosition: [number, number, number];
@@ -147,6 +148,10 @@ export const HandboardDirectionsModal: React.FC<HandboardDirectionsModalProps> =
               </div>
             );
           })}
+        </div>
+
+        <div className="mb-4">
+          <VenueMapCard variant="dark" compact />
         </div>
 
         <button
