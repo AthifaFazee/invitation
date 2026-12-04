@@ -247,15 +247,6 @@ export const MemoryGalleryBoard: React.FC<MemoryGalleryBoardProps> = ({
         <planeGeometry args={[2.94, 1.94]} />
         <meshBasicMaterial map={boardTexture} />
       </mesh>
-
-      {isNearby && (
-        <pointLight
-          position={[0, 1.3, 0.5]}
-          distance={3.8}
-          intensity={1.6}
-          color="#ffd768"
-        />
-      )}
     </group>
   );
 };

@@ -23,7 +23,7 @@ interface ThirdPersonCameraProps {
  * - Two-finger pinch-to-zoom on touchscreens & mouse wheel zoom on desktop
  * - Cushioned position following & zero vertical bobbing
  */
-export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
+export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = React.memo(({
   navigationTarget,
   cinematicMode = false,
 }) => {
@@ -249,4 +249,4 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
   });
 
   return null;
-};
+});

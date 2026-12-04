@@ -173,9 +173,8 @@ export const GrandEntranceStairs: React.FC<GrandEntranceStairsProps> = ({ marble
           </mesh>
           <mesh position={[0, 0.22, 0]}>
             <coneGeometry args={[0.16, 0.2, 8]} />
-            <meshStandardMaterial color="#d49b29" metalness={0.9} roughness={0.2} />
+            <meshStandardMaterial color="#d49b29" emissive="#ffc666" emissiveIntensity={0.45} metalness={0.9} roughness={0.2} />
           </mesh>
-          <pointLight color="#fff0c0" intensity={0.6} distance={5} />
         </group>
       </group>
 
@@ -201,9 +200,8 @@ export const GrandEntranceStairs: React.FC<GrandEntranceStairsProps> = ({ marble
           </mesh>
           <mesh position={[0, 0.22, 0]}>
             <coneGeometry args={[0.16, 0.2, 8]} />
-            <meshStandardMaterial color="#d49b29" metalness={0.9} roughness={0.2} />
+            <meshStandardMaterial color="#d49b29" emissive="#ffc666" emissiveIntensity={0.45} metalness={0.9} roughness={0.2} />
           </mesh>
-          <pointLight color="#fff0c0" intensity={0.6} distance={5} />
         </group>
       </group>
     </group>

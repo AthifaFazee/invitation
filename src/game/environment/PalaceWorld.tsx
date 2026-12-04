@@ -73,7 +73,6 @@ export interface InteractiveTarget {
 }
 
 interface PalaceWorldProps {
-  playerPosition: [number, number, number];
   onNearbyTargetChange: (target: InteractiveTarget | null) => void;
   collectedTokens: string[];
   readStories: string[];
@@ -90,8 +89,7 @@ interface PalaceWorldProps {
   onSelectGalleryPhoto?: (photo: GalleryPhoto) => void;
 }
 
-export const PalaceWorld: React.FC<PalaceWorldProps> = ({
-  playerPosition,
+export const PalaceWorld: React.FC<PalaceWorldProps> = React.memo(({
   onNearbyTargetChange,
   collectedTokens,
   readStories,
@@ -679,14 +677,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
                 emissiveIntensity={isNearby ? 1.5 : 0.9}
               />
             </mesh>
-            {isNearby && (
-              <pointLight
-                position={[0, 1.5, 0]}
-                distance={3.5}
-                intensity={1.6}
-                color="#ffd768"
-              />
-            )}
           </group>
         );
       })}
@@ -922,14 +912,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
             roughness={0.15}
           />
         </mesh>
-        {nearestTargetRef.current?.id === 'target-stage-photo' && (
-          <pointLight
-            position={[0, 1.2, 0]}
-            distance={4}
-            intensity={2.0}
-            color="#ffd768"
-          />
-        )}
       </group>
 
       <group position={[-3.8, 0, -25]}>
@@ -945,14 +927,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
           <boxGeometry args={[0.46, 0.06, 0.36]} />
           <meshStandardMaterial color="#0e5f4f" roughness={0.3} />
         </mesh>
-        <pointLight
-          position={[0, 1.6, 0]}
-          distance={4.5}
-          intensity={
-            nearestTargetRef.current?.id === 'target-dua' ? 2.0 : 0.9
-          }
-          color="#ffd768"
-        />
       </group>
 
       <group position={[3.8, 0, -25]}>
@@ -968,14 +942,6 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
           <cylinderGeometry args={[0.32, 0.24, 0.22, 12]} />
           <meshStandardMaterial color="#ffffff" roughness={0.4} />
         </mesh>
-        <pointLight
-          position={[0, 1.6, 0]}
-          distance={4.5}
-          intensity={
-            nearestTargetRef.current?.id === 'target-petals' ? 2.0 : 0.9
-          }
-          color="#ffd768"
-        />
       </group>
 
       <points ref={petalParticlesRef}>
@@ -1125,7 +1091,7 @@ export const PalaceWorld: React.FC<PalaceWorldProps> = ({
       <ObjectiveWaypointBeacon activeClue={activeClue} />
     </group>
   );
-};
+});
 
 
 
@@ -1198,15 +1164,6 @@ const HiddenJootiShoes: React.FC<{
           />
         </mesh>
       </group>
-
-      {isNearby && (
-        <pointLight
-          position={[0, 1.1, 0]}
-          distance={4.0}
-          intensity={1.8}
-          color={claimed ? '#34d399' : '#ffd768'}
-        />
-      )}
     </group>
   );
 };
@@ -1274,13 +1231,6 @@ const CollectibleToken: React.FC<{
           roughness={0.1}
         />
       </mesh>
-      {isNearby && (
-        <pointLight
-          distance={3.5}
-          intensity={1.6}
-          color="#ffd768"
-        />
-      )}
     </group>
   );
 };
@@ -1385,7 +1335,6 @@ const Chandelier: React.FC<{ position: [number, number, number] }> = ({ position
           opacity={0.9}
         />
       </mesh>
-      <pointLight distance={16} intensity={2.0} color="#fff1cc" />
     </group>
   );
 };
@@ -1461,9 +1410,6 @@ const ObjectiveWaypointBeacon: React.FC<{ activeClue?: ActiveClue | null }> = ({
           />
         </mesh>
       </group>
-
-      {/* Beacon Light Glow */}
-      <pointLight distance={9} intensity={2.2} color="#ffd266" />
     </group>
   );
 };

@@ -576,14 +576,6 @@ export const DiningBrideFriends: React.FC<FriendProps> = ({
         isSeated={true}
         onSelect={() => onSelectMember?.('rukku', 'bride_friends')}
       />
-
-      {/* Warm Table Candelabra Glow */}
-      <pointLight
-        position={[-6.5, 1.8, 20.0]}
-        distance={5.0}
-        intensity={isNearby ? 2.2 : 1.2}
-        color="#ffe299"
-      />
     </group>
   );
 };
@@ -720,20 +712,6 @@ export const DiningBrideFamily: React.FC<FriendProps> = ({
         isSeated={true}
         isElder={true}
         onSelect={() => onSelectMember?.('ameen', 'bride_family')}
-      />
-
-      {/* Warm Table Candelabra Glows */}
-      <pointLight
-        position={[6.5, 1.8, 20.0]}
-        distance={5.0}
-        intensity={isNearby ? 2.2 : 1.2}
-        color="#ffe299"
-      />
-      <pointLight
-        position={[6.5, 1.8, 27.0]}
-        distance={5.0}
-        intensity={isNearby ? 2.2 : 1.2}
-        color="#ffe299"
       />
     </group>
   );

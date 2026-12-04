@@ -84,7 +84,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div>
                 <div className="text-sm font-semibold text-palace-ivory">Graphics Performance</div>
                 <div className="text-[11px] text-palace-ivory-muted">
-                  {settings.lowGraphics ? 'Optimized for mobile / battery' : '4K Native DPR & crisp shadows'}
+                  {settings.lowGraphics ? 'Maximum FPS & battery saver' : 'Adaptive HD resolution & shadows'}
                 </div>
               </div>
             </div>
@@ -96,7 +96,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   : 'bg-black/40 border-palace-gold/30 text-palace-gold'
               }`}
             >
-              {settings.lowGraphics ? 'Power Saver' : 'Ultra 4K'}
+              {settings.lowGraphics ? 'Power Saver' : 'Adaptive HD'}
             </button>
           </div>
 

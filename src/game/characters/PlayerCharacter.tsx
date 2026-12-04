@@ -440,12 +440,11 @@ export const PlayerCharacter: React.FC<PlayerCharacterProps> = ({
       }
     }
 
-    // Throttled notification to React parent (prevents redundant React re-renders)
-    if (
-      onPositionUpdate &&
-      (now - lastUpdateTime.current > 0.22 ||
-        lastReportedPos.current.distanceTo(playerPos.current) > 0.75)
-    ) {
+    // Only notify React parent when player moved significantly (eliminates idle re-renders)
+    const distSq = lastReportedPos.current.distanceToSquared(playerPos.current);
+    const shouldReportMove = distSq >= 0.64 && now - lastUpdateTime.current >= 0.28;
+    const shouldReportStop = movingSpeed < 0.08 && distSq >= 0.04 && now - lastUpdateTime.current >= 0.2;
+    if (onPositionUpdate && (shouldReportMove || shouldReportStop)) {
       lastUpdateTime.current = now;
       lastReportedPos.current.copy(playerPos.current);
       onPositionUpdate([playerPos.current.x, playerPos.current.y, playerPos.current.z]);

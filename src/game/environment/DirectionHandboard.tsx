@@ -244,10 +244,6 @@ export const DirectionHandboard: React.FC<DirectionHandboardProps> = ({
           yawOffset={arrow.yawOffset}
         />
       ))}
-
-      {isNearby && (
-        <pointLight position={[0, 2.2, 0]} distance={4.5} intensity={1.8} color="#ffd768" />
-      )}
     </group>
   );
 };

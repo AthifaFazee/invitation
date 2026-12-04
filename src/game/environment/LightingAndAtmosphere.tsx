@@ -6,6 +6,7 @@ import { getSkyGradientTexture } from './ProceduralTextures';
 
 interface LightingProps {
   lowGraphics?: boolean;
+  isTouch?: boolean;
   timeOfDay?: TimeOfDay;
 }
 
@@ -141,8 +142,9 @@ const PRESETS: Record<TimeOfDay, AtmospherePreset> = {
   },
 };
 
-export const LightingAndAtmosphere: React.FC<LightingProps> = ({
+export const LightingAndAtmosphere: React.FC<LightingProps> = React.memo(({
   lowGraphics = false,
+  isTouch = false,
   timeOfDay = 'morning',
 }) => {
   const particlesRef = useRef<THREE.Points>(null);
@@ -155,7 +157,7 @@ export const LightingAndAtmosphere: React.FC<LightingProps> = ({
 
   // Floating golden dust motes / evening fireflies
   const [particlePositions, particleCount] = useMemo(() => {
-    const count = lowGraphics ? 50 : 120;
+    const count = lowGraphics ? 36 : isTouch ? 60 : 90;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 70;
@@ -163,11 +165,11 @@ export const LightingAndAtmosphere: React.FC<LightingProps> = ({
       positions[i * 3 + 2] = (Math.random() - 0.5) * 70;
     }
     return [positions, count];
-  }, [lowGraphics]);
+  }, [lowGraphics, isTouch]);
 
   // Overhead Starfield for Sunset dusk & Midnight Gala sky dome
   const [starPositions, starCount] = useMemo(() => {
-    const count = lowGraphics ? 90 : 240;
+    const count = lowGraphics ? 70 : isTouch ? 120 : 180;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       const theta = Math.random() * Math.PI * 2;
@@ -178,7 +180,7 @@ export const LightingAndAtmosphere: React.FC<LightingProps> = ({
       positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
     }
     return [positions, count];
-  }, [lowGraphics]);
+  }, [lowGraphics, isTouch]);
 
   useFrame((state, delta) => {
     const t = state.clock.getElapsedTime();
@@ -224,15 +226,15 @@ export const LightingAndAtmosphere: React.FC<LightingProps> = ({
         intensity={preset.keyIntensity}
         color={preset.keyColor}
         castShadow={!lowGraphics}
-        shadow-mapSize-width={lowGraphics ? 1024 : 4096}
-        shadow-mapSize-height={lowGraphics ? 1024 : 4096}
+        shadow-mapSize-width={lowGraphics || isTouch ? 1024 : 2048}
+        shadow-mapSize-height={lowGraphics || isTouch ? 1024 : 2048}
         shadow-camera-near={10}
-        shadow-camera-far={150}
-        shadow-camera-left={-45}
-        shadow-camera-right={45}
-        shadow-camera-top={45}
-        shadow-camera-bottom={-45}
-        shadow-bias={-0.00015}
+        shadow-camera-far={125}
+        shadow-camera-left={-36}
+        shadow-camera-right={36}
+        shadow-camera-top={36}
+        shadow-camera-bottom={-36}
+        shadow-bias={-0.0002}
       />
 
       {/* Secondary Fill Light */}
@@ -368,4 +370,4 @@ export const LightingAndAtmosphere: React.FC<LightingProps> = ({
       </points>
     </>
   );
-};
+});

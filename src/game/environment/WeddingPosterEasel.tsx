@@ -505,11 +505,6 @@ export const WeddingPosterEasel: React.FC<WeddingPosterEaselProps> = ({
         </mesh>
       </group>
 
-      {/* Warm Ambient Spotlight casting glow on the Welcome Poster when approached */}
-      {isNearby && (
-        <pointLight position={[0, 2.2, 0.8]} intensity={1.4} distance={3.8} color="#fff6e0" />
-      )}
-
       {/* Interactive Floating Halo Indicator */}
       {isNearby && (
         <group position={[0, 2.6, 0.2]}>

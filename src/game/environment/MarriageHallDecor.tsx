@@ -508,12 +508,11 @@ export const RoundBanquetTable: React.FC<{ position: [number, number, number] }>
             </mesh>
           </group>
         ))}
-        {/* Center Candle with Single Efficient Center Warm Light */}
+        {/* Center Candle Glow */}
         <mesh position={[0, 1.05, 0]}>
           <cylinderGeometry args={[0.02, 0.02, 0.25, 8]} />
-          <meshStandardMaterial color="#fffbe6" emissive="#ffc666" emissiveIntensity={0.5} />
+          <meshStandardMaterial color="#fffbe6" emissive="#ffc666" emissiveIntensity={0.75} />
         </mesh>
-        <pointLight position={[0, 1.25, 0]} distance={3.2} intensity={0.75} color="#ffbe4d" />
       </group>
 
       {/* Place Settings (Gold Rim Plates) around Table */}
@@ -621,9 +620,6 @@ export const RoyalKahwahStation: React.FC<{ position: [number, number, number] }
           <meshStandardMaterial color="#ffd055" metalness={0.9} />
         </mesh>
       ))}
-
-      {/* Warm Hospitality Light */}
-      <pointLight position={[0, 1.8, 0]} distance={4.5} intensity={1.1} color="#ffd266" />
     </group>
   );
 };
