@@ -46,8 +46,6 @@ export const WEDDING_CONFIG = {
     title: "The Holy Nikah Ceremony",
     description:
       "Join us as we witness the sacred covenant of Nikah, celebrated with prayers, love, and traditional Muslim hospitality.",
-    dressCode: "Modest Formal / Traditional Royal Attire (Emerald, Gold, Champagne, Ivory)",
-    photographyNote: "Kindly respect our privacy and refrain from flash photography during religious prayers.",
   },
 
   // Reception Details

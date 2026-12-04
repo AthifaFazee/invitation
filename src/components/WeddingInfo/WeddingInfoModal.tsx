@@ -372,25 +372,6 @@ export const WeddingInfoModal: React.FC<WeddingInfoModalProps> = ({ onClose }) =
             <div className="mt-4">
               <VenueMapCard variant={isChampagne ? 'light' : 'dark'} compact />
             </div>
-
-            {/* Poster Etiquette & Dress Code Ribbon */}
-            <div
-              className={`mt-4 p-3.5 rounded-xl border text-center text-xs leading-relaxed transition-colors ${
-                isChampagne
-                  ? 'bg-[#f4ebe0] border-[#cda250]/40 text-[#0d4738]'
-                  : 'bg-[#04241d]/80 border-[#dfb15b]/30 text-[#e6e2d8]'
-              }`}
-            >
-              <p>
-                <strong className={`font-display uppercase tracking-wider text-[11px] ${isChampagne ? 'text-[#a37526]' : 'text-[#ffd055]'}`}>
-                  Dress Code:
-                </strong>{' '}
-                {WEDDING_CONFIG.ceremony.dressCode}
-              </p>
-              <p className="mt-1 text-[11px] opacity-80 italic">
-                {WEDDING_CONFIG.ceremony.photographyNote}
-              </p>
-            </div>
           </div>
 
           {/* =========================================================================
