@@ -179,43 +179,65 @@ export const WeddingInfoModal: React.FC<WeddingInfoModalProps> = ({ onClose }) =
               WITH THE BLESSINGS OF ALLAH & OUR FAMILIES
             </p>
 
-            {/* Royal Gold Laurel Monogram Medallion */}
-            <div className="relative mx-auto w-20 h-20 sm:w-24 sm:h-24 my-2 flex items-center justify-center">
-              {/* Outer Laurel Ring */}
+            {/* Royal Couple Illustration Cameo Medallion */}
+            <div className="relative mx-auto flex flex-col items-center my-3 sm:my-4">
+              <div className="relative flex items-center justify-center">
+                <div
+                  className={`absolute -inset-2.5 rounded-full blur-xl pointer-events-none ${
+                    isChampagne ? 'bg-amber-400/25' : 'bg-[#ffd055]/25'
+                  }`}
+                />
+                {/* Outer Antique Gold Filigree Bezel */}
+                <div
+                  className={`relative w-36 h-36 sm:w-44 sm:h-44 rounded-full p-[4px] shadow-xl ${
+                    isChampagne
+                      ? 'bg-gradient-to-br from-amber-200 via-[#cda250] to-amber-700'
+                      : 'bg-gradient-to-br from-[#ffe89e] via-[#ffd055] to-[#b58428]'
+                  }`}
+                >
+                  <div className="w-full h-full rounded-full p-[3px] bg-[#062c24]">
+                    <div className="w-full h-full rounded-full overflow-hidden ring-1 ring-amber-300/60 bg-[#062c24]">
+                      <img
+                        src="./royal-couple-portrait.jpg"
+                        alt={`${groomName} and ${brideName} royal Nikah illustration`}
+                        className="w-full h-full object-cover object-top scale-[1.03]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Overlapping Nikah Emblem Ribbon */}
               <div
-                className={`absolute inset-0 rounded-full border-2 border-dashed transition-colors ${
-                  isChampagne ? 'border-[#cda250]' : 'border-[#dfb15b]'
-                }`}
-              />
-              <div
-                className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full flex flex-col items-center justify-center shadow-md transition-colors ${
+                className={`-mt-3 relative z-10 inline-flex items-center gap-2 px-4 py-1 rounded-full border shadow-md ${
                   isChampagne
-                    ? 'bg-gradient-to-b from-[#0d4738] to-[#062c24] text-[#ffd055] border-2 border-[#cda250]'
-                    : 'bg-gradient-to-b from-[#faf7f0] to-[#ecdcb3] text-[#062c24] border-2 border-[#ffd055]'
+                    ? 'bg-gradient-to-r from-[#062c24] via-[#0b473a] to-[#062c24] border-[#cda250] text-[#ffd055]'
+                    : 'bg-gradient-to-r from-[#041f19] via-[#0a3c30] to-[#041f19] border-[#ffd055] text-[#ffd055]'
                 }`}
               >
-                <div className="flex items-center gap-1 text-sm sm:text-base font-serif font-black tracking-widest">
-                  <span>👑</span>
-                  <span>❤️</span>
-                  <span>👰</span>
-                </div>
-                <span className="text-[9px] font-display uppercase tracking-widest font-bold mt-0.5">
-                  NIKAH
+                <span className="w-1.5 h-1.5 rounded-full bg-current opacity-85" />
+                <span className="text-[10px] font-display uppercase tracking-[0.24em] font-bold">
+                  Nikah
                 </span>
+                <span className="w-1.5 h-1.5 rounded-full bg-current opacity-85" />
               </div>
             </div>
 
-            {/* Couple Names — Grand Regal Display Calligraphy */}
+            {/* Couple Names — Balanced Regal Display Calligraphy */}
             <h1
-              className={`font-serif text-3xl sm:text-5xl font-extrabold tracking-wide my-2 drop-shadow-sm ${
+              className={`font-serif text-2xl sm:text-4xl md:text-[2.75rem] leading-tight font-extrabold tracking-wide my-2 drop-shadow-sm ${
                 isChampagne ? 'text-[#062c24]' : 'text-[#fcfbf7]'
               }`}
             >
-              <span>{groomName}</span>
-              <span className={`mx-2 italic font-serif font-normal ${isChampagne ? 'text-[#a37526]' : 'text-[#ffd055]'}`}>
-                &
+              <span className="block sm:inline">{groomName}</span>
+              <span
+                className={`block sm:inline sm:mx-2.5 text-xl sm:text-3xl italic font-serif font-normal ${
+                  isChampagne ? 'text-[#a37526]' : 'text-[#ffd055]'
+                }`}
+              >
+                &amp;
               </span>
-              <span>{brideName}</span>
+              <span className="block sm:inline">{brideName}</span>
             </h1>
 
             {/* Romantic Sacred Tagline */}

@@ -92,17 +92,19 @@ function createStageNameSignTexture(groom: string, bride: string): THREE.CanvasT
   ctx.font = 'bold 38px "Traditional Arabic", "Amiri", Georgia, serif';
   ctx.fillText('أَلْف مَبْرُوك', canvas.width / 2, 80);
 
-  // 4. Gold Crown & Heart Divider
+  // 4. Ornamental Gold Filigree Divider
   ctx.strokeStyle = '#dfb86c';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(canvas.width / 2 - 130, 118);
-  ctx.lineTo(canvas.width / 2 + 130, 118);
+  ctx.moveTo(canvas.width / 2 - 140, 118);
+  ctx.lineTo(canvas.width / 2 - 42, 118);
+  ctx.moveTo(canvas.width / 2 + 42, 118);
+  ctx.lineTo(canvas.width / 2 + 140, 118);
   ctx.stroke();
 
   ctx.fillStyle = '#ffd055';
-  ctx.font = '22px serif';
-  ctx.fillText('👑  ❤️  👰', canvas.width / 2, 118);
+  ctx.font = 'bold 20px Georgia, serif';
+  ctx.fillText('❖  ✦  ❖', canvas.width / 2, 118);
 
   // 5. Bride and Groom Names — Grand Golden Serif Lettering with Gold Shimmer
   ctx.shadowColor = 'rgba(255, 208, 85, 0.85)';
