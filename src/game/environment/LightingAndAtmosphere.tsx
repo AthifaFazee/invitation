@@ -86,7 +86,7 @@ const PRESETS: Record<TimeOfDay, AtmospherePreset> = {
     horizonOpacity: 0.78,
     hemiSky: '#ffc299',
     hemiGround: '#d4a38c',
-    hemiIntensity: 1.05,
+    hemiIntensity: 1.15,
     keyPos: [58, 26, -42],
     keyColor: '#ff9b54',
     keyIntensity: 2.35,
@@ -118,7 +118,7 @@ const PRESETS: Record<TimeOfDay, AtmospherePreset> = {
     horizonOpacity: 0.45,
     hemiSky: '#3b64ab',
     hemiGround: '#4a3820',
-    hemiIntensity: 0.92,
+    hemiIntensity: 1.05,
     keyPos: [-35, 58, -32],
     keyColor: '#b8d4ff',
     keyIntensity: 1.4,
@@ -226,8 +226,8 @@ export const LightingAndAtmosphere: React.FC<LightingProps> = React.memo(({
         intensity={preset.keyIntensity}
         color={preset.keyColor}
         castShadow={!lowGraphics}
-        shadow-mapSize-width={lowGraphics || isTouch ? 1024 : 2048}
-        shadow-mapSize-height={lowGraphics || isTouch ? 1024 : 2048}
+        shadow-mapSize-width={lowGraphics ? 1024 : 2048}
+        shadow-mapSize-height={lowGraphics ? 1024 : 2048}
         shadow-camera-near={10}
         shadow-camera-far={125}
         shadow-camera-left={-36}

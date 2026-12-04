@@ -1,5 +1,5 @@
-import React, { Suspense, useMemo, useRef } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import React, { Suspense, useMemo } from 'react';
+import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import { PlayerCharacter, NavigationTarget, SeatedState } from './characters/PlayerCharacter';
 import { ThirdPersonCamera } from './camera/ThirdPersonCamera';
@@ -8,75 +8,33 @@ import { PalaceWorld, InteractiveTarget } from './environment/PalaceWorld';
 import { CharacterGender, TimeOfDay, WeddingTeam, WishLanternItem, ActiveClue, GalleryPhoto } from '../types';
 import { BrideSideGroup, EmptyGuestChair } from '../config/brideSidePeople';
 
-interface DeviceProfile {
+interface DisplayProfile {
   isTouch: boolean;
-  isLowEnd: boolean;
   isUltrawide: boolean;
   targetDpr: number;
 }
 
-function getDeviceProfile(lowGraphics: boolean): DeviceProfile {
+function getDisplayProfile(lowGraphics: boolean): DisplayProfile {
   if (typeof window === 'undefined') {
-    return { isTouch: false, isLowEnd: false, isUltrawide: false, targetDpr: 1.5 };
+    return { isTouch: false, isUltrawide: false, targetDpr: 2.0 };
   }
   const hasCoarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
   const isTouch = (hasCoarse || (navigator.maxTouchPoints ?? 0) > 0) && window.innerWidth <= 1366;
-  const cores = navigator.hardwareConcurrency ?? 8;
-  const mem = (navigator as unknown as { deviceMemory?: number }).deviceMemory ?? 8;
-  const isLowEnd = cores <= 4 || mem <= 4;
   const isUltrawide = window.innerWidth / Math.max(1, window.innerHeight) > 1.9;
   const nativeDpr = window.devicePixelRatio || 1;
 
-  if (lowGraphics || isLowEnd) {
-    return { isTouch, isLowEnd: true, isUltrawide, targetDpr: 1.0 };
+  if (lowGraphics) {
+    return { isTouch, isUltrawide, targetDpr: 1.25 };
   }
 
-  // Cap mobile DPR at 1.85 and desktop at 2.0 to keep frame times under 16ms everywhere
-  const cap = isTouch ? 1.85 : 2.0;
+  // Keep crystal-clear QHD/4K sharpness (2.25x mobile, 2.5x desktop) without 3.5x pixel-fill stall
+  const cap = isTouch ? 2.25 : 2.5;
   return {
     isTouch,
-    isLowEnd: false,
     isUltrawide,
     targetDpr: Math.min(nativeDpr, cap),
   };
 }
-
-/**
- * Monitors real frame deltas and steps down pixel ratio / shadows automatically
- * if a device sustains < 42 FPS, guaranteeing smooth play on all hardware tiers.
- */
-const AdaptiveFpsGuard: React.FC<{ initialDpr: number }> = ({ initialDpr }) => {
-  const { gl } = useThree();
-  const frameCount = useRef(0);
-  const deltaSum = useRef(0);
-  const currentDpr = useRef(initialDpr);
-  const shadowsDisabled = useRef(false);
-
-  useFrame((_, delta) => {
-    // Ignore tab-switch spikes
-    if (delta > 0.15) return;
-    frameCount.current += 1;
-    deltaSum.current += delta;
-
-    if (frameCount.current >= 45) {
-      const avgDelta = deltaSum.current / frameCount.current;
-      frameCount.current = 0;
-      deltaSum.current = 0;
-
-      if (avgDelta > 0.024) {
-        if (currentDpr.current > 1.05) {
-          currentDpr.current = Math.max(1.0, Number((currentDpr.current - 0.3).toFixed(2)));
-          gl.setPixelRatio(currentDpr.current);
-        } else if (!shadowsDisabled.current && gl.shadowMap.enabled) {
-          shadowsDisabled.current = true;
-          gl.shadowMap.enabled = false;
-        }
-      }
-    }
-  });
-
-  return null;
-};
 
 interface GameCanvasProps {
   selectedCharacter: CharacterGender;
@@ -129,23 +87,22 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   reducedMotion = false,
   cinematicWelcome = false,
 }) => {
-  const profile = useMemo(() => getDeviceProfile(lowGraphics), [lowGraphics]);
-  const effectiveLow = lowGraphics || profile.isLowEnd;
+  const profile = useMemo(() => getDisplayProfile(lowGraphics), [lowGraphics]);
 
   return (
     <div className="absolute inset-0 w-full h-full pointer-events-auto touch-none">
       <Canvas
-        shadows={!effectiveLow}
+        shadows={!lowGraphics}
         camera={{
           position: [0, 5, 10],
           fov: profile.isUltrawide ? 50 : 46,
           near: 0.1,
-          far: 220,
+          far: 240,
         }}
         gl={{
-          antialias: !effectiveLow && !profile.isTouch,
+          antialias: !lowGraphics,
           powerPreference: 'high-performance',
-          precision: effectiveLow ? 'mediump' : 'highp',
+          precision: 'highp',
           alpha: false,
           stencil: false,
           depth: true,
@@ -154,17 +111,14 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         }}
         dpr={profile.targetDpr}
         onCreated={({ gl }) => {
-          gl.shadowMap.enabled = !effectiveLow;
+          gl.shadowMap.enabled = !lowGraphics;
           gl.shadowMap.type = THREE.PCFShadowMap;
         }}
       >
         <Suspense fallback={null}>
-          {/* Real-time FPS monitor protecting smooth play across all devices */}
-          <AdaptiveFpsGuard initialDpr={profile.targetDpr} />
-
           {/* Dynamic Time-of-Day Sky, Lighting & Atmospheric Motes */}
           <LightingAndAtmosphere
-            lowGraphics={effectiveLow}
+            lowGraphics={lowGraphics}
             isTouch={profile.isTouch}
             timeOfDay={timeOfDay}
           />
