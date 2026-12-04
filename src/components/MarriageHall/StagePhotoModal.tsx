@@ -24,6 +24,7 @@ const FRAME_THEMES: Record<
     border: string;
     accent: string;
     textDark: string;
+    plaqueBg: string;
   }
 > = {
   emerald: {
@@ -34,6 +35,7 @@ const FRAME_THEMES: Record<
     border: '#dfb15b',
     accent: '#ffd055',
     textDark: '#062c24',
+    plaqueBg: 'rgba(3, 24, 19, 0.78)',
   },
   champagne: {
     label: 'Champagne Gold',
@@ -43,6 +45,7 @@ const FRAME_THEMES: Record<
     border: '#d4a341',
     accent: '#ffe28a',
     textDark: '#3b2506',
+    plaqueBg: 'rgba(36, 21, 5, 0.78)',
   },
   midnight: {
     label: 'Midnight Gala',
@@ -52,8 +55,114 @@ const FRAME_THEMES: Record<
     border: '#9ec4ff',
     accent: '#ffd055',
     textDark: '#0c1c36',
+    plaqueBg: 'rgba(7, 17, 36, 0.80)',
   },
 };
+
+function drawRoundedRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawHangingLantern(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  topY: number,
+  dropLen: number,
+  accent: string
+) {
+  ctx.save();
+  // Hanging chain
+  ctx.strokeStyle = accent;
+  ctx.globalAlpha = 0.7;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(x, topY);
+  ctx.lineTo(x, topY + dropLen);
+  ctx.stroke();
+
+  const cy = topY + dropLen + 20;
+  // Soft radial candle glow
+  const glow = ctx.createRadialGradient(x, cy, 4, x, cy, 46);
+  glow.addColorStop(0, 'rgba(255, 224, 130, 0.55)');
+  glow.addColorStop(0.5, 'rgba(255, 200, 80, 0.18)');
+  glow.addColorStop(1, 'rgba(255, 200, 80, 0)');
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(x, cy, 46, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Lantern dome & hexagonal body
+  ctx.fillStyle = '#fef3c7';
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(x, topY + dropLen);
+  ctx.lineTo(x + 12, cy - 8);
+  ctx.lineTo(x + 10, cy + 16);
+  ctx.lineTo(x, cy + 24);
+  ctx.lineTo(x - 10, cy + 16);
+  ctx.lineTo(x - 12, cy - 8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Finial tip
+  ctx.beginPath();
+  ctx.moveTo(x, cy + 24);
+  ctx.lineTo(x, cy + 31);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCornerFlourish(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  sx: 1 | -1,
+  sy: 1 | -1,
+  color: string
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(sx, sy);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(0, 26);
+  ctx.lineTo(0, 0);
+  ctx.lineTo(26, 0);
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(7, 7, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function getGuestInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'HG';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 export const StagePhotoModal: React.FC<StagePhotoModalProps> = ({
   gender,
@@ -66,6 +175,14 @@ export const StagePhotoModal: React.FC<StagePhotoModalProps> = ({
   const [frameStyle, setFrameStyle] = useState<FrameStyle>('emerald');
   const [showTeamRibbon, setShowTeamRibbon] = useState(true);
   const [downloaded, setDownloaded] = useState(false);
+  const [couplePortraitImg, setCouplePortraitImg] = useState<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => setCouplePortraitImg(img);
+    img.src = './royal-couple-portrait.jpg';
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -82,13 +199,16 @@ export const StagePhotoModal: React.FC<StagePhotoModalProps> = ({
     return () => clearTimeout(timer);
   }, []);
 
-  // Generate crisp 840x1040 Polaroid Keepsake Card as PNG Data URL
+  // Generate crisp 2x Print-Quality (1680x2080) Keepsake PNG Data URL
   const keepsakeDataUrl = useMemo(() => {
     const canvas = document.createElement('canvas');
-    canvas.width = 840;
-    canvas.height = 1040;
+    canvas.width = 1680;
+    canvas.height = 2080;
     const ctx = canvas.getContext('2d');
     if (!ctx) return '';
+
+    // Draw on 840x1040 logical coordinate grid scaled cleanly 2x
+    ctx.scale(2, 2);
 
     const theme = FRAME_THEMES[frameStyle];
 
@@ -96,14 +216,18 @@ export const StagePhotoModal: React.FC<StagePhotoModalProps> = ({
     ctx.fillStyle = theme.cardOuter;
     ctx.fillRect(0, 0, 840, 1040);
 
-    // Outer Gold Trim Border
+    // Outer Double Gold Trim Border + Corner Filigree
     ctx.strokeStyle = theme.border;
-    ctx.lineWidth = 10;
+    ctx.lineWidth = 9;
     ctx.strokeRect(18, 18, 804, 1004);
     ctx.lineWidth = 2;
     ctx.strokeRect(32, 32, 776, 976);
+    drawCornerFlourish(ctx, 40, 40, 1, 1, theme.border);
+    drawCornerFlourish(ctx, 800, 40, -1, 1, theme.border);
+    drawCornerFlourish(ctx, 40, 1000, 1, -1, theme.border);
+    drawCornerFlourish(ctx, 800, 1000, -1, -1, theme.border);
 
-    // Inner Stage Artwork Area
+    // Inner Stage Artwork Window
     const imgX = 56;
     const imgY = 56;
     const imgW = 728;
@@ -115,137 +239,238 @@ export const StagePhotoModal: React.FC<StagePhotoModalProps> = ({
     ctx.fillStyle = grad;
     ctx.fillRect(imgX, imgY, imgW, imgH);
 
-    ctx.strokeStyle = theme.accent;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(imgX, imgY, imgW, imgH);
+    // Ambient Royal Spotlight behind Centerpiece
+    const halo = ctx.createRadialGradient(420, 325, 30, 420, 325, 290);
+    halo.addColorStop(0, 'rgba(255, 214, 102, 0.28)');
+    halo.addColorStop(0.6, 'rgba(255, 208, 85, 0.08)');
+    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(imgX, imgY, imgW, imgH);
 
-    // Subtle Starlight & Rose Garland Arches at Top
+    // Double Inner Gold & Hairline Frame
+    ctx.strokeStyle = theme.accent;
+    ctx.lineWidth = 3.5;
+    ctx.strokeRect(imgX, imgY, imgW, imgH);
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(imgX + 10, imgY + 10, imgW - 20, imgH - 20);
+    ctx.restore();
+
+    // Vector Hanging Moroccan Lanterns on Left & Right
+    drawHangingLantern(ctx, 136, imgY + 10, 86, theme.accent);
+    drawHangingLantern(ctx, 198, imgY + 10, 48, theme.accent);
+    drawHangingLantern(ctx, 704, imgY + 10, 86, theme.accent);
+    drawHangingLantern(ctx, 642, imgY + 10, 48, theme.accent);
+
+    // Subtle Arch Ribbons & Gold Sparkle Bokeh
     ctx.save();
     ctx.strokeStyle = theme.accent;
-    ctx.globalAlpha = 0.25;
-    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.22;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.arc(420, 410, 310, Math.PI, 0);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(420, 410, 285, Math.PI, 0);
+    ctx.arc(420, 335, 215, Math.PI * 0.92, Math.PI * 0.08);
     ctx.stroke();
     ctx.restore();
 
-    // Twinkling Golden Sparkles in Sky
-    const sparkCoords = [
-      [130, 140], [220, 110], [610, 120], [700, 165], [160, 290], [675, 310],
-      [420, 95], [300, 155], [530, 150],
+    const sparkCoords: [number, number, number][] = [
+      [115, 240, 3.2], [255, 130, 2.5], [585, 130, 2.5], [725, 240, 3.2],
+      [148, 430, 2.6], [692, 430, 2.6], [240, 355, 2], [600, 355, 2],
     ];
-    sparkCoords.forEach(([sx, sy]) => {
+    sparkCoords.forEach(([sx, sy, sr]) => {
+      ctx.save();
       ctx.fillStyle = theme.accent;
+      ctx.globalAlpha = 0.75;
       ctx.beginPath();
-      ctx.arc(sx, sy, 3.5, 0, Math.PI * 2);
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
     });
 
-    // Top Islamic Greeting
+    // Top Islamic Greeting Header
     ctx.fillStyle = theme.accent;
-    ctx.font = 'bold 24px Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillText('ALF MUBARAK • ROYAL NIKAH STAGE', 420, 145);
+    ctx.font = 'bold 21px Georgia, serif';
+    ctx.fillText('ALF MUBARAK  •  ROYAL NIKAH STAGE', 420, 114);
 
-    // Decorative Golden Medallion Thrones
-    const drawPortraitBadge = (
-      cx: number,
-      cy: number,
-      radius: number,
-      emoji: string,
-      label: string,
-      isCenter: boolean
-    ) => {
+    // Ornamental Flanking Lines under Title
+    ctx.save();
+    ctx.strokeStyle = theme.accent;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(220, 128);
+    ctx.lineTo(395, 128);
+    ctx.moveTo(445, 128);
+    ctx.lineTo(620, 128);
+    ctx.stroke();
+    ctx.fillStyle = theme.accent;
+    ctx.beginPath();
+    ctx.moveTo(420, 123);
+    ctx.lineTo(426, 128);
+    ctx.lineTo(420, 133);
+    ctx.lineTo(414, 128);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Central Royal Couple Illustration Cameo Medallion
+    const portraitCx = 420;
+    const portraitCy = 315;
+    const portraitR = 148;
+
+    // Outer Champagne Gold Bezel
+    const bezelGrad = ctx.createLinearGradient(
+      portraitCx - portraitR,
+      portraitCy - portraitR,
+      portraitCx + portraitR,
+      portraitCy + portraitR
+    );
+    bezelGrad.addColorStop(0, '#fef08a');
+    bezelGrad.addColorStop(0.5, theme.accent);
+    bezelGrad.addColorStop(1, '#a16207');
+
+    ctx.beginPath();
+    ctx.arc(portraitCx, portraitCy, portraitR + 8, 0, Math.PI * 2);
+    ctx.fillStyle = bezelGrad;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(portraitCx, portraitCy, portraitR + 2, 0, Math.PI * 2);
+    ctx.fillStyle = '#041f19';
+    ctx.fill();
+
+    if (couplePortraitImg) {
       ctx.save();
       ctx.beginPath();
-      ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
-      ctx.fillStyle = isCenter ? theme.accent : 'rgba(255,208,85,0.45)';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.fillStyle = '#041f19';
-      ctx.fill();
-
-      ctx.font = `${Math.round(radius * 0.95)}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(emoji, cx, cy + 4);
-
-      ctx.fillStyle = '#f8f5ec';
-      ctx.font = `bold ${isCenter ? 20 : 17}px Georgia, serif`;
-      ctx.fillText(label, cx, cy + radius + 34);
+      ctx.arc(portraitCx, portraitCy, portraitR - 2, 0, Math.PI * 2);
+      ctx.clip();
+      const drawSize = portraitR * 2.06;
+      ctx.drawImage(
+        couplePortraitImg,
+        portraitCx - drawSize / 2,
+        portraitCy - drawSize / 2 + 4,
+        drawSize,
+        drawSize
+      );
       ctx.restore();
-    };
-
-    drawPortraitBadge(215, 395, 70, '👑', WEDDING_CONFIG.couple.groom, false);
-    drawPortraitBadge(625, 395, 70, '👰', WEDDING_CONFIG.couple.bride, false);
-    drawPortraitBadge(
-      420,
-      365,
-      92,
-      gender === 'female' ? '🧕' : '👳',
-      guestName.trim() || 'Honoured Guest',
-      true
-    );
-
-    // Guest Attire Subtitle
-    ctx.fillStyle = '#e5dfd2';
-    ctx.font = '20px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(
-      gender === 'female' ? 'Emerald Silk Abaya Attire' : 'Ivory & Gold Sherwani Attire',
-      420,
-      545
-    );
-
-    // Optional Team Allegiance Ribbon
-    if (showTeamRibbon) {
-      const ribbonColor = team === 'bride' ? '#db2777' : '#d97706';
-      const ribbonText =
-        team === 'bride'
-          ? '🌸 PROUD MEMBER OF TEAM BRIDE (LADKIWALE)'
-          : '👑 PROUD MEMBER OF TEAM GROOM (LADKEWALE)';
-      const rx = 160;
-      const ry = 585;
-      const rw = 520;
-      const rh = 52;
-      const rr = 26;
-
+    } else {
       ctx.beginPath();
-      ctx.moveTo(rx + rr, ry);
-      ctx.lineTo(rx + rw - rr, ry);
-      ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + rr);
-      ctx.lineTo(rx + rw, ry + rh - rr);
-      ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - rr, ry + rh);
-      ctx.lineTo(rx + rr, ry + rh);
-      ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - rr);
-      ctx.lineTo(rx, ry + rr);
-      ctx.quadraticCurveTo(rx, ry, rx + rr, ry);
-      ctx.closePath();
-
-      ctx.fillStyle = ribbonColor;
+      ctx.arc(portraitCx, portraitCy, portraitR - 2, 0, Math.PI * 2);
+      ctx.fillStyle = '#07362b';
       ctx.fill();
-      ctx.strokeStyle = '#fff5cc';
-      ctx.lineWidth = 2;
+    }
+
+    // Subtle Inner Gold Hairline Ring on Portrait
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(portraitCx, portraitCy, portraitR - 3, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(254, 240, 138, 0.65)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+
+    // VIP Honoured Guest Plaque (replaces legacy emoji badges)
+    const displayGuest = guestName.trim() || 'Honoured Guest';
+    const px = 140;
+    const py = 492;
+    const pw = 560;
+    const ph = 128;
+
+    drawRoundedRectPath(ctx, px, py, pw, ph, 22);
+    ctx.fillStyle = theme.plaqueBg;
+    ctx.fill();
+    ctx.strokeStyle = theme.accent;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Left Monogram Crest inside VIP Plaque
+    const sealCx = px + 68;
+    const sealCy = py + ph / 2;
+    ctx.beginPath();
+    ctx.arc(sealCx, sealCy, 40, 0, Math.PI * 2);
+    ctx.fillStyle = '#041c16';
+    ctx.fill();
+    ctx.strokeStyle = theme.accent;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(sealCx, sealCy, 34, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255, 226, 138, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = theme.accent;
+    ctx.font = 'bold 26px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(getGuestInitials(displayGuest), sealCx, sealCy + 1);
+
+    // Right VIP Guest Name & Attire Details
+    const textX = px + 132;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = theme.accent;
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('VIP STAGE HONOURED GUEST', textX, py + 39);
+
+    ctx.fillStyle = '#fcfbf7';
+    ctx.font = 'bold 31px Georgia, serif';
+    ctx.fillText(displayGuest, textX, py + 76, 405);
+
+    ctx.fillStyle = '#d6d3c9';
+    ctx.font = '15px sans-serif';
+    ctx.fillText(
+      gender === 'female' ? 'Emerald Silk Abaya Royal Attire' : 'Ivory & Gold Sherwani Royal Attire',
+      textX,
+      py + 104
+    );
+
+    // Optional Royal Foil Team Allegiance Ribbon
+    if (showTeamRibbon) {
+      const isBride = team === 'bride';
+      const ribbonGrad = ctx.createLinearGradient(165, 646, 675, 646);
+      if (isBride) {
+        ribbonGrad.addColorStop(0, '#881337');
+        ribbonGrad.addColorStop(0.5, '#be185d');
+        ribbonGrad.addColorStop(1, '#881337');
+      } else {
+        ribbonGrad.addColorStop(0, '#78350f');
+        ribbonGrad.addColorStop(0.5, '#b45309');
+        ribbonGrad.addColorStop(1, '#78350f');
+      }
+
+      const rx = 165;
+      const ry = 642;
+      const rw = 510;
+      const rh = 46;
+      drawRoundedRectPath(ctx, rx, ry, rw, rh, 23);
+      ctx.fillStyle = ribbonGrad;
+      ctx.fill();
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = 1.8;
       ctx.stroke();
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 18px sans-serif';
-      ctx.fillText(ribbonText, 420, 617);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fffbeb';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText(
+        isBride ? '◆  PROUD MEMBER OF TEAM BRIDE (LADKIWALE)  ◆' : '◆  PROUD MEMBER OF TEAM GROOM (LADKEWALE)  ◆',
+        420,
+        671
+      );
     }
 
     // Couple Blessing Footer inside artwork
+    ctx.textAlign = 'center';
     ctx.fillStyle = theme.accent;
-    ctx.font = 'italic 22px Georgia, serif';
-    ctx.fillText(`"${WEDDING_CONFIG.couple.tagline}"`, 420, 720);
+    ctx.font = 'italic 21px Georgia, serif';
+    ctx.fillText(`"${WEDDING_CONFIG.couple.tagline}"`, 420, 748);
 
     // Polaroid Bottom Caption Area
     ctx.fillStyle = theme.textDark;
-    ctx.font = 'italic bold 42px Georgia, serif';
+    ctx.font = 'italic bold 43px Georgia, serif';
     ctx.fillText(
       `${WEDDING_CONFIG.couple.groom} & ${WEDDING_CONFIG.couple.bride}`,
       420,
@@ -254,19 +479,19 @@ export const StagePhotoModal: React.FC<StagePhotoModalProps> = ({
     );
 
     ctx.fillStyle = '#8b6926';
-    ctx.font = 'bold 20px sans-serif';
+    ctx.font = 'bold 19px sans-serif';
     ctx.fillText(
-      `${WEDDING_CONFIG.schedule.weddingDate}  •  ${WEDDING_CONFIG.venue.hallName.toUpperCase()}`,
+      `${WEDDING_CONFIG.schedule.weddingDate.toUpperCase()}  •  ${WEDDING_CONFIG.venue.hallName.toUpperCase()}`,
       420,
-      934
+      932
     );
 
     ctx.fillStyle = '#6b7280';
-    ctx.font = '15px sans-serif';
-    ctx.fillText('Kingdom of Nikah • Official Interactive Stage Keepsake', 420, 974);
+    ctx.font = '14px sans-serif';
+    ctx.fillText('Kingdom of Nikah  •  Official 4K Stage Keepsake Portrait', 420, 972);
 
     return canvas.toDataURL('image/png');
-  }, [frameStyle, gender, guestName, showTeamRibbon, team]);
+  }, [couplePortraitImg, frameStyle, gender, guestName, showTeamRibbon, team]);
 
   const handleDownloadPng = () => {
     if (!keepsakeDataUrl) return;

@@ -61,7 +61,7 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
     const domElement = gl.domElement;
 
     const handlePointerDown = (e: PointerEvent) => {
-      // Ignore HUD, modals, or virtual joystick/lookpad overlays
+      // Ignore HUD, modals, or virtual joystick overlays
       const targetEl = e.target as HTMLElement | null;
       if (targetEl?.closest('.hud-overlay, .virtual-joystick-zone')) return;
       if (activePointerId.current !== null) return;
@@ -71,7 +71,7 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
     };
 
     const handlePointerMove = (e: PointerEvent) => {
-      // Ignore while pinching with two fingers
+      // Ignore while pinching with two fingers on the canvas
       if (pinchStartDist.current !== null) return;
       if (activePointerId.current !== e.pointerId) return;
 
@@ -83,12 +83,13 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
       const dx = THREE.MathUtils.clamp(rawDx, -60, 60);
       const dy = THREE.MathUtils.clamp(rawDy, -60, 60);
 
-      const sensitivity = e.pointerType === 'touch' ? 0.0065 : 0.0045;
-      targetAzimuth.current -= dx * sensitivity;
+      const horizSens = e.pointerType === 'touch' ? 0.008 : 0.0045;
+      const vertSens = e.pointerType === 'touch' ? 0.006 : 0.0045;
+      targetAzimuth.current -= dx * horizSens;
       targetElevation.current = THREE.MathUtils.clamp(
-        targetElevation.current + dy * sensitivity,
-        0.08,
-        0.78
+        targetElevation.current + dy * vertSens,
+        0.06,
+        0.85
       );
     };
 
@@ -105,16 +106,18 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
     };
 
     const handleTouchStart = (e: TouchEvent) => {
-      if (e.touches.length === 2) {
-        pinchStartDist.current = getTouchDistance(e.touches[0], e.touches[1]);
+      // Only enter pinch-zoom when TWO fingers are on the 3D canvas itself (targetTouches),
+      // so walking with the left joystick while swiping camera with the right thumb never conflicts.
+      if (e.targetTouches.length === 2) {
+        pinchStartDist.current = getTouchDistance(e.targetTouches[0], e.targetTouches[1]);
         activePointerId.current = null;
       }
     };
 
     const handleTouchMove = (e: TouchEvent) => {
-      if (e.touches.length === 2 && pinchStartDist.current !== null) {
+      if (e.targetTouches.length === 2 && pinchStartDist.current !== null) {
         e.preventDefault();
-        const dist = getTouchDistance(e.touches[0], e.touches[1]);
+        const dist = getTouchDistance(e.targetTouches[0], e.targetTouches[1]);
         const delta = pinchStartDist.current - dist;
         pinchStartDist.current = dist;
         targetDistance.current = THREE.MathUtils.clamp(
@@ -126,7 +129,7 @@ export const ThirdPersonCamera: React.FC<ThirdPersonCameraProps> = ({
     };
 
     const handleTouchEnd = (e: TouchEvent) => {
-      if (e.touches.length < 2) {
+      if (e.targetTouches.length < 2) {
         pinchStartDist.current = null;
       }
     };

@@ -19,6 +19,7 @@ function finalizeTexture(
   texture.generateMipmaps = true;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.magFilter = THREE.LinearFilter;
+  texture.anisotropy = 8;
   textureCache[key] = texture;
   return texture;
 }

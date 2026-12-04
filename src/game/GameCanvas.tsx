@@ -59,21 +59,27 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   reducedMotion = false,
   cinematicWelcome = false,
 }) => {
+  const isUltrawide =
+    typeof window !== 'undefined' && window.innerWidth / Math.max(1, window.innerHeight) > 1.9;
+  const maxNativeDpr =
+    typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 3.5) : 2;
+
   return (
-    <div className="absolute inset-0 w-full h-full pointer-events-auto">
+    <div className="absolute inset-0 w-full h-full pointer-events-auto touch-none">
       <Canvas
         shadows={!lowGraphics}
-        camera={{ position: [0, 5, 10], fov: 46, near: 0.1, far: 250 }}
+        camera={{ position: [0, 5, 10], fov: isUltrawide ? 50 : 46, near: 0.1, far: 250 }}
         gl={{
           antialias: !lowGraphics,
           powerPreference: 'high-performance',
+          precision: 'highp',
           alpha: false,
           stencil: false,
           depth: true,
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.15,
         }}
-        dpr={lowGraphics ? 1 : Math.min(window.devicePixelRatio || 1, 1.25)}
+        dpr={lowGraphics ? 1.25 : maxNativeDpr}
         onCreated={({ gl }) => {
           gl.shadowMap.enabled = !lowGraphics;
           gl.shadowMap.type = THREE.PCFSoftShadowMap;
