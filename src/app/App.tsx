@@ -289,7 +289,7 @@ export const App: React.FC = () => {
   }, [quests]);
 
   // 5 Core Wedding Celebration Games for Royal Stage Audience with Bride & Groom
-  const brideFriendsIds = useMemo(() => ['sai', 'mufi', 'alru', 'rukku'], []);
+  const brideFriendsIds = useMemo(() => ['sai', 'mufi', 'alru', 'rukku', 'affrin', 'munira'], []);
   const brideFamilyIds = useMemo(
     () => ['asi', 'thasni', 'safri', 'kuttapa', 'rafeek', 'mansoor', 'syed', 'ameen'],
     []
@@ -336,7 +336,7 @@ export const App: React.FC = () => {
         totalSteps: 5,
         taskTitle: "Bride's Friends & Family Wishes",
         clueText: !hasChattedBrideFriend
-          ? "Pull up a chair with Sai, Mufi, Alru & Rukku at the Bride's Friends Table in the South Pavilion!"
+          ? "Pull up a chair with Sai, Mufi, Alru, Rukku, Affrin & Munira at the Bride's Friends Tables in the South Pavilion!"
           : "Now visit the Bride's Family Tables (Asi, Thasni, Safri, Syed, Kuttapa, Rafeek, Mansoor & Ameen) to hear their heartfelt wishes!",
         locationName: "Royal Banquet Tables (South Pavilion)",
         sceneLocation: 'celebration',
@@ -435,7 +435,7 @@ export const App: React.FC = () => {
         sceneLocation: 'celebration',
         clue: hasChattedBrideFriend
           ? "Now visit the Bride's Family Tables (Asi, Thasni, Safri, Syed, Kuttapa, Rafeek, Mansoor & Ameen) to hear their heartfelt wishes!"
-          : "Pull up a chair with Sai, Mufi, Alru & Rukku at the Bride's Friends Table to read their wishes!",
+          : "Pull up a chair with Sai, Mufi, Alru, Rukku, Affrin & Munira at the Bride's Friends Tables to read their wishes!",
         isCompleted: isFriendsDone,
         isActive: activeClue.id === 'friends',
       },

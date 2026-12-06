@@ -182,6 +182,8 @@ export const PALACE_COLLIDERS: Collider[] = [
   { type: 'circle', x: -6.5, z: 18.2, radius: 0.52, name: 'Dining Mufi' },
   { type: 'circle', x: -4.7, z: 20.0, radius: 0.52, name: 'Dining Alru' },
   { type: 'circle', x: -6.5, z: 21.8, radius: 0.52, name: 'Dining Rukku' },
+  { type: 'circle', x: -6.5, z: 25.2, radius: 0.52, name: 'Dining Affrin' },
+  { type: 'circle', x: -4.7, z: 27.0, radius: 0.52, name: 'Dining Munira' },
 
   // Bride's Family Seated at Dining Table 1 (6.5, 20): Sisters & Cousin
   { type: 'circle', x: 4.7, z: 20.0, radius: 0.52, name: 'Dining Asi' },

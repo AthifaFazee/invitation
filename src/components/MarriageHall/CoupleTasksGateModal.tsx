@@ -218,7 +218,7 @@ export const CoupleTasksGateModal: React.FC<CoupleTasksGateModalProps> = ({
                     </span>
                   </div>
                   <div className="text-[10px] sm:text-[11px] text-palace-gold">
-                    Banquet Tables • Sai, Mufi, Alru, Rukku &amp; Bride&apos;s Loving Family 💐
+                    Banquet Tables • Sai, Mufi, Alru, Rukku, Affrin, Munira &amp; Bride&apos;s Loving Family 💐
                   </div>
                 </div>
               </div>
@@ -263,7 +263,7 @@ export const CoupleTasksGateModal: React.FC<CoupleTasksGateModalProps> = ({
             </div>
 
             <p className="text-[11px] text-palace-ivory-muted mt-1.5 leading-snug">
-              Read heartfelt wedding wishes for {brideName} &amp; {groomName} from the Bride&apos;s Friends (Sai, Mufi, Alru, Rukku) and Family (Asi, Thasni, Safri, Kuttapa, Rafeek, Mansoor, Syed, Ameen)!
+              Read heartfelt wedding wishes for {brideName} &amp; {groomName} from the Bride&apos;s Friends (Sai, Mufi, Alru, Rukku, Affrin, Munira) and Family (Asi, Thasni, Safri, Kuttapa, Rafeek, Mansoor, Syed, Ameen)!
             </p>
           </div>
 

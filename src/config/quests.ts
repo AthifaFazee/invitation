@@ -42,7 +42,7 @@ export const INITIAL_QUESTS: Quest[] = [
     id: 'quest-friends',
     title: "Bride's Friends & Family Wishes",
     description:
-      "Talk with the Bride's Friends (Sai, Mufi, Alru, Rukku) and Family (Asi, Thasni, Safri, Kuttapa, Rafeek, Mansoor, Syed, Ameen) to hear their heartfelt wishes!",
+      "Talk with the Bride's Friends (Sai, Mufi, Alru, Rukku, Affrin, Munira) and Family (Asi, Thasni, Safri, Kuttapa, Rafeek, Mansoor, Syed, Ameen) to hear their heartfelt wishes!",
     targetLocation: 'celebration',
     completed: false,
     progress: {

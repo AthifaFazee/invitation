@@ -114,6 +114,56 @@ export const getBrideFriendsWishes = (
       },
     ],
   },
+  {
+    id: 'affrin',
+    name: 'Affrin',
+    relationship: 'Friend',
+    role: "Bride's Gossip Partner",
+    badge: '🤭 Tea & Giggles Partner',
+    greeting:
+      `Assalamu Alaikum! Pull up a chair next to us — we can't stop smiling today! Our favorite partner-in-crime is finally starting her forever story with ${groomName}!`,
+    heartWish:
+      `Our gossip partner is officially becoming someone else's full-time partner ❤️🤭\nFrom endless tea sessions and secret giggles to watching you walk hand-in-hand into this blessed Nikah with ${groomName}, my heart is beaming with joy for you, ${brideName}!\nMay your home always stay bright with playful midnight talks, warm inside jokes, and laughter that never runs dry — and remember, our girls' catch-up sessions are still forever booked!`,
+    bondStory:
+      `Every wild story, happy tear, and spontaneous laugh always came back to our endless chats together. Seeing ${brideName} glow beside ${groomName} feels like watching our sweetest chapter come true.`,
+    options: [
+      {
+        text: `Who gets all of ${brideName}'s late-night updates now, Affrin?`,
+        reply:
+          `Haha, ${groomName} officially takes the full-time shift now — lucky him! Though we're keeping an honorary VIP pass open whenever ${brideName} wants her girls' tea time! 🤭❤️`,
+      },
+      {
+        text: 'Send Affrin’s joyful wish along to the couple!',
+        reply:
+          `Tell ${brideName} & ${groomName} we wish them a lifetime of happiest mornings, funny stories, and endless love!`,
+      },
+    ],
+  },
+  {
+    id: 'munira',
+    name: 'Munira',
+    relationship: 'Friend',
+    role: "Bride's Dearest Friend",
+    badge: '🕊️ Peace & Love',
+    greeting:
+      `Welcome, dear guest! We're so happy to have you celebrating here with us. Sit awhile by our table — today is all about gratitude, mercy, and wishing ${brideName} & ${groomName} a lifetime of gentle love.`,
+    heartWish:
+      `Endless forgiveness = LOVE — and today we celebrate a bond built on mercy, patience, and true devotion.\nDearest ${brideName} & ${groomName}, may you always meet life's busy days with soft hearts, quick grace, and hands that never let go of each other.\nMay Allah fill every corner of your home with tranquility (Sakinah), quiet understanding, and a love that grows kinder, gentler, and stronger every single year.`,
+    bondStory:
+      `Through every high and low, ${brideName} has always been someone with the softest, most forgiving heart. Knowing she is building a home with ${groomName} grounded in love and patience fills all of us with peace.`,
+    options: [
+      {
+        text: 'Munira, what makes "Endless forgiveness = LOVE" your favorite blessing for them?',
+        reply:
+          `Because real love isn't about never disagreeing — it's about always choosing kindness, grace, and each other at the end of every day. May Allah keep their hearts forever gentle toward one another!`,
+      },
+      {
+        text: 'What else should guests check out at the reception?',
+        reply:
+          `There are still empty guest chairs right beside us where you can sit and add your own wish for ${brideName} & ${groomName}, plus the Du'a Desk up near the stage!`,
+      },
+    ],
+  },
 ];
 
 export const getBrideFamilyWishes = (

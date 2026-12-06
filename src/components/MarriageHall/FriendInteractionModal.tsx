@@ -277,7 +277,7 @@ export const FriendInteractionModal: React.FC<FriendInteractionModalProps> = ({
               <Heart className="w-3.5 h-3.5 text-[#ff758f] shrink-0 fill-[#ff758f]/30" />
               <span>Heartfelt Wish for {brideName} &amp; {groomName}</span>
             </div>
-            <p className="text-xs sm:text-[13.5px] text-palace-ivory leading-relaxed">
+            <p className="text-xs sm:text-[13.5px] text-palace-ivory leading-relaxed whitespace-pre-line">
               "{currentMember.heartWish}"
             </p>
           </div>

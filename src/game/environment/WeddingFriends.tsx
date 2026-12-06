@@ -576,6 +576,36 @@ export const DiningBrideFriends: React.FC<FriendProps> = ({
         isSeated={true}
         onSelect={() => onSelectMember?.('rukku', 'bride_friends')}
       />
+
+      {/* 5. Affrin seated on North chair of adjacent SW table (-6.5, 27) facing South */}
+      <FemaleFriendMesh
+        name="Affrin"
+        position={[-6.5, 0, 25.2]}
+        rotation={[0, 0, 0]}
+        robeColor="#0f6b5b"
+        trimColor="#ffd055"
+        hijabColor="#f7d6e0"
+        prop="teacup"
+        animOffset={4.1}
+        isNearby={isNearby && (!activeMemberId || activeMemberId === 'affrin')}
+        isSeated={true}
+        onSelect={() => onSelectMember?.('affrin', 'bride_friends')}
+      />
+
+      {/* 6. Munira seated on East chair of adjacent SW table (-6.5, 27) facing West */}
+      <FemaleFriendMesh
+        name="Munira"
+        position={[-4.7, 0, 27.0]}
+        rotation={[0, -Math.PI / 2, 0]}
+        robeColor="#7c2d50"
+        trimColor="#ffd055"
+        hijabColor="#f5e6d3"
+        prop="corsage"
+        animOffset={5.0}
+        isNearby={isNearby && (!activeMemberId || activeMemberId === 'munira')}
+        isSeated={true}
+        onSelect={() => onSelectMember?.('munira', 'bride_friends')}
+      />
     </group>
   );
 };
